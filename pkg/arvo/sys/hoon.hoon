@@ -1701,11 +1701,10 @@
   ::
   ++  key                                               ::  set of keys
     =<  $
-    ~/  %key
-    =+  b=`(set _?>(?=(^ a) p.n.a))`~
-    |.  ^+  b
-    ?~  a   b
-    $(a r.a, b $(a l.a, b (~(put in b) p.n.a)))
+    ~%  %key  +  ~
+    |.  ^-  (set _?>(?=(^ a) p.n.a))
+    ?~  a  ~
+    [n=p.n.a l=$(a l.a) r=$(a r.a)]
   ::
   ++  val                                               ::  list of vals
     =+  b=`(list _?>(?=(^ a) q.n.a))`~
