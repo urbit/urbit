@@ -1276,29 +1276,22 @@
       ?:  (gor b n.a)
         a(l $(a l.a))
       a(r $(a r.a))
-    |-  ^-  [$?(~ _a)]
-    ?~  l.a  r.a
-    ?~  r.a  l.a
-    ?:  (mor n.l.a n.r.a)
-      l.a(r $(l.a r.l.a))
-    r.a(l $(r.a l.r.a))
+    (sew(a l.a) r.a)
   ::
   ++  dif                                               ::  difference
     ~/  %dif
     |*  b=_a
     |-  ^+  a
+    ?~  a
+      ~
     ?~  b
       a
-    =+  c=(bif n.b)
-    ?>  ?=(^ c)
-    =+  d=$(a l.c, b l.b)
-    =+  e=$(a r.c, b r.b)
-    |-  ^-  [$?(~ _a)]
-    ?~  d  e
-    ?~  e  d
-    ?:  (mor n.d n.e)
-      d(r $(d r.d))
-    e(l $(e l.e))
+    =+  c=(cut(a b) n.a)
+    =+  d=$(a l.a, b l.c)
+    =+  e=$(a r.a, b r.c)
+    ?:  f.c
+      (sew(a d) e)
+    a(l d, r e)
   ::
   ++  dig                                               ::  axis of a in b
     |=  b=*
@@ -1503,29 +1496,22 @@
       ?:  (gor b p.n.a)
         a(l $(a l.a))
       a(r $(a r.a))
-    |-  ^-  [$?(~ _a)]
-    ?~  l.a  r.a
-    ?~  r.a  l.a
-    ?:  (mor p.n.l.a p.n.r.a)
-      l.a(r $(l.a r.l.a))
-    r.a(l $(r.a l.r.a))
+    (sew(a l.a) r.a)
   ::
   ++  dif                                               ::  difference
     ~/  %dif
     |*  b=_a
     |-  ^+  a
+    ?~  a
+      ~
     ?~  b
       a
-    =+  c=(bif p.n.b)
-    ?>  ?=(^ c)
-    =+  d=$(a l.c, b l.b)
-    =+  e=$(a r.c, b r.b)
-    |-  ^-  [$?(~ _a)]
-    ?~  d  e
-    ?~  e  d
-    ?:  (mor p.n.d p.n.e)
-      d(r $(d r.d))
-    e(l $(e l.e))
+    =+  c=(cut(a b) p.n.a)
+    =+  d=$(a l.a, b l.c)
+    =+  e=$(a r.a, b r.c)
+    ?^  f.c
+      (sew(a d) e)
+    a(l d, r e)
   ::
   ++  dig                                               ::  axis of [key=b val]
     |=  b=*
