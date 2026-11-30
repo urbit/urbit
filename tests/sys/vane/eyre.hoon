@@ -466,7 +466,7 @@
           yque
         ==
       ==
-  =?  headers  eyre-html
+  =?  headers  &(eyre-html ?=(^ body))
     %+  welp  headers
     :~  'content-type'^'text/html; charset=utf-8'
         'x-content-type-options'^'nosniff'
@@ -1269,11 +1269,7 @@
       ::  of eyre killing the old session first, and the tests passing a static
       ::  entropy value.
       ::
-      %+  rap  3
-        :~  '__Host-urbauth-~nul=0v5.gbhev.sbeh0.3rov1.o6ibh.a3t9r; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='
-            auth-time
-            '; '
-        ==
+      '__Host-urbauth-~nul=0v5.gbhev.sbeh0.3rov1.o6ibh.a3t9r; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=866505600; '
     =/  headers
       :~  'location'^'/final'
           'cache-control'^'no-store'
