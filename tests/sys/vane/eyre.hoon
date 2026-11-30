@@ -206,6 +206,8 @@
       [%.y %guest]  guest-time
       [%.y %tmp]    tmp-guest-time
     ==
+  =?  time  &(live ?=(~ dek.state))
+    (crip (a-co:co (add (div ~d9999 ~s1) (rash time dem))))
   ::
   =?  sesh  &(secure !=('__Host-' (end 3^7 sesh)))
     (cat 3 '__Host-' sesh)
@@ -441,8 +443,9 @@
   =?  headers  ?=(~ (get-header:http 'set-cookie' headers))
     :-  'cache-control'^'no-store'
     =-  [['set-cookie' -] headers]
-    %+  bake-cookie  guest.state
-    (fall (~(get by sesh.state) dek.state) g-cook)
+    %^  bake-cookie  guest.state
+      (fall (~(get by sesh.state) dek.state) g-cook)
+    dek.state
   (%*(. ex-response duct duct) [status headers] body)
 ::
 ++  ex-headers
@@ -510,8 +513,9 @@
   =.  headers
     :-  'cache-control'^'no-store'
     =-  [['set-cookie' -] headers]
-    %+  bake-cookie  guest.state
-    (fall (~(get by sesh.state) dek.state) g-cook)
+    %^  bake-cookie  guest.state
+      (fall (~(get by sesh.state) dek.state) g-cook)
+    dek.state
   (%*(. ex-start-response auto-cl auto-cl) status headers body)
 ::
 ++  ex-start-response
@@ -692,13 +696,15 @@
   [~ ~ %noun !>(.~lidlut-tabwed-savheb-loslux)]
 ::
 ++  bake-cookie
-  |=  [guest=(each ?(%guest %tmp) ~) sesh=@t]
+  |=  [guest=(each ?(%guest %tmp) ~) sesh=@t subdomain=(unit desk)]
   =/  time
     ?-  guest
       [%.n ~]       auth-time
       [%.y %guest]  guest-time
       [%.y %tmp]    tmp-guest-time
     ==
+  =?  time  ?=(~ subdomain)
+    (crip (a-co:co (add (div ~d9999 ~s1) (rash time dem))))
   %-  crip
   ;:  weld
     ?:(secure "__Host-" "")
@@ -783,9 +789,12 @@
   ;<  ~  bind:m
     ::NOTE  post-hoc token rationalization, but this tests the mechanism used
     ::      in these tests for capturing it from moves coming out of eyre.
-    ;<  t=@t  bind:m  get-token
+    ;<  t=@t                bind:m  get-token
+    ;<  subdomain=(unit desk)  bind:m
+      (easy:(mare ,(unit desk)) |=(=state dek.state))
+    =/  c=@t  (bake-cookie [%.n ~] (cat 3 'urbauth-~nul=' t) subdomain)
     =/  headers
-      :~  ['set-cookie' (bake-cookie [%.n ~] (cat 3 'urbauth-~nul=' t))]
+      :~  'set-cookie'^c
           'cache-control'^'no-store'
       ==
     =/  ses  (~(put by *(map @t (unit desk))) t ~)
@@ -1645,11 +1654,14 @@
   ::  authed as self, no longer guest
   ::
   ;<  ~  bind:m  (set-guest [%.n ~])
-  ;<  t=@t  bind:m  get-token
+  ;<  t=@t                bind:m  get-token
+  ;<  subdomain=(unit desk)  bind:m
+    (easy:(mare ,(unit desk)) |=(=state dek.state))
+  =/  c=@t  (bake-cookie [%.n ~] (cat 3 'urbauth-~nul=' t) subdomain)
   =/  headers
     :~  ['location' '//localhost/~/holm/sink/desk/~landscape/inner-path']
         ['cache-control' 'no-store']
-        ['set-cookie' (bake-cookie [%.n ~] (cat 3 'urbauth-~nul=' t))]
+        ['set-cookie' c]
     ==
   ;<  ~  bind:m
     %+  expect-moves  mos
