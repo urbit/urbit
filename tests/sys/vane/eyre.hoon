@@ -1490,6 +1490,32 @@
     :~  (ex-response [303 ~['location'^'/~/login?redirect=%2F~%2Feauth']] ~)
     ==
   (pure:m ~)
+::  expire session on client side if didn't get boon %okay from server
+::
+++  test-eauth-outgoing-expired
+  %-  eval-mare
+  =/  m  (mare ,~)
+  ^-  form:m
+  =,  client:eauth
+  ;<  ~  bind:m  (setup-for-eauth 'https://client.com')
+  ;<  mos=(list move)  bind:m  grant
+  ;<  now=@da          bind:m  get-now
+  =/  wir  /eauth/expire/visiting/~hoster/0vnonce
+  ;<  ~  bind:m
+    %+  expect-moves  mos
+    :~  (ex-plea ~hoster %0 %open 0vnonce `0v4.qkgot.d07e3.pi1qd.m1bhj.ti8bo)
+        (ex-wait wir (add now eauth-timeout:eyre-gate))
+    ==
+  ;<  in-book=?        bind:m  has-book
+  ;<  ~  bind:m  (try (expect-eq !>(%.y) !>(in-book)))
+  ::  expire outgoing session
+  ::
+  ;<  ~  bind:m  (wait eauth-timeout:eyre-gate)
+  ;<  mos=(list move)  bind:m  (take wir ~[/http-blah] %behn %wake ~)
+  ;<  ~  bind:m
+    (expect-moves mos (ex-response (eauth-error-page:eyre-gate 503 ~)) ~)
+  ;<  in-book=?        bind:m  has-book
+  (try (expect-eq !>(%.n) !>(in-book)))
 ::
 ::
 ::  test: %app requests
