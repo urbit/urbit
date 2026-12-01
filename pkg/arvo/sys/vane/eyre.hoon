@@ -5160,7 +5160,7 @@
       =^  moz  server-state.ax
         %.  [server nonce]
         expire:client:eauth:authentication:(per-server-event args)
-      [~ http-server-gate]
+      [moz http-server-gate]
     ::
         [%expire %visitors @ ~]
       =/  nonce=@uv  (slav %uv i.t.t.t.wire)
