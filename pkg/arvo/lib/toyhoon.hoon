@@ -19,17 +19,17 @@
   ?-(-.opal %leg type.opal, %arm type.opal)
 ::
 ++  nice
-  |=  [gol=type pro=type]
+  |=  [gol=suit pro=type]
   ^-  type
-  ?>  (nest gol pro)
+  ?>  (nest gol q.pro)
   pro
 ::
 ++  nest
-  |=  [sut=type ref=type]
-  =|  cil=(set [$>(%core type) $>(%core type)])
-  =|  seg=(set type)
-  =|  reg=(set type)
-  =|  gil=(set [type type])
+  |=  [sut=suit ref=suit]
+  =|  cil=(set [$>(%core suit) $>(%core suit)])
+  =|  seg=(set suit)
+  =|  reg=(set suit)
+  =|  gil=(set [suit suit])
   =<  dext
   |%
   ++  deem
@@ -40,19 +40,6 @@
       %lead  &
       %gold  &(dext dext(sut ref, ref sut)) ::meet
       %iron  dext(sut (peek ref %rite 2), ref (peek sut %rite 2))
-    ==
-  ::
-  ++  deep
-    |=  $:  sat=(map term naty)
-            rat=(map term naty)
-        ==
-    ^-  ?
-    ?~  sat  =(~ rat)
-    ?~  rat  |
-    ?&  =(p.n.sat p.n.rat)
-        $(sat l.sat, rat l.rat)
-        $(sat r.sat, rat r.rat)
-        dext(sut (play sut q.n.sat), ref (play ref q.n.rat))
     ==
   ::
   ++  dext
@@ -83,12 +70,12 @@
                &(dext(sut pay.sut, ref p.sut) dext(sut p.sut, ref pay.sut)) ::meet
                dext(sut pay.ref, ref p.ref)
                (deem(sut pay.sut, ref pay.ref) var.sut var.ref)
-               =(nam.sut nam.ref)
+              ::  =(nam.sut nam.ref)
                ?|  (~(has in cil) [sut ref])
                    %_  dext
                      cil  (~(put in cil) [sut ref])
-                     sut  (play sut(p pay.sut, var %gold) bat.sut)
-                     ref  (play ref(p pay.ref, var %gold) bat.ref)
+                     sut  -:(play sut(p pay.sut, var %gold) bat.sut)
+                     ref  -:(play ref(p pay.ref, var %gold) bat.ref)
                ==  ==
              ==
     ::
@@ -173,23 +160,26 @@
     ?:  ?=(%& -.heg)
       ::  resolve the tree address directly
       ::
-      [%pale [`p.heg]~ %leg (peek sut way p.heg)]
+      [%pale [`p.heg]~ %leg (peek-name -.sut p.heg) (peek +.sut way p.heg)]
     =/  axe  1
     =|  gil=(set type)
     |-  ^-  pony
     ?~  q.heg
       ?>  =(0 p.heg)  ::  no skipping on bare com
-      [%pale [~ `axe ~] %leg ?:(?=([%face *] sut) q.sut sut)]
-    ?-  sut
+      [%pale [~ `axe ~] %leg ?~(p.sut ~ p.sut(p ~)) q.sut]
+    ?:  ?=([[~ @] *] p.sut)
+      ?.  =(u.q.heg u.p.p.sut)  [%fail p.heg]
+      ?.  =(0 p.heg)            [%fail (dec p.heg)]
+      [%pale [~ `axe ~] %leg p.sut(p ~) q.sut]
+    ?-  q.sut
       %void      [%void ~]
       %noun      [%fail p.heg]
       [%atom *]  [%fail p.heg]
-      [%cell *]  =+  taf=$(axe (peg axe 2), sut p.sut)
+      [%cell *]  =+  h=(head-of-namespace p.sut)
+                 =+  taf=$(axe (peg axe 2), p.sut h, q.sut p.q.sut)
                  ?.  ?=(%fail -.taf)  taf
-                 $(axe (peg axe 3), p.heg skip.taf, sut q.sut)
-      [%face *]  ?.  =(u.q.heg p.sut)  [%fail p.heg]
-                 ?.  =(0 p.heg)        [%fail (dec p.heg)]
-                 [%pale [~ `axe ~] %leg q.sut]
+                 =+  t=(tail-of-namespace p.sut)
+                 $(axe (peg axe 3), p.heg skip.taf, p.sut t, q.sut q.q.sut)
       [%hold *]  ?:  (~(has in gil) sut)  [%void ~]  ::TODO  review: necessary?
                  $(gil (~(put in gil) sut), sut (drop sut))
       [%bcpt *]  [%fail p.heg]
@@ -198,32 +188,34 @@
       [%bcwt *]  [%fail p.heg]
     ::
         [%core *]
+      ?>  ?=([~ %| *] p.sut)
       =^  zem=(unit (pair axis naty))  p.heg
-        ?~  axe=(look-cone u.q.heg bat.sut nam.sut)
+        ?~  axe=(look-cone u.q.heg bat.q.sut p.p.q.p.sut)
           [~ p.heg]
         ?.  =(0 p.heg)
           [~ (dec p.heg)]
         [axe p.heg]
       ?^  zem
         :+  %pale  [`axe ~]
-        [%arm (peg 2 p.u.zem) sut ?:(?=(%wet var.sut) %wet %dry) q.u.zem]
+        [%arm (peg 2 p.u.zem) sut ?:(?=(%wet var.q.sut) %wet %dry) q.u.zem]
       =/  pec=[sam=? con=?]
-        ?:  |(?=(%gold var.sut) ?=(%wet var.sut) ?=(%free way))
+        ?:  |(?=(%gold var.q.sut) ?=(%wet var.q.sut) ?=(%free way))
           [& &]
-        [&(?=(%iron var.sut) ?=(%rite way)) |]
+        [&(?=(%iron var.q.sut) ?=(%rite way)) |]
       ?.  sam.pec  [%fail p.heg]
-      ?:  con.pec  $(sut p.sut, axe (peg axe 3))
-      $(sut (peek p.sut way 2), axe (peg axe 6))
+      ?:  con.pec  $(p.sut q.p.q.p.sut, q.sut p.q.sut, axe (peg axe 3))
+      $(p.sut (head-of-namespace q.p.q.p.sut), q.sut (peek p.q.sut way 2), axe (peg axe 6))
     ==
   --
 ::
 ++  fire
   |=  [=axis =type var=?(%wet %dry) =naty]
-  ^+  type
-  ?<  ?=(%wet var)  ::TODO  do inside the type assertion? opal-shaped args mb vestigial
-  ?>  ?=([%core *] type)
-  ?>  (nest pay.type p.type)  ::TODO  add .vet to toggle this
-  [%hold type(p pay.type, var %gold) naty]
+  ^-  suit
+  ?<  ?=(%wet var)  ::TODO  do inside the suit assertion? opal-shaped args mb vestigial
+  ?>  ?=([%core *] q.type)
+  ?>  ?=([~ %| *] p.type)
+  ?>  (nest `suit`pay.q.type `suit`p.q.type)  ::TODO  add .vet to toggle this
+  [%hold `^type`type(p.q pay.q.type, var.q %gold) naty]
 ::
 ++  take
   |=  [sut=type =vein =type]
@@ -256,18 +248,22 @@
     [%hold *]  $(sut (drop sut))
   ==
 ::
+++  peek-name
+  |=  [nam=name axe=axis]
+  ^-  name
+  !!
+::
 ++  peek
-  |=  [sut=type way=vial axe=axis]
-  ^-  type
+  |=  [sut=suit way=vial axe=axis]
+  ^-  suit
   ?:  =(1 axe)  sut
   =+  [now=(cap axe) lat=(mas axe)]
-  =|  gil=(set type)
-  |-  ^-  type
+  =|  gil=(set suit)
+  |-  ^-  suit
   ?@  sut  sut
   ?-  -.sut
       %atom  %void
       %cell  ?:(=(2 now) ^$(sut p.sut, axe lat) ^$(sut q.sut, axe lat))
-      %face  $(sut q.sut)
       %bcpt  %noun
       %bccn  ?:(&(=(2 now) !=(2 axe)) %void %noun)
       %bckt  %noun
@@ -280,8 +276,8 @@
   ==
 ++  drop
   |=  $=  sut
-      $~  [%hold %void *naty]
-      $>(%hold type)
+      $~  [~ %hold %void *naty]
+      (pair name $>(%hold suit))
   ^-  type
   (play +.sut)
 ::
@@ -314,7 +310,7 @@
       %xtra
     ?-  +<.sin
         %dbug
-      [%sggr [%spot [%noun %noun `spot`[/ pint.sin]]] $(sin bod.sin)]
+      [%sggr [%spot [%noun `%noun `spot`[/ pint.sin]]] $(sin bod.sin)]
     ::
         %brcl
       :+  %tsls  $(sin sam.sin)
@@ -335,7 +331,7 @@
           [$(mold.sin p.mold.sin) $(mold.sin q.mold.sin)]
         :-  %xtra
         :+  %brcl                              ::  |:  [$:- $:+]
-          :+  %ktls  [%noun %noun 0]
+          :+  %ktls  [%noun `%noun 0]
           [(kick 2) (kick 3)]
         ::NOTE  intentional implicit crash on non-cells
         :-  (slam (peg 7 2) (waxs 2 6 ~))
@@ -347,9 +343,9 @@
           %base
         ?-  +.mold.sin
             %noun
-          :+  %tsgr  [%noun %noun 0]               ::  =>  ~
+          :+  %tsgr  [%noun `%noun 0]               ::  =>  ~
           :-  %xtra
-          :+  %brcl  [%noun %noun 0]               ::  |:  `*`0
+          :+  %brcl  [%noun `%noun 0]               ::  |:  `*`0
           %+  dbug-naty  pint
           [%cnts [%& 6]~ ~]                        ::  +<
         ::
@@ -358,22 +354,22 @@
         ::
             %null
           ::TODO  or depending on mode? [%noun [%atom %n `0] 0]
-          :+  %tsgr  [%noun %noun 0]               ::  =>  ~
+          :+  %tsgr  [%noun `%noun 0]               ::  =>  ~
           :-  %xtra
-          :+  %brcl  [%noun %noun 0]               ::  |:  `*`0
+          :+  %brcl  [%noun `%noun 0]               ::  |:  `*`0
           %+  dbug-naty  pint
           :^  %wtcl                                ::  ?:
-              [%dtts [%noun %noun 0] [%cnts [%& 6]~ ~]]  ::  .=(`*`0 +<)
-            [%noun [%atom %n `0] 0]                ::    `~`0
+              [%dtts [%noun `%noun 0] [%cnts [%& 6]~ ~]]  ::  .=(`*`0 +<)
+            [%noun `[%atom %n `0] 0]                ::    `~`0
           [%cnts [%& 0]~ ~]                        ::  !!
         ==
       ::
           %atom
-        :+  %tsgr  [%noun %noun 0]               ::  =>  ~
+        :+  %tsgr  [%noun `%noun 0]               ::  =>  ~
         :-  %xtra
-        :+  %brcl  [%noun %noun 0]               ::  |:  `*`0
+        :+  %brcl  [%noun `%noun 0]               ::  |:  `*`0
         %+  dbug-naty  pint
-        :+  %ktls  [%noun [%atom aura.mold.sin ~] 0]  ::  ^+  `@AURA.SIN`0
+        :+  %ktls  [%noun `[%atom aura.mold.sin ~] 0]  ::  ^+  `@AURA.SIN`0
         :^  %wtpt  [%& 6]~                       ::  ?@  +<
           [%cnts [%& 6]~ ~]                      ::    +<
         [%cnts [%& 0]~ ~]                        ::  !!
@@ -405,7 +401,7 @@
           =.  pint  ~
           [$(mold.sin tom.mold.sin) $(mold.sin cel.mold.sin)]
         :-  %xtra
-        :+  %brcl  [%ktls [%noun %noun 0] (kick 2)]  ::  |:  `*`$:-
+        :+  %brcl  [%ktls [%noun `%noun 0] (kick 2)]  ::  |:  `*`$:-
         %+  dbug-naty  pint
         :^  %wtpt  [%& 6]~                           ::  ?@  +<
           (slam 14 (waxs 6 ~))                       ::    (TOM.MOLD.SIN +<)
@@ -421,10 +417,10 @@
         :+  %tsgr  sap                              ::  =>  SAP
         :-  %xtra
         :+  %brcl                                   ::  |:  `%N`$:N
-          :+  %ktls  [%noun %noun 0]
+          :+  %ktls  [%noun `%noun 0]
           =*  k  -<.p.mold.sin
           =*  a  ->-.p.mold.sin
-          :-  [%noun [%atom a `k] k]
+          :-  [%noun `[%atom a `k] k]
           (kick (~(got by max) k))
         %+  dbug-naty  pint
         %-  ~(rep by p.mold.sin)
@@ -432,8 +428,8 @@
                 acc=$~([%cnts [%& 0]~ ~] naty-sugar)
             ==
         ^+  acc
-        :^  %wtcl  [%dtts [%noun %noun k] (waxs 12 ~)]  ::  ?:  .=  K  +12
-          :-  [%noun [%atom aura `k] k]                 ::
+        :^  %wtcl  [%dtts [%noun `%noun k] (waxs 12 ~)]  ::  ?:  .=  K  +12
+          :-  [%noun `[%atom aura `k] k]                 ::
           (slam (peg 7 (~(got by max) k)) (waxs 13 ~))  ::    (TYPE +13)
         acc                                             ::  next
       ::
@@ -488,39 +484,39 @@
   -:(mint sut %noun naty)
 ::
 ++  mint
-  |=  [sut=type gol=type =naty]
+  |=  [sut=type gol=suit =naty]
   ^-  (pair type nock)
   ?^  -.naty
     =/  g
-      =|  sog=(set type)
-      |-  ^-  [l=type r=type]
+      =|  sog=(set suit)
+      |-  ^-  [l=suit r=suit]
       ?+  gol  ~|(%mint-nice !!)
         %noun      [%noun %noun]
         [%cell *]  +.gol
         [%face *]  $(gol q.gol)
         [%hold *]  ?:  (~(has in sog) gol)  !! ::xx do we crash?
                    %=  $
-                     gol  (drop gol)
+                     gol  +:(drop gol)
                      sog  (~(put in sog) gol)
                    ==
       ==
     =/  l  $(naty -.naty, gol l.g)
     =/  r  $(naty +.naty, gol r.g)
-    [[%cell -.l -.r] +.l +.r]
+    [`[%cell -.l -.r] +.l +.r]
   ?-  -.naty
       :: %look  !!
   ::
       %noun  [(nice gol type.naty) %1 noun.naty]
   ::
-      %dttr  [%noun %2 +:$(naty p.naty) +:$(naty q.naty)]
+      %dttr  [`%noun %2 +:$(naty p.naty) +:$(naty q.naty)]
   ::
-      %dtwt  :-  (nice gol [%bcwt (my [%& %f] [%| %f] ~)])
+      %dtwt  :-  (nice gol `[%bcwt (my [%& %f] [%| %f] ~)])
              [%3 +:$(naty p.naty)]
   ::
-      %dtls  :-  (nice gol [%atom %$ ~])
+      %dtls  :-  (nice gol `[%atom %$ ~])
              [%4 +:$(naty p.naty)]
   ::
-      %dtts  :-  (nice gol [%bcwt (my [%& %f] [%| %f] ~)])
+      %dtts  :-  (nice gol `[%bcwt (my [%& %f] [%| %f] ~)])
              [%5 +:$(gol %noun, naty p.naty) +:$(gol %noun, naty q.naty)]
   ::
       %wtcl  =+  p=$(naty p.naty, gol [%bcwt (my [%& %f] [%| %f] ~)])
@@ -537,7 +533,7 @@
   ::
       %tsls
     =/  sub  $(naty p.naty, gol %noun)
-    =/  pro  $(naty q.naty, sut [%cell -.sub sut])
+    =/  pro  $(naty q.naty, sut `[%cell -.sub sut])
     :-  -.pro
     [%8 +.sub +.pro]
   ::
@@ -583,22 +579,22 @@
     [%11 [p.tag.naty +:pog] +.pro]
   ::
     %brcn  =/  [nam=(map term axis) bat=^naty]  (make-cone-battery [lay bat]:naty)
-           =/  typ  (nice gol [%core sut var.naty sut bat nam])
+           =/  typ  (nice gol [~ %| nam -.sut] [%core +.sut var.naty +.sut bat])
            :-  typ
            [[%1 +:$(sut typ, naty bat)] %0 1]
   ::
     %brpt  =/  [nam=(map term axis) bat=^naty]  (make-cone-battery [lay bat]:naty)
-           =/  typ  (nice gol [%core sut %wet sut bat nam])
+           =/  typ  (nice gol [~ %| nam -.sut] [%core +.sut %wet +.sut bat])
            :-  typ
            [[%1 +:$(sut typ, naty bat)] %0 1]
   ::
       %ktls
     =/  sam  $(naty p.naty, gol %noun)
     ::TODO  check type from recursion against -.sam
-    [-.sam +:$(naty q.naty, gol -.sam)]
+    [-.sam +:$(naty q.naty, gol -<.sam)]
   ::
     %ktts  =+  q=$(naty q.naty)
-           [[%face p.naty p.q] q.q]
+           [[[`p.naty p.p.q] q.p.q] q.q]
   ::
     %wtpt  =/  [=vein =type]
              =/  [=vein =opal]  (find sut %read wing.naty)
@@ -632,7 +628,7 @@
   ==
 ::
 ++  slap
-  |=  [sut=vase gol=type =naty]
+  |=  [sut=vase gol=suit =naty]
   ^-  vase
   =+  gun=(mint p.sut gol naty)
   ~|  q.gun
@@ -773,175 +769,178 @@
 ++  make-union
   |=  [a=type b=type]
   ^-  type
-  ?:  ?=(%void a)  b
-  ?:  ?=(%void b)  a
-  ::NOTE  two-sided nest handles %noun types
-  ?:  (nest a b)   a
-  ?:  (nest b a)   b
-  ::  %hold expansion
-  ::TODO  track these y/n?
-  ::
-  ?:  ?=([%hold *] a)  $(a (drop a))
-  ?:  ?=([%hold *] b)  $(b (drop b))
-  ::  keep faces only if they match
-  ::
-  ?:  ?=([%face *] a)
-    ?:  ?=([%face *] b)
-      ?:  =(p.a p.b)
-        a(q $(a q.a, b q.b))
-      $(a q.a, b q.b)
-    $(a q.a)
-  ?:  ?=([%face *] b)
-    $(b q.b)
-  ::
-  ?:  (is-atomic a)
-    ?:  (is-atomic b)
-      ?:  &((is-cat a) (is-cat b))
-        =+  c=(cat-map a)
-        =+  d=(cat-map b)
-        :-  %bcwt
-        %-  (~(uno by c) d)
-        |=  [k=@ a=aura b=aura]
-        (aura-union a b)
-      [%atom (aura-union (extract-aura a) (extract-aura b)) ~]
-    [%bcpt a b]
-  ?:  (is-atomic b)
-    [%bcpt b a]
-  ::
-  ::NOTE  remember, a and b could be %cores...
-  ::
-  =+  ha=(has-atomic-head a)
-  =+  hb=(has-atomic-head b)
-  ?:  &(ha !hb)  [%bckt b a]
-  ?:  &(!ha hb)  [%bckt a b]
-  ?:  &(ha hb)
-    ?:  &((has-cat-head a) (has-cat-head b))
-      =+  c=(cat-head-map a)
-      =+  d=(cat-head-map b)
-      :-  %bccn
-      %-  (~(uno by c) d)
-      |=  [k=@ a=[=aura =type] b=[=aura =type]]
-      [(aura-union aura.a aura.b) ^$(a type.a, b type.b)]
-    ::  both cell types
-    ::  both atomic heads
-    ::  one of them not cat head, could be %bccn or %bckt
-    :+  %cell
-      $(a (peek a %free 2), b (peek b %free 2))
-    $(a (peek a %free 3), b (peek b %free 3))
-  ::  neither has atomic head
-  ::  one could be %bckt
-  :+  %cell
-    $(a (peek a %free 2), b (peek b %free 2))
-  $(a (peek a %free 3), b (peek b %free 3))
+  !!
+  :: ?:  ?=(%void a)  b
+  :: ?:  ?=(%void b)  a
+  :: ::NOTE  two-sided nest handles %noun types
+  :: ?:  (nest a b)   a
+  :: ?:  (nest b a)   b
+  :: ::  %hold expansion
+  :: ::TODO  track these y/n?
+  :: ::
+  :: ?:  ?=([%hold *] a)  $(a (drop a))
+  :: ?:  ?=([%hold *] b)  $(b (drop b))
+  :: ::  keep faces only if they match
+  :: ::
+  :: ?:  ?=([%face *] a)
+  ::   ?:  ?=([%face *] b)
+  ::     ?:  =(p.a p.b)
+  ::       a(q $(a q.a, b q.b))
+  ::     $(a q.a, b q.b)
+  ::   $(a q.a)
+  :: ?:  ?=([%face *] b)
+  ::   $(b q.b)
+  :: ::
+  :: ?:  (is-atomic a)
+  ::   ?:  (is-atomic b)
+  ::     ?:  &((is-cat a) (is-cat b))
+  ::       =+  c=(cat-map a)
+  ::       =+  d=(cat-map b)
+  ::       :-  %bcwt
+  ::       %-  (~(uno by c) d)
+  ::       |=  [k=@ a=aura b=aura]
+  ::       (aura-union a b)
+  ::     [%atom (aura-union (extract-aura a) (extract-aura b)) ~]
+  ::   [%bcpt a b]
+  :: ?:  (is-atomic b)
+  ::   [%bcpt b a]
+  :: ::
+  :: ::NOTE  remember, a and b could be %cores...
+  :: ::
+  :: =+  ha=(has-atomic-head a)
+  :: =+  hb=(has-atomic-head b)
+  :: ?:  &(ha !hb)  [%bckt b a]
+  :: ?:  &(!ha hb)  [%bckt a b]
+  :: ?:  &(ha hb)
+  ::   ?:  &((has-cat-head a) (has-cat-head b))
+  ::     =+  c=(cat-head-map a)
+  ::     =+  d=(cat-head-map b)
+  ::     :-  %bccn
+  ::     %-  (~(uno by c) d)
+  ::     |=  [k=@ a=[=aura =type] b=[=aura =type]]
+  ::     [(aura-union aura.a aura.b) ^$(a type.a, b type.b)]
+  ::   ::  both cell types
+  ::   ::  both atomic heads
+  ::   ::  one of them not cat head, could be %bccn or %bckt
+  ::   :+  %cell
+  ::     $(a (peek a %free 2), b (peek b %free 2))
+  ::   $(a (peek a %free 3), b (peek b %free 3))
+  :: ::  neither has atomic head
+  :: ::  one could be %bckt
+  :: :+  %cell
+  ::   $(a (peek a %free 2), b (peek b %free 2))
+  :: $(a (peek a %free 3), b (peek b %free 3))
 ::
-++  is-cat  ::  Constant Atomic Type
-  |=  a=type
-  ?=(?([%atom @ ~ @] [%bcwt *]) a)
-++  is-atomic
-  |=  a=type
-  ?=(?(%atom %bcwt) -.a)
-++  cat-map
-  |=  a=type
-  ^-  (map @ aura)
-  ?+  a  ~
-    [%atom *]  [(need q.a)^p.a ~ ~]
-    [%bcwt *]  p.a
-  ==
-++  cat-head-map
-  |=  a=type
-  ^-  (map @ [aura type])
-  ?+  a  ~
-    ?([%atom *] [%bcwt *] [%face *] [%hold *])  !!
-    [%bccn *]  p.a
-  ::
-      [%cell *]
-    =|  gil=(set type)
-    |-
-    ?+  p.a  ~
-      [%face *]  $(p.a q.p.a)
-      [%atom *]  [[(need q.p.a) [p.p.a q.a]] ~ ~]
-      [%bcwt *]  (~(run by p.p.a) (late q.a))
-    ::
-        [%hold *]
-      ?:  (~(has in gil) p.a)  ~|(%hah-hold !!)
-      $(p.a (drop p.a), gil (~(put in gil) p.a))
-    ==
-  ==
-++  has-cat-head
-  |=  a=type
-  ^-  ?
-  ?+  a  |
-    ?([%atom *] [%bcwt *] [%face *] [%hold *])  !!
-    [%bccn *]  &
-  ::
-      [%cell *]
-    =|  gil=(set type)
-    |-
-    ?+  p.a  (is-cat p.a)
-      [%face *]  $(p.a q.p.a)
-    ::
-        [%hold *]
-      ?:  (~(has in gil) p.a)  ~|(%hah-hold !!)
-      $(p.a (drop p.a), gil (~(put in gil) p.a))
-    ==
-  ==
-++  has-atomic-head
-  |=  a=type
-  ^-  ?
-  ?+  a  |
-    ?([%atom *] [%bcwt *] [%face *] [%hold *])  !!
-    [%bccn *]  &
-  ::
-      [%cell *]
-    =|  gil=(set type)
-    |-
-    ?+  p.a  (is-atomic p.a)
-      [%face *]  $(p.a q.p.a)
-    ::
-        [%hold *]
-      ?:  (~(has in gil) p.a)  ~|(%hah-hold !!)
-      $(p.a (drop p.a), gil (~(put in gil) p.a))
-    ==
-  ==
-++  extract-aura
-  |=  a=type
-  ?:  ?=(%atom -.a)  p.a
-  ?>  ?=(%bcwt -.a)
-  =+  b=(sy ~(val by p.a))
-  ?:(?=([* ~ ~] b) n.b %$)
-++  aura-union
-  |=  [a=aura b=aura]
-  ^-  aura
-  ?:  |((fitz a b) (fitz b a))
-    (min a b)  ::  shortest & alphabetical
-  %$
+:: ++  is-cat  ::  Constant Atomic Type
+::   |=  a=type
+::   ?=(?([%atom @ ~ @] [%bcwt *]) a)
+:: ++  is-atomic
+::   |=  a=type
+::   ?=(?(%atom %bcwt) -.a)
+:: ++  cat-map
+::   |=  a=type
+::   ^-  (map @ aura)
+::   ?+  a  ~
+::     [%atom *]  [(need q.a)^p.a ~ ~]
+::     [%bcwt *]  p.a
+::   ==
+:: ++  cat-head-map
+::   |=  a=type
+::   ^-  (map @ [aura type])
+::   ?+  a  ~
+::     ?([%atom *] [%bcwt *] [%face *] [%hold *])  !!
+::     [%bccn *]  p.a
+::   ::
+::       [%cell *]
+::     =|  gil=(set type)
+::     |-
+::     ?+  p.a  ~
+::       [%face *]  $(p.a q.p.a)
+::       [%atom *]  [[(need q.p.a) [p.p.a q.a]] ~ ~]
+::       [%bcwt *]  (~(run by p.p.a) (late q.a))
+::     ::
+::         [%hold *]
+::       ?:  (~(has in gil) p.a)  ~|(%hah-hold !!)
+::       $(p.a (drop p.a), gil (~(put in gil) p.a))
+::     ==
+::   ==
+:: ++  has-cat-head
+::   |=  a=type
+::   ^-  ?
+::   ?+  a  |
+::     ?([%atom *] [%bcwt *] [%face *] [%hold *])  !!
+::     [%bccn *]  &
+::   ::
+::       [%cell *]
+::     =|  gil=(set type)
+::     |-
+::     ?+  p.a  (is-cat p.a)
+::       [%face *]  $(p.a q.p.a)
+::     ::
+::         [%hold *]
+::       ?:  (~(has in gil) p.a)  ~|(%hah-hold !!)
+::       $(p.a (drop p.a), gil (~(put in gil) p.a))
+::     ==
+::   ==
+:: ++  has-atomic-head
+::   |=  a=type
+::   ^-  ?
+::   ?+  a  |
+::     ?([%atom *] [%bcwt *] [%face *] [%hold *])  !!
+::     [%bccn *]  &
+::   ::
+::       [%cell *]
+::     =|  gil=(set type)
+::     |-
+::     ?+  p.a  (is-atomic p.a)
+::       [%face *]  $(p.a q.p.a)
+::     ::
+::         [%hold *]
+::       ?:  (~(has in gil) p.a)  ~|(%hah-hold !!)
+::       $(p.a (drop p.a), gil (~(put in gil) p.a))
+::     ==
+::   ==
+:: ++  extract-aura
+::   |=  a=type
+::   ?:  ?=(%atom -.a)  p.a
+::   ?>  ?=(%bcwt -.a)
+::   =+  b=(sy ~(val by p.a))
+::   ?:(?=([* ~ ~] b) n.b %$)
+:: ++  aura-union
+::   |=  [a=aura b=aura]
+::   ^-  aura
+::   ?:  |((fitz a b) (fitz b a))
+::     (min a b)  ::  shortest & alphabetical
+::   %$
 ::
 ++  split-union  :: into atom and cell cases
   |=  a=type
   ^-  [type type]
-  ?+  a  !!
-    %noun      [[%atom %$ ~] [%cell %noun %noun]]
-    [%bcpt *]  +.a
-    [%face *]  =/  [atom=type cell=type]  $(a q.a)
-               [a(q atom) a(q cell)]
-    [%hold *]  $(a (drop a))  ::TODO  track!
-  ==
+  !!
+  :: ?+  a  !!
+  ::   %noun      [[%atom %$ ~] [%cell %noun %noun]]
+  ::   [%bcpt *]  +.a
+  ::   [%face *]  =/  [atom=type cell=type]  $(a q.a)
+  ::              [a(q atom) a(q cell)]
+  ::   [%hold *]  $(a (drop a))  ::TODO  track!
+  :: ==
 ::
 ++  pick-case  ::  into with and without tom case in a
   |=  [a=type tom=@]
   ^-  [type type]
-  ?+  a  !!
-    [%bccn *]  :-  =+  (~(got by p.a) tom)
-                   [%cell [%atom aura `tom] type]
-               =.  p.a  (~(del by p.a) tom)
-               ?+  p.a  a
-                 ~        %void
-                 [* ~ ~]  [%cell [%atom aura.q `p] type.q]:n.p.a
-               ==
-    [%face *]  =/  [y=type n=type]  $(a q.a)
-               [a(q y) a(q n)]
-    [%hold *]  $(a (drop a))  ::TODO  track!
-  ==
+  !!
+  :: ?+  a  !!
+  ::   [%bccn *]  :-  =+  (~(got by p.a) tom)
+  ::                  [%cell [%atom aura `tom] type]
+  ::              =.  p.a  (~(del by p.a) tom)
+  ::              ?+  p.a  a
+  ::                ~        %void
+  ::                [* ~ ~]  [%cell [%atom aura.q `p] type.q]:n.p.a
+  ::              ==
+  ::   [%face *]  =/  [y=type n=type]  $(a q.a)
+  ::              [a(q y) a(q n)]
+  ::   [%hold *]  $(a (drop a))  ::TODO  track!
+  :: ==
 ::
 ++  noun-to-type
   |=  =noun
@@ -954,13 +953,6 @@
   ^+  naty-sugar
   ?~  pint  naty-sugar
   [%xtra %dbug u.pint naty-sugar]
-::
-++  parse-and-run
-  |=  code=@t
-  ^-  vase
-  =/  [=type =nock]
-    (mint %noun %noun (rash code apex:parse))
-  [type .*(~ nock)]
 ::
 ++  flatten-naty
   |=  a=naty
@@ -986,56 +978,6 @@
     [%hold *]  $(a (drop a), nop (~(put in nop) a))
   ==
 ::
-++  parse
-  |%
-  ++  apex  expr
-  ++  expr
-    %+  knee  *naty  |.  ~+
-    ;~  pose
-      (stag %dtls ;~(pfix dot lus (ifix [pal par] expr)))
-      cell
-      nuck
-    ==
-  ::
-  ++  cell
-    %+  cook
-      |=  nas=(lest naty)
-      %-  flatten-naty
-      |-  ^-  naty
-      ?~  t.nas  i.nas
-      [i.nas $(nas t.nas)]
-    (ifix [sel ser] (most ace expr))
-  ::
-  ++  nuck
-    %+  cook  ::TODO  +sear
-      |=  [const=? =coin]
-      |^  ^-  naty
-          [%noun coin-type coin-noun]
-      ++  coin-type
-        |-  ^-  type
-        ?-  -.coin
-          %$     [%atom p.p.coin ?:(const `q.p.coin ~)]
-          %blob  ?.  const  %noun
-                 (noun-to-type p.coin)
-          %many  ?.  const  %noun
-                 ?~  p.coin  !!  ::REVIEW
-                 |-  ^-  type
-                 ?~  t.p.coin  coin-type(coin i.p.coin)
-                 [%cell coin-type(coin i.p.coin) $(p.coin t.p.coin)]
-        ==
-      ++  coin-noun
-        ?-  -.coin
-          %$     q.p.coin
-          %blob  p.coin
-          %many  ?~  p.coin  !!  ::REVIEW
-                 |-
-                 ?~  t.p.coin  coin-noun(coin i.p.coin)
-                 [coin-noun(coin i.p.coin) $(p.coin t.p.coin)]
-        ==
-      --
-    ;~  pose
-      (stag %& ;~(pfix cen nuck:so))
-      (stag %| nuck:so)
-    ==
-  --
+++  head-of-namespace  |=(name `name`!!)
+++  tail-of-namespace  |=(name `name`!!)
 --

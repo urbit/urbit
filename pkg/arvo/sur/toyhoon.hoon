@@ -12,7 +12,7 @@
 +$  naty-sugar  (naty-xtra sugar)
 ::
 +$  sugar
-  $~  [%brcl [%noun %noun 0] [%noun %noun 0]]
+  $~  [%brcl [%noun `%noun 0] [%noun `%noun 0]]
   $%  [%brcl sam=naty-sugar bod=naty-sugar]
       [%brts sam=mold bod=naty-sugar]
       [%mold =mold]
@@ -41,7 +41,7 @@
 ::
 ++  naty-xtra
   |$  [xtra]
-  $~  [%noun %noun 0]  ::[%look [&+1]~]
+  $~  [%noun `%noun 0]  ::[%look [&+1]~]
   $^  [$ $]
   $%  ::  nock operations
       ::
@@ -75,23 +75,34 @@
       [%xtra xtra]
   ==
 ::
-+$  type
++$  type  (pair name suit)
++$  name
+  $@  ~
+  ::  p: is there a name here?
+  ::  q: optionally, either:
+  ::     %& names underneath us (cell)
+  ::     %| battery names & payload names underneath us (core)
+  ::TODO  better faces lol
+  ::TODO  remove +each
+  (pair (unit term) $@(~ (each (dupe name) (pair (map term axis) name))))
+  ::TODO  want holds in here
+::
++$  suit
   $~  %noun
   $@  $?  %noun
           %void
       ==
   $%  [%atom p=term q=(unit @)]
-      [%cell p=type q=type]
-      ::  .p: current payload type
-      ::  .pay: formal payload type
+      [%cell p=suit q=suit]
+      ::  .p: current payload suit
+      ::  .pay: formal payload suit
       ::TODO  rename .cur and .for ?
-      [%core p=type var=?(%wet ?(%gold %iron %lead)) pay=type bat=naty nam=(map term axis)]
-      [%face p=term q=type]
-      [%bcpt tom=type cel=type]
-      [%bccn p=(map @ [=aura type=$~(%noun type)])]  ::NOTE  strange compiler bug
-      [%bckt cel=type tom=type]
+      [%core p=suit var=?(%wet ?(%gold %iron %lead)) pay=suit bat=naty]
+      [%bcpt tom=suit cel=suit]
+      [%bccn p=(map @ [=aura suit=$~(%noun suit)])]  ::NOTE  strange compiler bug
+      [%bckt cel=suit tom=suit]
       [%bcwt p=(map @ aura)]
-      [%hold p=type q=naty]
+      [%hold p=type q=naty]  ::  ):
   ==
 +$  vase  (pair type noun)
 ::
