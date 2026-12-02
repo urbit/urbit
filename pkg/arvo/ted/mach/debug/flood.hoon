@@ -1,8 +1,9 @@
 ::  connect to .addr and take %received until .want bytes arrive
 ::
 ::    for the flood server mode. reports how many bytes and events
-::    arrived, the largest event (the driver caps them at 4 MiB), and
-::    how the connection closed, whether by us or by the driver
+::    arrived, the largest event (capped by the driver's read buffer:
+::    8 MiB on macos, 16 MiB on windows), and how the connection
+::    closed, whether by us or by the driver
 ::
 /-  spider
 /+  io=strandio
