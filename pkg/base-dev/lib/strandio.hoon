@@ -183,6 +183,17 @@
       `[%done ~]
     :: `[%fail %timer-error u.error.sign-arvo.u.in.tin]
   ==
+::  +sage-of: the %sage in a gift, if any.  a request sent as a %syscall
+::  (+chum, and so +whey and +meta) gets its answer back wrapped in one
+::
+++  sage-of
+  |=  gift=gift-user-v1:gall
+  ^-  (unit sage:mess:ames)
+  ?+  gift  ~
+    [%ames %sage *]             `sage.gift
+    [%syscall @ %ames %sage *]  `;;(sage:mess:ames +>+>.gift)
+  ==
+::
 ++  take-whey
   |=  =wire
   =/  m  (strand ,[spar:ames fragment-size=@ud num-fragments=@ud])
@@ -191,10 +202,12 @@
   ?+    in.tin  `[%skip ~]
       ~  `[%wait ~]
     ::
-      [~ %gift * %ames %sage sage=*]
+      [~ %gift *]
     ?.  =(wire wire.u.in.tin)
       `[%skip ~]
-    =/  =sage:mess:ames  sage.gift.u.in.tin
+    ?~  sag=(sage-of gift.u.in.tin)
+      `[%skip ~]
+    =*  sage  u.sag
     :^  ~  %done  spar=p.sage
     ?~  q.sage
       [boq=13 tot=0]
@@ -210,10 +223,12 @@
   ?+    in.tin  `[%skip ~]
       ~  `[%wait ~]
     ::
-      [~ %gift * %ames %sage sage=*]
+      [~ %gift *]
     ?.  =(wire wire.u.in.tin)
       `[%skip ~]
-    `[%done sage.gift.u.in.tin]
+    ?~  sag=(sage-of gift.u.in.tin)
+      `[%skip ~]
+    `[%done u.sag]
   ==
 ::  XX deprecate in 409k
 ::
