@@ -2827,25 +2827,42 @@
       =/  sim  sim:(vez zuv.yoke)
       ?~  sim                dat
       ?.  ?=([~ ~ *] dat)    dat
-      ::  an agent of the previous kelvin: convert clay's %cr and %cc results
+      ::  an agent of the previous kelvin: convert results that carry vases
       ::
-      ::    these are a $vase and a $tube, and the agent asks for its own
-      ::    kelvin's $vase and $tube.  +look checks that the result's type
-      ::    nests in the one asked for (converted with +next-type), and the
-      ::    live $vase type doesn't nest the previous kelvin's.  all other
-      ::    results are plain data, whose types do.
+      ::    +look checks that a result's type nests in the type the agent
+      ::    asked for, after +look converts that type with +next-type.  for
+      ::    plain data it does.
+      ::    the live $vase doesn't nest the previous kelvin's, so the
+      ::    results that carry vases are converted to the agent's kelvin:
       ::
-      ::    %cr: clay's result is a live vase of the file.  convert it to the
-      ::    agent's kelvin and label it with that kelvin's $vase type.
+      ::    - %ca (a built file), %cr (a file), ames' /snd-bones: a vase of a
+      ::      vase.  convert the inner vase.
+      ::    - %cs /cage: a cage.  convert its vase.
+      ::    - %cb (dais), %cc (tube), %cs /open: code that takes or produces
+      ::      live vases.  wrap it in code that converts the agent's vases
+      ::      to the live kelvin and the results back (see +zuse-prev).
       ::
-      ::    %cc: clay's tube takes and produces live vases (see
-      ::    +build-tube in clay).  wrap it in a gate that converts the
-      ::    agent's vase to the live kelvin and the tube's back.
-      ::
+      =*  vax  q.u.u.dat
+      =/  vase-in-vase
+        |=(v=vase `vase`[vase.u.sim (slum prev.u.sim v)])
       :^  ~  ~  p.u.u.dat
-      ?+  vis.omen  q.u.u.dat
-        ?(%cr [%c %r])  `vase`[vase.u.sim (slum prev.u.sim !<(vase q.u.u.dat))]
-        ?(%cc [%c %c])  (tube.u.sim !<(tube:clay q.u.u.dat))
+      ?+    vis.omen  vax
+        ?(%ca [%c %a] %cr [%c %r])  (vase-in-vase !<(vase vax))
+        ?(%cb [%c %b])              (dais.u.sim !<(dais:clay vax))
+        ?(%cc [%c %c])              (tube.u.sim !<(tube:clay vax))
+      ::
+          ?(%cs [%c %s])
+        ?+  s.bem.omen  vax
+          [%open *]  (open.u.sim !<(open:clay vax))
+        ::
+            [%cage *]
+          =+  !<(=cage vax)
+          `vase`[cage.u.sim [p.cage (slum prev.u.sim q.cage)]]
+        ==
+      ::
+          ?(%ax [%a %x])
+        ?.  ?=([%snd-bones *] s.bem.omen)  vax
+        (vase-in-vase !<(vase vax))
       ==
     ::  +ap-ingest: call agent arm
     ::

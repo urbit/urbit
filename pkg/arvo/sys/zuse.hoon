@@ -18,26 +18,81 @@
 ::    refused until it is updated.
 ::
 ::    .prev (live to previous) and .next (previous to live) are called
-::    with +slum, since one side of each is not the live $vase.  .vase is
-::    the previous kelvin's $vase type.  .tube makes a live tube usable by
-::    code of the previous kelvin.
+::    with +slum, since one side of each is not the live $vase.  .vase and
+::    .cage are the previous kelvin's $vase and $cage types.  .tube, .open
+::    and .dais make a live $tube, $open and $dais usable by code of the
+::    previous kelvin: they take and produce that kelvin's vases.
 ::
 ++  zuse-prev
   ?.  =(%408 zuse)  ~
+  ::  .in: a vase of the previous kelvin, as a live one; .out: the inverse
+  ::
+  =/  in
+    |=  v=vase:h136
+    ^-  vase
+    !<(vase [-:!>(*vase) (slum next-vase:h136 v)])
+  =/  out
+    |=  v=vase
+    ^-  vase:h136
+    !<(vase:h136 [-:!>(*vase:h136) (slum prev-vase:h135 v)])
   %-  some
   :*  zuse=%409
       prev=prev-vase:h135
       next=next-vase:h136
       vase=-:!>(*vase:h136)
+      cage=-:!>(*(cask vase:h136))
     ::
       ^=  tube
       |=  tub=$-(vase vase)
       ^-  vase
+      !>  |=(v=vase:h136 ^-(vase:h136 (out (tub (in v)))))
+    ::
+      ^=  open
+      |=  opn=$-(path vase)
+      ^-  vase
+      !>  |=(pax=path ^-(vase:h136 (out (opn pax))))
+    ::
+      ^=  dais
+      |=  dai=dais:clay
+      ^-  vase
       !>
-      |=  v=vase:h136
-      ^-  vase:h136
-      =/  out  (tub !<(vase [-:!>(*vase) (slum next-vase:h136 v)]))
-      !<(vase:h136 [-:!>(*vase:h136) (slum prev-vase:h135 out)])
+      |_  sam=vase:h136
+      ++  diff
+        |=  new=vase:h136
+        ^-  vase:h136
+        (out (~(diff dai (in sam)) (in new)))
+      ::
+      ++  form  form:dai
+      ++  join
+        |=  [a=vase:h136 b=vase:h136]
+        ^-  (unit (unit vase:h136))
+        =/  res  (~(join dai (in sam)) (in a) (in b))
+        ?~  res    ~
+        ?~  u.res  [~ ~]
+        ``(out u.u.res)
+      ::
+      ++  mash
+        |=  $:  a=[=ship =desk diff=vase:h136]
+                b=[=ship =desk diff=vase:h136]
+            ==
+        ^-  (unit vase:h136)
+        =/  res
+          %+  ~(mash dai (in sam))
+            [ship.a desk.a (in diff.a)]
+          [ship.b desk.b (in diff.b)]
+        ?~  res  ~
+        `(out u.res)
+      ::
+      ++  pact
+        |=  diff=vase:h136
+        ^-  vase:h136
+        (out (~(pact dai (in sam)) (in diff)))
+      ::
+      ++  vale
+        |=  noun=*
+        ^-  vase:h136
+        (out (vale:dai noun))
+      --
   ==
 ::                                                      ::  ::
 ::::                                                    ::  ::  (2) engines
