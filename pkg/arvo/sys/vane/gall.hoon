@@ -66,6 +66,20 @@
     |=  c=cage
     ^-  cage
     [p.c (to-live q.c)]
+  ::
+  ++  gift-to-desk
+    |=  g=gift-user-v1
+    ^-  gift-user-v1
+    =/  s  sim
+    ?~  s  g
+    (gift.u.s g)
+  ::
+  ++  shed-to-live
+    |=  s=shed:khan
+    ^-  shed:khan
+    =/  i  sim
+    ?~  i  s
+    (shed.u.i s)
   --
 ::  +save-agent: an agent's state, from its +on-save
 ::
@@ -1918,8 +1932,16 @@
                 [%j %private-keys u.sub.neet]
               ==
             ::
-              [%khan %fard *]  [%k +>-.neet from +>+.neet]
-              [%khan %lard *]  [%k +>-.neet from +>+.neet]
+            ::  a thread's argument and an inline thread are in the
+            ::  agent's kelvin (see +vez)
+            ::
+                [%khan %fard *]
+              =/  fyd  p.neet
+              [%k %fard from fyd(q.args (to-live:(vez zuv.yoke) q.args.fyd))]
+            ::
+                [%khan %lard *]
+              [%k %lard from bear.neet (shed-to-live:(vez zuv.yoke) shed.neet)]
+            ::
               [%khan *]        [%k +>.neet]
             ::
               [%lick %spin *]  [%l +>.neet(name [agent-name name.neet])]
@@ -2457,7 +2479,7 @@
       =.  yoke  (ap-handle-resource-gift wire gift)
       =^  maybe-frag  ap-core
         %+  ap-ingest  ~  |.
-        (on-arvo:ap-agent-core wire gift)
+        (on-arvo:ap-agent-core wire (gift-to-desk:(vez zuv.yoke) gift))
       ?^  maybe-frag
         (ap-error u.maybe-frag %on-arvo wire gift)
       ap-core

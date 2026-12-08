@@ -559,10 +559,29 @@
     (thread-fail-not-running tid %build-thread-error *tang)
   ?.  ?=(%vase p.r.u.riot)
     (thread-fail-not-running tid %build-thread-strange >[p q]:u.riot< ~)
-  =/  maybe-thread  (mule |.(!<(thread !<(vase q.r.u.riot))))
+  =/  maybe-thread=(each thread tang)
+    ?~  pre=(prev-kelvin r.p.u.riot q.p.u.riot)
+      (mule |.(!<(thread !<(vase q.r.u.riot))))
+    ::  a thread of the previous kelvin, run with its vases converted
+    ::
+    =/  ted=*  q:!<(vase q.r.u.riot)
+    :-  %&
+    |=  arg=vase
+    (shed.u.pre (slum ted (slum prev.u.pre arg)))
   ?:  ?=(%| -.maybe-thread)
     (thread-fail-not-running tid %thread-not-thread ~)
   (slam-thread yarn p.maybe-thread)
+::
+::  +prev-kelvin: +zuse-prev if .desk is of the previous kelvin, else ~
+::
+::    a desk that targets the previous kelvin ships that kernel and is built
+::    with it (see +has-own-kernel in clay and +zuse-prev).
+::
+++  prev-kelvin
+  |=  [=desk =case]
+  ?:  =(%base desk)  ~
+  ?.  .^(? %cu (en-beam [our.bowl desk case] /brass/pill))  ~
+  zuse-prev
 ::
 ++  slam-thread
   ~/  %slam-thread

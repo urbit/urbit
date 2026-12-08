@@ -21,7 +21,9 @@
 ::    with +slum, since one side of each is not the live $vase.  .vase and
 ::    .cage are the previous kelvin's $vase and $cage types.  .tube, .open
 ::    and .dais make a live $tube, $open and $dais usable by code of the
-::    previous kelvin: they take and produce that kelvin's vases.
+::    previous kelvin: they take and produce that kelvin's vases.  .gift
+::    converts the vases in a gift for an agent or thread of the previous
+::    kelvin, and .shed runs a strand of the previous kelvin as a live one.
 ::
 ++  zuse-prev
   ?.  =(%408 zuse)  ~
@@ -35,6 +37,92 @@
     |=  v=vase
     ^-  vase:h136
     !<(vase:h136 [-:!>(*vase:h136) (slum prev-vase:h135 v)])
+  ::  .cor: code of the previous kelvin, wrapped as live code
+  ::
+  ::    its values are labelled with live types, which describe the same
+  ::    nouns, except that the vases in them are of the previous kelvin.
+  ::    +down and +up convert those vases and keep the live label.
+  ::
+  =/  cor
+    |%
+    ++  down
+      |=  v=vase
+      ^-  vase
+      :: !<(vase [-:!>(*vase) (prev-vase:h135 v)])
+      !<(vase [-:!>(*vase) (slum prev-vase:h135 v)])
+    ::
+    ++  up
+      |=  v=vase
+      ^-  vase
+      !<(vase [-:!>(*vase) (slum next-vase:h136 v)])
+    ::  +gift: a gift for an agent or thread of the previous kelvin
+    ::
+    ++  gift
+      |=  gif=gift-user-v1:gall
+      ^-  gift-user-v1:gall
+      ?+  gif  gif
+          [%clay %read *]
+        ?~  riot.gif  gif
+        gif(q.r.u.riot (down q.r.u.riot.gif))
+      ::
+          [%khan %arow *]
+        ?.  ?=(%& -.res.gif)  gif
+        gif(q.p.res (down q.p.res.gif))
+      ==
+    ::  +shed: a strand of the previous kelvin, run as a live one
+    ::
+    ::    the interface is the same nouns in both kelvins; only the vases
+    ::    in inputs, cards and the result are converted.
+    ::
+    ++  shed
+      |=  ted=*
+      ^-  shed:khan
+      =/  m  (strand:rand ,vase)
+      |=  sin=strand-input:rand
+      ^-  output:m
+      =/  out=output:m
+        =.  in.sin  ?~(in.sin ~ `(input u.in.sin))
+        !<(output:m [-:!>(*output:m) (slum ted sin)])
+      :-  (turn cards.out card)
+      ?-  -.next.out
+        ?(%wait %skip %fail)  next.out
+        %cont                 [%cont (shed self.next.out)]
+        %done                 [%done (up value.next.out)]
+      ==
+    ::
+    ++  input
+      |=  inp=input:rand
+      ^-  input:rand
+      ?-  -.inp
+        %poke   inp(q.cage (down q.cage.inp))
+        %gift   inp(gift (gift gift.inp))
+        %watch  inp
+          %agent
+        ?.  ?=(%fact -.sign.inp)  inp
+        inp(q.cage.sign (down q.cage.sign.inp))
+      ==
+    ::
+    ++  card
+      |=  car=card:rand
+      ^-  card:rand
+      ?+  car  car
+          [%give %fact *]
+        car(q.cage.p (up q.cage.p.car))
+      ::
+          [%pass * %agent * %poke *]
+        car(q.cage.task.q (up q.cage.task.q.car))
+      ::
+          [%pass * %agent * %poke-as *]
+        car(q.cage.task.q (up q.cage.task.q.car))
+      ::
+          [%pass * %arvo %khan %fard *]
+        =/  fyd  p.+>.q.car
+        car(+>.q [%fard fyd(q.args (up q.args.fyd))])
+      ::
+          [%pass * %arvo %khan %lard *]
+        car(+>.q [%lard bear.+>.q.car (shed shed.+>.q.car)])
+      ==
+    --
   %-  some
   :*  zuse=%409
       prev=prev-vase:h135
@@ -93,6 +181,9 @@
         ^-  vase:h136
         (out (vale:dai noun))
       --
+    ::
+      gift=gift:cor
+      shed=shed:cor
   ==
 ::                                                      ::  ::
 ::::                                                    ::  ::  (2) engines
