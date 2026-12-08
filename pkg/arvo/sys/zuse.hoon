@@ -2807,7 +2807,7 @@
             ^-  (list @)
             %-  flop
             =+  l=(rip 6 h)
-            =-  (weld - l)
+            %+  weld  l
             (reap (sub w (lent l)) 0)
           ::
           ++  get-word
