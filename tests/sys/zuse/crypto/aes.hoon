@@ -397,9 +397,16 @@
   ::
   ++  dec
     |=  vector-siv
-    %+  expect-eq
-      !>  `in
-      !>  (~(de sivx key ad) p.out q.out r.out)
+    ;:  weld
+      (expect-eq !>(`in) !>((~(de sivx key ad) p.out q.out r.out)))
+      ::  authentication failures are null, not event-level crypto bails.
+      (expect-eq !>(~) !>((~(de sivx key ad) (mix p.out 1) q.out r.out)))
+      ::  alter the authentication half, also covering empty plaintext.
+      %+  expect-eq  !>(~)
+      !>  %-  ~(de sivx (mix key (bex (sub (met 0 key) 1))) ad)
+          [p.out q.out r.out]
+      (expect-eq !>(~) !>((~(de sivx key [0x1 ad]) p.out q.out r.out)))
+    ==
   --
 ::
 ++  test-aes-siva
