@@ -24,7 +24,7 @@
 +$  note
   $%  [%a $>(?(%plea %keen %yawn) task:ames)]
       [%b $>(?(%rest %wait) task:behn)]
-      [%c $>(%warp task:clay)]
+      [%c $>(?(%warp %ward) task:clay)]
       [%d $>(%flog task:dill)]
       [%g $>(%deal task:gall)]
   ==
@@ -80,6 +80,9 @@
       ::  domains: domain-names (without desk subdomain) that resolve to us
       ::
       domains=(set turf)
+      ::  embedders: desks with [%eyre %embed ~] permission
+      ::
+      embedders=(set desk)
       ::  risk: true if access through bare ip address is allowed
       ::
       risk=_|
@@ -95,10 +98,11 @@
       ::  verb: verbosity
       ::
       verb=@
-      ::  check-session-timer: set to true for ships prior to ~2025.01.31,
-      ::                       who may have been affected by urbit/urbit#7103
+      ::  re-init: set to true for ships prior to ~2025.01.31
+      ::           who may have been affected by urbit/urbit#7103,
+      ::           or for ships migrating into/past ~2026.12.31
       ::
-      check-session-timer=_|
+      re-init=_|
   ==
 ::  channel-request: an action requested on a channel
 ::
@@ -183,13 +187,7 @@
   |=  [domains=(set turf) risk=? config=http-config]
   ^-  vere-config
   =;  secure
-    :+  %1
-      ::  longest first for runtime convenience
-      ::
-      =-  (turn - en-turf:html)
-      %+  sort  ~(tap in domains)
-      |=([a=turf b=turf] (gth (lent a) (lent b)))
-    [secure risk [log redirect]:config]
+    [%1 domains secure risk [log redirect]:config]
   %+  sort  ~(tap by secure.config)
   |=  [[a=turf *] [b=turf *]]
   =.  a  (flop a)
@@ -4107,17 +4105,16 @@
     ?~  (find-suffix path.binding.i.bindings parsed-url)
       $(bindings t.bindings)
     action.i.bindings
-  ::  +give-session-tokens: send valid local session tokens to unix
+  ::  +give-session-tokens: send valid session tokens to unix
   ::
   ++  give-session-tokens
     ^-  move
     :-  outgoing-duct.state
     :+  %give  %sessions
     %+  roll  ~(tap by sessions.auth.state)
-    |=  [[sid=@uv session] m=(map @t (unit desk))]
-    ?.  ?=(%ours -.who.identity)  m
+    |=  [[sid=@uv session] m=(map @uv [identity @da])]
     ?:  (lte expiry-time now)     m
-    (~(put by m) (scot %uv sid) scope.identity)
+    (~(put by m) sid identity expiry-time)
   ::  +new-session-key
   ::
   ++  new-session-key
@@ -4334,47 +4331,37 @@
   ::  we may need to make sure the timeout timer for sessions still exists.
   ::  see also urbit/urbit#7103
   ::
-  ?:  check-session-timer.server-state.ax
-    ::  we do this cleanup exactly once
+  ?:  re-init.server-state.ax
+    ::  we do this (re)initialization exactly once
     ::
-    =.  check-session-timer.server-state.ax  |
+    =.  re-init.server-state.ax  |
     ::  if there are no sessions after running the +call,
     ::  we don't need a timer, so we don't need to set it
     ::
     ::NOTE  hazard, must get state from .etc going forward
     =/  [moz=(list move) etc=_http-server-gate]  $
+    ::NOTE  we can set the timer unconditionally because it self-deduplicates
+    ::      eventually thanks to the synthetic duct and the new timer (at some
+    ::      point) coming from state
     :_  etc
     ^-  (list move)
-    ::  if .moz is already setting the timer,
-    ::  we don't need to do it here
-    ::
-    ?:  %+  lien  moz
-        |=  m=move
-        ?=([* %pass [%sessions %expire ~] *] m)
-      moz
-    ::  find out from behn if there isn't already a timer set.
-    ::  this is not ideal, but we have no other way of knowing,
-    ::  and don't want to set duplicate timers...
-    ::
-    ?:  ?~  res=(rof [~ ~] /eyre %bx [our %$ da+now] /debug/timers)  |
-        ?~  u.res  |
-        %+  lien  !<((list [@da ^duct]) q.u.u.res)
-        |=  [@da d=^duct]
-        ?=([[%eyre %sessions %expire ~] *] d)
-      moz
-    ::  we need a timer, but aren't setting one, and don't have one,
-    ::  so prepend a session expire timer to the .moz
-    ::
-    [[[/eyre/session-expiry/synthetic]~ %pass /sessions/expire %b %wait now] moz]
+    :*  [[/eyre/session-expiry/synthetic]~ %pass /sessions/expire %b %wait now]
+        [[/eyre/permissions/synthetic]~ %pass /permissions %c %ward ~]
+        moz
+    ==
   ::  %init: tells us what our ship name is
   ::
   ?:  ?=(%init -.task)
-    ::  set up always-known domains
+    ::  set up always-known domains,
+    ::  session expiry timer,
+    ::  and clay permission subscription
     ::
     =.  domains.server-state.ax
       (~(put in domains.server-state.ax) 'localhost' ~)
     :_  http-server-gate
-    [[/eyre/session-expiry/synthetic]~ %pass /sessions/expire %b %wait (add now ~d1)]~
+    :~  [[/eyre/session-expiry/synthetic]~ %pass /sessions/expire %b %wait (add now ~d1)]
+        [[/eyre/permissions/synthetic]~ %pass /permissions %c %ward ~]
+    ==
   ::  %trim: in response to memory pressure
   ::
   ::    Cancel all inactive channels
@@ -4453,6 +4440,8 @@
         ::
         =<  give-session-tokens
         (per-server-event [eny duct now rof] server-state.ax)
+      ::
+        [outgoing-duct %give %embedders embedders]:server-state.ax
       ::
         (zing ~[closed-connections cache-moves])
     ==
@@ -4630,6 +4619,7 @@
         %run-app-request   run-app-request
         %watch-response    watch-response
         %sessions          sessions
+        %permissions       permissions
         %holm              holm
         %channel           channel
         %acme              acme-ack
@@ -4788,6 +4778,19 @@
         (per-server-event [eny duct now rof] server-state.ax)
     :_  moves
     [[/eyre/session-expiry/synthetic]~ %pass /sessions/expire %b %wait nex]
+  ::
+  ++  permissions
+    ?>  ?=([%clay %ward *] sign)
+    ?.  ?=(%have -.cast.sign)  [~ http-server-gate]
+    =*  embedders  embedders.server-state.ax
+    =^  changed=?  embedders
+      =*  had=?  (~(has in embedders) desk.cast.sign)
+      ?:  (~(has in peg.cast.sign) [%eyre %embed ~])
+        [!had (~(put in embedders) desk.cast.sign)]
+      [had (~(del in embedders) desk.cast.sign)]
+    :_  http-server-gate
+    ?.  changed  ~
+    [outgoing-duct.server-state.ax %give %embedders embedders]~
   ::
   ++  holm
     ?>  ?=([%behn %wake *] sign)
@@ -5028,7 +5031,7 @@
             ports=[insecure=@ud secure=(unit @ud)]
             outgoing-duct=duct
             verb=@
-            check-session-timer=_|
+            re-init=_|
         ==
       +$  http-config-5
         $:  secure=(unit [key=wain cert=wain])
@@ -5158,7 +5161,7 @@
       %~2024.8.20
     %=  $
       date.old  %~2025.1.31
-      verb.old  [verb.old check-session-timer=&]
+      verb.old  [verb.old re-init=&]
     ==
   ::
   ::  eyre security migration, dropping all cache entries, changing binding
@@ -5218,6 +5221,7 @@
       |=(c=channel-5 c(identity [identity.c ~]))
     ::
       (~(put in domains.old) /localhost)
+      embedders=~
       risk=|
     ::
       ^=  http-config
@@ -5229,7 +5233,7 @@
       ports.old
       outgoing-duct.old
       verb.old
-      check-session-timer=&  ::  just in case; we changed how it gets set
+      re-init=&
     ==
   ::
       %~2026.12.31
@@ -5292,13 +5296,9 @@
     ``noun+!>(u.val)
   ::
   =^  provenance=(unit (unit desk))  tyl
-    ?.  ?=([%token @ *] tyl)  [~ tyl]
+    ?.  ?=([%desk @ *] tyl)  [~ tyl]
     :_  t.t.tyl
-    ?:  =(%$ i.t.tyl)  ~
-    ?~  sid=(slaw %uv i.t.tyl)  ~
-    ?~  ses=(~(get by sessions.auth.server-state.ax) u.sid)
-      ~
-    `scope.identity.u.ses
+    ?:(=(%$ i.t.tyl) `~ ``i.t.tyl)
   ::
   ?:  &(?=(%x ren) ?=([%range @ @ @ *] tyl))
     |^

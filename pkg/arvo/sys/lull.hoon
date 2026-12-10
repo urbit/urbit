@@ -3036,9 +3036,12 @@
         ::  set-config: configures the external http server
         ::
         [%set-config =vere-config]
-        ::  sessions: valid authentication cookie strings
+        ::  sessions: local authentication cookie strings
         ::
-        [%sessions ses=(map @t (unit desk))]
+        [%sessions ses=(map @uv [=identity expiry-time=@da])]
+        ::  embedders: desks that can embed other desk's pages
+        ::
+        [%embedders desks=(set desk)]
         ::  response: response to an event from earth
         ::
         [%response =http-event:http]
