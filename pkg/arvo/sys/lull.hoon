@@ -3112,7 +3112,13 @@
         ::
         [%set-response =desk url=@t entry=(unit cache-entry)]
     ==
-  ::  auth-res: authentication conclusion & state for incoming request
+  ::  $target: request scope at known domain or ip
+  ::
+  +$  target
+    %+  each
+      [[domain=turf port=(unit @ud)] desk=(unit desk)]
+    [ip=@if port=(unit @ud)]
+  ::  $auth-res: authentication conclusion & state for incoming request
   ::
   ::    .from:      where authentication was read from
   ::    %reject:    cookie provided in untrustworthy context, req rejected
@@ -3506,7 +3512,7 @@
         ::  domains: known root-level domains, serialized $turfs
         ::  secure:  priority-ordered per-domain (mb wildcard) keys & certs
         ::
-        domains=(list @t)
+        domains=(set turf)
         secure=(list [=turf key=wain cert=wain])
         ::  risk: true if access through bare ip address is allowed
         ::  log: keep HTTP(s) access logs
