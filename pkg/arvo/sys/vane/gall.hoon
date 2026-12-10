@@ -69,6 +69,11 @@
   ++  cards
     |=  caz=(list card:agent)
     =/(v v1 ?~(v caz (turn caz card:u.v)))
+  ::  +save: a state from the agent's +on-save, in the live kelvin;
+  ::  +load: one for its +on-load, in its kelvin
+  ::
+  ++  save  |=(v=vase =/(s sim ?~(s v (up.u.s v))))
+  ++  load  |=(v=vase =/(s sim ?~(s v (down.u.s v))))
   --
 ::  +save-agent: an agent's state, from its +on-save
 ::
@@ -462,7 +467,7 @@
       =.  yokes.state
         (~(put by yokes.state) dap u.yak(beak bek, code agent-any, zuv zuv))
       =/  ap-core  (ap-abed:ap dap [~ our prov])
-      =.  ap-core  (ap-reinstall:ap-core agent-any)
+      =.  ap-core  (ap-reinstall:ap-core agent-any zuv.u.yak)
       =.  mo-core  ap-abet:ap-core
       =.  mo-core  (mo-give-halts dap)
       (mo-clear-queue dap)
@@ -2127,7 +2132,9 @@
     ::
     ++  ap-reinstall
       ~/  %ap-reinstall
-      |=  =agent-any
+      ::  .zov: the kelvin of the agent being replaced, which its state is in
+      ::
+      |=  [=agent-any zov=@ud]
       ^+  ap-core
       ::  sanity check, .inflating should only contain entries for the
       ::  duration of this arm
@@ -2141,6 +2148,10 @@
         ?:  ?=(%& -.agent.yoke)
           on-save:ap-agent-core
         state.p.agent.yoke
+      ::  the new agent takes the state in its own kelvin (see +vez)
+      ::
+      =?  old-state  !=(zov zuv.yoke)
+        (load:(vez zuv.yoke) (save:(vez zov) old-state))
       ::  allowed resources by granted permissions
       ::
       =/  perms  peg:(~(gut by perms.state) q.beak.yoke [peg=~ peq=~])
