@@ -1279,11 +1279,7 @@
       ==
     ::  handle HTTP scries
     ::
-    ::  TODO: ideally this would look more like:
-    ::
-    ::  ?^  p=(parse-http-scry url.request)
-    ::    (handle-http-scry authenticated.req p request)
-    ::
+    ::TODO  known broken, but runtime should've handled these requests
     ?:  =('/_~_/' (end [3 5] url.request))
       (handle-http-scry req)
     ::  handle requests to the cache, if a non-empty entry exists
@@ -5301,6 +5297,9 @@
     ?:(=(%$ i.t.tyl) `~ ``i.t.tyl)
   ::
   ?:  &(?=(%x ren) ?=([%range @ @ @ *] tyl))
+    ::NOTE  all runtime /_~_/ request handling ends up here,
+    ::      if no specific range was requested it will be /range/0//etc
+    ::
     |^
     =/  beg=(unit @ud)  (slaw %ud i.t.tyl)
     =/  end=(unit @ud)  (slaw %ud i.t.t.tyl)
@@ -5365,21 +5364,15 @@
   ?:  &(?=(%x ren) ?=(%$ syd))
     =,  server-state.ax
     ?+  tyl  ~
-      [%$ %whey ~]         =-  ``mass+!>(`(list mass)`-)
-                           :~  bindings+&+bindings.server-state.ax
-                               cache+&+cache.server-state.ax
-                               auth+&+auth.server-state.ax
-                               connections+&+connections.server-state.ax
-                               channels+&+channel-state.server-state.ax
-                               axle+&+ax
-                           ==
-    ::
-        [%'_~_' *]
-      ::TODOxx  who would .^ this??
-      ~&  >>>  %this-will-never-fire
-      =/  mym  (scry-mime now rof provenance lyc (deft:de-purl:html tyl))
-      ?:  ?=(%| -.mym)  [~ ~]
-      ``noun+!>(p.mym)
+        [%$ %whey ~]
+      =-  ``mass+!>(`(list mass)`-)
+      :~  bindings+&+bindings.server-state.ax
+          cache+&+cache.server-state.ax
+          auth+&+auth.server-state.ax
+          connections+&+connections.server-state.ax
+          channels+&+channel-state.server-state.ax
+          axle+&+ax
+      ==
     ==
   ?.  ?=(%$ ren)  ~
   ?+  syd  ~
