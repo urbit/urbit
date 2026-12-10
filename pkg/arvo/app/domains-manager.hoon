@@ -44,7 +44,7 @@
 =|  state-0
 =*  state  -
 ::
-:-  %new-agent
+:-  %agent-v1
 %-  agent:dbug
 %+  verb  |
 ::

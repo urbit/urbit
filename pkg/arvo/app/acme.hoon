@@ -338,7 +338,7 @@
 --
 =|  acme
 =*  state  -
-:-  %new-agent
+:-  %agent-v1
 ^-  form:agent:gall
 =<
   %+  verb  |

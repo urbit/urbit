@@ -57,7 +57,7 @@
 ::
 ::  Main
 ::
-:-  %new-agent
+:-  %agent-v1
 %-  agent:dbug
 ^-  form:agent:gall
 =|  state=app-state

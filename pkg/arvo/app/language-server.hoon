@@ -43,7 +43,7 @@
     state-zero
   ==
 --
-:-  %new-agent
+:-  %agent-v1
 %-  agent:dbug
 %+  verb  |
 ^-  form:agent:gall

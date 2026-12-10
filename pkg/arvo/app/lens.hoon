@@ -33,7 +33,7 @@
 --
 ::
 =|  =state
-:-  %new-agent
+:-  %agent-v1
 %-  agent:dbug
 ^-  form:agent:gall
 |_  =bowl:gall

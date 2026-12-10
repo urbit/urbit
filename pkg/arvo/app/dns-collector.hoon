@@ -31,7 +31,7 @@
   [%give %fact ~[the-path] cage]
 --
 ::
-:-  %new-agent
+:-  %agent-v1
 ^-  form:agent:gall
 =|  state=app-state
 %+  verb  |

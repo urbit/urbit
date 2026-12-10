@@ -102,7 +102,7 @@
 --
 ::
 =|  state=app-state
-:-  %new-agent
+:-  %agent-v1
 %+  verb  |
 ^-  form:agent:gall
 |_  =bowl:gall

@@ -16,7 +16,7 @@
 +$  state-0  [%0 ~]
 --
 ::
-:-  %new-agent
+:-  %agent-v1
 %+  verb  |
 %-  agent:dbug
 ::

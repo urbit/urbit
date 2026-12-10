@@ -13,7 +13,7 @@
 =|  state-0
 =*  state  -
 ::
-:-  %new-agent
+:-  %agent-v1
 %+  verb  |
 %-  agent:dbug
 ^-  form:agent:gall

@@ -4765,7 +4765,7 @@
       ::  +agent: app core
       ::
       ++  agent
-        =<  ,[mod=%new-agent fom=form]
+        =<  ,[mod=%agent-v1 fom=form]
         |%
         +$  step  (quip card form)
         +$  card

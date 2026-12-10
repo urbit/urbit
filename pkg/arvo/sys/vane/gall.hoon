@@ -91,12 +91,12 @@
   --
 ::  +save-agent: an agent's state, from its +on-save
 ::
-::    old-model agents are refused at install (see +mo-receive-core).
+::    agents of other versions are refused at install (see +mo-receive-core).
 ::
 ++  save-agent
   |=  =agent-any
   ^-  vase
-  ?>  ?=(%new-agent -.agent-any)
+  ?>  ?=(%agent-v1 -.agent-any)
   on-save:fom.agent-any
 ::  +trace: print if .verb is set and we're tracking .dude
 ::
@@ -434,6 +434,18 @@
     ~/  %mo-receive-core
     |=  [prov=path dap=term bek=beak per=[peg=(set perm) peq=(set perm)] zuv=@ud =vase]
     ^+  mo-core
+    ::  the agent's tag is the version of the agent API it's written
+    ::  against; this gall supports only version 1 (see +v1 in lull)
+    ::
+    =/  tag=@tas  ?^(-.q.vase %$ -.q.vase)
+    ?:  =(%old-agent tag)
+      %.  mo-core
+      (slog leaf+"gall: {<dap>} is an old-model agent, which isn't supported" ~)
+    ?.  =(%agent-v1 tag)
+      %.  mo-core
+      %-  slog
+      :_  ~
+      leaf+"gall: {<dap>} is tagged {<tag>}, not a supported version (%agent-v1)"
     ::  an agent of the previous kelvin is written against that kelvin's
     ::  lull, so its type doesn't nest in our $agent-any.  we label it with
     ::  ours; the vases it takes and produces are converted by +vez.
@@ -442,9 +454,6 @@
       ?.  prev:(vez zuv)
         !<(agent-any vase)
       !<(agent-any [-:!>(*agent-any) q.vase])
-    ?:  ?=(%old-agent -.agent-any)
-      %.  mo-core
-      (slog leaf+"gall: {<dap>} is an old-model agent, which isn't supported" ~)
     =/  yak  (~(get by yokes.state) dap)
     =/  tex=(unit tape)
       ?~  yak  `"installing"
@@ -1993,7 +2002,7 @@
     ::
     ++  ap-agent-core
       ?>  ?=(%& -.agent.yoke)
-      ?>  ?=(%new-agent -.p.agent.yoke)
+      ?>  ?=(%agent-v1 -.p.agent.yoke)
       ~(. fom.p.agent.yoke ap-construct-bowl)
     ::  +ap-ducts-from-paths: get ducts subscribed to paths
     ::
@@ -2934,7 +2943,7 @@
       ~/  %ap-handle-result
       |=  result=step:agent
       ^-  [(list move) _ap-core]
-      =.  agent.yoke      &+[%new-agent +.result]
+      =.  agent.yoke      &+[%agent-v1 +.result]
       ::TODO  if we filter out "duplicate resource creation" cards here,
       ::      then we don't have to account for them in +ap-handle-peers and co
       ::      (and if we don't, we have to update handle-peers and co)

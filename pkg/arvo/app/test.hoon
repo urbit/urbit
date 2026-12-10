@@ -15,7 +15,7 @@
       ted-ok=?
   ==
 --
-:-  %new-agent
+:-  %agent-v1
 ^-  form:agent:gall
 =|  =state
 |_  =bowl:gall

@@ -31,7 +31,7 @@
   ==
 --
 ::
-:-  %new-agent
+:-  %agent-v1
 %-  agent:dbug
 ::
 =|  state=state-3

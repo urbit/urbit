@@ -1642,7 +1642,7 @@
     !>([our=our now=now eny=eny]:hid)
   --
 --
-:-  %new-agent
+:-  %agent-v1
 ^-  form:agent:gall
 |_  hid=bowl:gall
 ++  on-init

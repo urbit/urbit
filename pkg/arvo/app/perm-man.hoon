@@ -9,7 +9,7 @@
 ::
 ::NOTE  =, ward:clay here makes the below not be a proper $agent-gall ??????
 ::
-:-  %new-agent
+:-  %agent-v1
 ^-  form:agent:gall
 =<
   |_  =bowl:gall
