@@ -3788,11 +3788,11 @@
         [%spew veb=(list verb)]                         ::  set verbosity
         [%sift dudes=(list dude)]                       ::  per agent
     ==                                                  ::
-  +$  bitt  (map duct (pair ship path))                 ::  incoming subs
-  +$  boat  (map [=wire =ship =term] [acked=? =path])   ::  outgoing subs
+  +$  bitt  bitt:gall:v1                                ::  incoming subs
+  +$  boat  boat:gall:v1                                ::  outgoing subs
   +$  boar  (map [=wire =ship =term] nonce=@)           ::  and their nonces
   ::
-  +$  fans  ((mop @ud (pair @da (each page @uvI))) lte)
+  +$  fans  fans:gall:v1
   +$  plot
     $:  bob=(unit @ud)                                  ::  latest revision
         fan=fans
@@ -3811,34 +3811,8 @@
         [%plot p=(unit plot) q=(map @ta farm)]
     ==
   ::
-  +$  arvo-resource
-    $:  =wire
-    $%
-        [%ames %keen =spar:ames]
-        [%behn %wait =time]
-        [%clay %warp id=*]
-        [%clay %tire]
-        [%clay %ward]
-        [%dill %logs]
-        [%dill %mass]
-        [%dill %view ses=@tas]
-        [%eyre %binding =binding:eyre]
-        [%eyre %cache url=@t]  ::TODO  if we had the data we could reinflate...
-        [%iris %request]
-        [%jael %keys]
-        [%lick %spin =name:lick]
-        [%khan %thread =bear:khan name=(unit term)]
-    ==  ==
-  ::
-  +$  resource-deet
-    $~  [%jael %keys %private]
-    $%  [%ames %keen sec=(unit resolved=(unit key=(unit [idx=@ key=@])))]
-        [%eyre %binding wat=$@(term generator:eyre)]
-        [%eyre %cache entry=cache-entry:eyre]
-        [%clay %warp =ship =desk =rave:clay]
-        [%jael %keys wat=?(%private %public (set ship))]
-        [%khan %thread result=(avow:khan cage)]  ::REVIEW  or unitize?
-    ==
+  +$  arvo-resource  arvo-resource:gall:v1
+  +$  resource-deet  resource-deet:gall:v1
   ::
   ++  track  ::  resource tracking utils
     |%
@@ -4048,112 +4022,16 @@
             gem=(jug coop [path page])
     ==  ==
   ::
-  +$  bowl                                              ::  standard app state
-    $+  gall-agent-bowl                                 ::
-    $:  $:  our=ship                                    ::  host
-            src=ship                                    ::  guest
-            dap=term                                    ::  agent
-            sap=path                                    ::  provenance
-        ==                                              ::
-        $:  wex=boat                                    ::  outgoing subs
-            sup=bitt                                    ::  incoming subs
-            sky=(map path fans)                         ::  scry bindings
-            ras=(set arvo-resource)                     ::  agent resources
-            rad=(map arvo-resource resource-deet)       ::  resource details
-        ==                                              ::
-        $:  act=@ud                                     ::  change number
-            eny=@uvJ                                    ::  entropy
-            now=@da                                     ::  current time
-            byk=beak                                    ::  load source
-            peg=(set perm)                              ::  granted permissions
-    ==  ==                                              ::                                                  ::
-  +$  dude  term                                        ::  server identity
-  +$  gill  (pair ship term)                            ::  general contact
+  +$  bowl  bowl:gall:v1                                ::  standard app state
+  +$  dude  dude:gall:v1                                ::  server identity
+  +$  gill  gill:gall:v1                                ::  general contact
   ::
-  +$  dash  [desk=(unit desk) =spur]
-  +$  cash  [care=(unit term) dash]
+  +$  dash  dash:gall:v1
+  +$  cash  cash:gall:v1
   ::
-  +$  perm
-    $%  perm-arvo
-        perm-gall
-        [%super ~]  ::  anything, required for syscalls
-    ==
-  +$  perm-gall
-    $%  [%write dude=(unit dude)]        ::  local pokes
-        [%watch dude=(unit dude) =path]  ::  local watches
-        [%reads vane=term cash]          ::  local scries
-        [%fling ~]                       ::  anything over the network
-    ==
-  +$  perm-arvo
-    $%  $:  %ames
-        $%  [%block ~]                                  ::  %snub
-            [%reads dash]                               ::  local %keen
-            [%keens ~]                                  ::  remote %keen
-            [%write ~]  ::NOTE  agent-namespaced        ::  %grow %tomb %cull %tend %germ %snip
-            [%debug ~]                                  ::  %sift %spew
-        ==  ==
-      ::
-        $:  %behn
-        $%  [%timer ~]                                  ::  %wait
-        ==  ==
-      ::
-        $:  %clay
-        $%  [%local cash]                               ::  %read for local
-            [%peers ~]                                  ::  %read for remote
-            [%write dash]                               ::  %rite %name %merg %fuse %drop
-            [%crews ~]                                  ::  %cred %crow
-            [%rules des=(unit desk)]                    ::  %perm
-            [%stone des=(unit desk)]                    ::  %tomb
-            [%mount ~]                                  ::  %mont %ogre %dirk
-          ::
-            [%desks des=(unit desk)]                    ::  %esse %rein %zeal %zest
-            [%pulse ~]                                  ::  %tire
-            [%perms ~]                                  ::  %seal
-            [%guard ~]                                  ::  %ward
-        ==  ==
-      ::
-        $:  %dill
-        $%  [%terms ~]                                  ::  %shot
-            [%print ~]                                  ::  %crud %talk %text
-            [%sylog ~]  ::TODO  name                    ::  %logs
-            [%weigh ~]                                  ::  %mass
-            [%press ~]                                  ::  %meld %pack
-        ==  ==
-      ::
-        $:  %eyre
-        $%  [%setup ~]                                  ::  %eauth-host %rule
-            [%serve =path]                              ::  %connect %set-response
-            [%embed ~]                                  ::  authed iframe other desks
-            [%cross ~]                                  ::  %approve-origin %reject-origin
-            [%debug ~]                                  ::  %spew
-        ==  ==
-      ::
-        $:  %gall
-        $%  [%clear dude=(unit dude)]                   ::  %nuke
-            [%debug ~]                                  ::  %spew %sift
-        ==  ==
-      ::
-        $:  %iris
-        $%  [%fetch ~]                                  ::  %request
-        ==  ==
-      ::
-        $:  %jael
-        $%  [%privy ~]                                  ::  %private-keys
-            [%watch ~]                                  ::  %listen
-            [%moons ~]                                  ::  %moon
-            [%rekey ~]                                  ::  %rekey
-            [%login ~]                                  ::  %step
-            [%blast ~]                                  ::  %ruin
-        ==  ==
-      ::
-        $:  %khan
-        $%  [%twine ~]                                  ::  %fard %lard
-        ==  ==
-      ::
-        $:  %lick
-        $%  [%ports ~]                                  ::  %spin %shut %spit
-        ==  ==
-    ==
+  +$  perm  perm:gall:v1
+  +$  perm-gall  perm-gall:gall:v1
+  +$  perm-arvo  perm-arvo:gall:v1
   ::
   +$  load  (map desk pack)                             ::  loadout
   +$  pack                                              ::
@@ -4179,264 +4057,895 @@
     ==
   ::  TODO: add more flags?
   ::
-  +$  verb  ?(%odd)
-  +$  coop  spur
+  +$  verb  verb:gall:v1
+  +$  coop  coop:gall:v1
   ::
-  ::  userspace api
+  ::  userspace api: version 1, frozen in +v1
   ::
-  ::REVIEW  dangerous to rely on vane cores for type definitions here!
-  +$  task-user-v1
-    $%  $:  %ames
-        $%  [%prod ships=(list ship)]
-            [%sift ships=(list ship)]
-            [%snub form=?(%allow %deny) ships=(list ship)]
-            [%spew veb=(list verb:ames)]
-            [%cong msg=@ud mem=@ud]
-            [%stir arg=@t]
-          ::
-            ::NOTE  not actually into %ames, just gall-side namespace management
-            ::      (per-agent namespace)
-            :: review: [%keen secret=(each [cas=@ app=@tas spar:ames] spar:ames)]
-            [%keen secret=? =spar:ames]
-            [%yawn =spar:ames]
-          ::
-            task-namespace-v1
-          ::
-            [%trim p=@ud]
-        ==  ==
-      ::
-        $:  %behn
-        $%  [%wait =time]
-            [%rest =time]
-            [%trim p=@ud]
-        ==  ==
-      ::
-        $:  %clay
-        $%  [%read id=* =ship =desk =rave:clay]  ::  %warp
-            [%rest id=*]  ::  %warp cancel
-            :: [%nuke ~]  ::TODO  support dropping all from wire?
-          ::
-            [%rite des=desk sob=soba:clay]  ::  %info %&
-            [%name des=desk lab=@tas yon=(unit aeon:clay)]  ::  %info %|
-          ::
-            [%cred nom=@ta cew=crew:clay]
-            [%crow nom=@ta]
-            [%perm des=desk pax=path rit=rite:clay]
-          ::
-            [%esse des=desk ese=?]
-            [%rein des=desk ren=rein:clay]
-            [%zeal lit=(list [=desk =$~(%dead zest:clay)])]  ::TODO  unify?
-            [%zest des=desk liv=zest:clay]         ::TODO  unify?
-            [%tire p=(unit ~)]  ::NOTE  sub
-          ::
-            [%pine des=desk add=? pes=(set perm)]
-            [%seal des=desk add=? pes=(set perm)]
-            [%ward p=(unit ~)]
-          ::
-            [%merg des=desk her=@p dem=desk cas=case how=germ:clay]
-            [%fuse des=desk bas=beak con=(list [beak $~(%init germ:clay)])]
-            [%drop des=desk]
-          ::
-            [%mont pot=term bem=beam]
-            [%ogre pot=$@(term beam)]
-            [%dirk pot=term]
-          ::
-            [%tomb =clue:clay]
-            [%trim p=@ud]
-        ==  ==
-      ::
-        $:  %dill
-        $%  [%shot ses=@tas task=session-task:dill]
-            ::TODO  consider [session-task:dill] for easier default session
-          ::
-            [%logs p=(unit ~)]
-            [%crud p=@tas q=tang]
-            [%talk p=(list tank)]
-            [%text p=tape]
-          ::
-            [%mass ~]
-            [%meld ~]
-            [%pack ~]
-            [%trim p=@ud]
-        ==  ==
-      ::
-        $:  %eyre
-        $%  [%rule =http-rule:eyre]
-            [%eauth-host host=(unit @t)]
-            [%connect =binding:eyre wat=$@(term generator:eyre)]
-            [%disconnect =binding:eyre]
-            [%approve-origin =origin:eyre]
-            [%reject-origin =origin:eyre]
-            [%spew veb=@]
-            [%set-response url=@t entry=(unit cache-entry:eyre)]
-            [%trim p=@ud]
-        ==  ==
-      ::
-        $:  %gall
-        $%  [%nuke =dude]
-          ::
-            [%spew veb=(list verb:gall)]
-            [%sift dudes=(list dude)]
-            [%sear =ship]
-            [%trim p=@ud]
-        ==  ==
-      ::
-        $:  %iris
-        $%  [%request =request:http =outbound-config:iris]
-            [%cancel-request ~]
-            [%trim p=@ud]
-        ==  ==
-      ::
-        $:  %jael
-        $%  [%private-keys sub=(unit ~)]
-            [%public-keys sub=(unit (set ship))]
-          ::
-            [%listen whos=(set ship) =source:jael]
-            [%turf ~]
-          ::
-            [%moon =ship =udiff:point:jael]
-            [%rekey =life =ring]
-            [%step ~]
-            [%ruin ships=(set ship)]
-          ::
-            [%trim p=@ud]
-        ==  ==
-      ::
-        $:  %khan
-        $%  [%fard p=(fyrd:khan cage)]
-            [%lard =bear:khan =shed:khan]
-            [%trim p=@ud]
-        ==  ==
-      ::
-        $:  %lick
-        $%  [%spin =name:lick]
-            [%shut =name:lick]
-            [%spit =name:lick =mark =noun]
-            [%trim p=@ud]
-        ==  ==
-      ::
-        [%syscall note-arvo=*]  ::NOTE  secretly $note-arvo, DO NOT DOCUMENT (;
-    ==
-  ::
-  +$  task-namespace-v1
-    $%  [%grow =spur =page]
-        [%tomb =case =spur]
-        [%cull =case =spur]
-        [%tend =coop =path =page]
-        [%germ =coop]
-        [%snip =coop]
-    ==
-  ::
-  +$  gift-user-v1
-    $%  [%ames %sage =sage:mess:ames]
-        [%behn %wake =time]
-        [%clay %read id=* =riot:clay]
-        [%clay %tire p=(each rock:tire:clay wave:tire:clay)]
-        [%clay %reds id=* p=[%da p=@da] q=(set (pair care:clay path))]
-        [%clay %mere p=(each (set path) (pair term tang))]
-        [%clay %ward =cast:ward:clay]
-        [%dill %blit ses=@tas biz=(list blit:dill)]
-        [%dill %logs =told:dill]
-        [%dill %meme p=(list quac:dill)]
-        [%eyre %bound bound=? =binding:eyre wat=$@(term generator:eyre)]  ::NOTE  could become unbound _after_ binding!
-        [%iris %http-response =client-response:iris]
-        [%jael %private-keys =life vein=(map life ring)]
-        [%jael %public-keys =public-keys-result:jael]
-        [%jael %turf turf=(list turf)]
-        [%khan %arow =bear:khan name=(unit term) res=(avow:khan cage)]
-        [%lick %soak =name:lick =mark =noun]
-      ::
-        [%syscall actual-kelvin=@ sign-arvo=*]  ::NOTE  secretly $sign-arvo, DO NOT DOCUMENT (;
-        [%unsupported ~]
-        [%revoked =arvo-resource]
-    ==
-  ::
+  +$  task-user-v1  task-user-v1:gall:v1
+  +$  task-namespace-v1  task-namespace-v1:gall:v1
+  +$  gift-user-v1  gift-user-v1:gall:v1
   ::  +agent: app core
   ::
-  ++  agent
-    =<  ,[mod=%new-agent fom=form]
+  ++  agent  agent:gall:v1
+  ::
+  ::  +v1: version 1 of the agent API, frozen
+  ::
+  ::    every type an agent (or thread) of version 1 sees is defined here,
+  ::    against arvo's types only (=> ..part), so that no change elsewhere
+  ::    in lull can change it.  it mirrors lull's layout: a type of vane
+  ::    .x is at .x here too.  gall passes these to and from the vanes'
+  ::    own types; when a vane's type no longer matches, gall stops
+  ::    compiling, and the change has to be handled there or go into a
+  ::    new version.
+  ::
+  ::    gall's own types for agents are aliases of .gall here, and so are
+  ::    the types in +rand.  vases and the types of hoon and arvo are not
+  ::    frozen here: gall converts vases between kelvins.
+  ::
+  ++  v1
+    =>  ..part
     |%
-    +$  step  (quip card form)
-    +$  card
-      $+  gall-agent-card
-      (wind note gift)
-    +$  rote
-      $%  [%agent [=ship name=term] =task]
-          [%arvo task-user-v1]
-      ==
-    +$  note
-      $+  gall-agent-note
-      $%  rote
-          [%dole from=desk =rote]
-      ==
-    +$  task
-      $+  gall-agent-task
-      $%  [%watch =path]
-          [%watch-as =mark =path]
-          [%leave ~]
-          [%poke =cage]
-          [%poke-as =mark =cage]
-      ==
-    +$  gift
-      $+  gall-agent-gift
-      $%  [%fact paths=(list path) =cage]
-          [%kick paths=(list path) ship=(unit ship)]
-          [%watch-ack p=(unit tang)]
-          [%poke-ack p=(unit tang)]
-      ==
-    +$  sign
-      $+  gall-agent-sign
-      $%  [%poke-ack p=(unit tang)]
-          [%watch-ack p=(unit tang)]
-          [%fact =cage]
-          [%kick ~]
-      ==
-    +$  frag  [from=?(%crash %perms) =tang]
-    +$  call
-      $%  [%on-agent =wire =sign]
-          [%on-leave =path]
-          [%on-arvo =wire gift=gift-user-v1]
-      ==
-    ++  form
-      $_  ^|
-      |_  bowl
-      ++  on-init
-        *(quip card _^|(..on-init))
+    ::  shared
+    ::
+    +$  deco  ?(~ %bl %br %un)                              ::  text decoration
+    +$  life  @ud                                           ::  ship key revision
+    +$  rift  @ud                                           ::  ship continuity
+    +$  mime  (pair mite octs)                              ::  mimetyped data
+    +$  octs  (pair @ud @)                                  ::  octet-stream
+    +$  stub  (list (pair stye (list @c)))                  ::  styled unicode
+    +$  stye  (pair (set deco) (pair tint tint))            ::  decos/bg/fg
+    +$  styl  %+  pair  (unit deco)                         ::  cascading style
+              (pair (unit tint) (unit tint))                ::
+    +$  tint  $@  ?(%r %g %b %c %m %y %k %w %~)             ::  text color
+              [r=@uxD g=@uxD b=@uxD]                        ::  24bit true color
+    +$  turf  (list @t)                                     ::  domain, tld first
+    ::
+    ++  ames
+      |%
+      +$  verb  ?(%snd %rcv %odd %msg %ges %for %rot %kay %fin %sun)
+      +$  spar  [=ship =path]
+      ++  mess
+        =>  |%
+            +$  auth  (each @uxJ @uxH) :: &+sig, |+hmac
+            +$  gage  $@(~ page)
+            +$  sage  (pair spar gage)
+            --
+        $%  [%page (trel spar auth @)]
+            [%peek spar]
+            [%poke (pair spar sage)]
+        ==
+      --
+    ++  clay
+      |%
+      +$  aeon  @ud                                         ::  version number
+      +$  care                                              ::  clay submode
+        $?  %a  %b  %c  %d  %e  %f                          ::
+            %p  %q  %r  %s  %t  %u                          ::
+            %v  %w  %x  %y  %z                              ::
+        ==                                                  ::
+      +$  cash                                              ::  case or tako
+        $%  [%tako p=tako]                                  ::
+            case                                            ::
+        ==                                                  ::
+      +$  cass  [ud=@ud da=@da]                             ::  cases for revision
+      +$  clue                                              ::  murder weapon
+        $%  [%lobe =lobe]                                   ::  specific lobe
+            [%all ~]                                        ::  all safe targets
+            [%pick ~]                                       ::  collect garbage
+            [%norm =ship =desk =norm]                       ::  set default norm
+            [%worn =ship =desk =tako =norm]                 ::  set commit norm
+            [%seek =ship =desk =cash]                       ::  fetch source blobs
+        ==                                                  ::
+      +$  crew  (set ship)                                  ::  permissions group
+      +$  germ                                              ::  merge style
+        $?  %init                                           ::  new desk
+            %fine                                           ::  fast forward
+            %meet                                           ::  orthogonal files
+            %mate                                           ::  orthogonal changes
+            %meld                                           ::  force merge
+            %only-this                                      ::  ours with parents
+            %only-that                                      ::  hers with parents
+            %take-this                                      ::  ours unless absent
+            %take-that                                      ::  hers unless absent
+            %meet-this                                      ::  ours if conflict
+            %meet-that                                      ::  hers if conflict
+        ==                                                  ::
+      +$  lobe  @uvI                                        ::  blob ref
+      +$  miso                                              ::  file delta
+        $%  [%del ~]                                        ::  delete
+            [%ins p=cage]                                   ::  insert
+            [%dif p=cage]                                   ::  mutate from diff
+            [%mut p=cage]                                   ::  mutate from raw
+        ==                                                  ::
+      +$  moat  [from=case to=case =path]                   ::  change range
+      +$  mood  [=care =case =path]                         ::  request in desk
+      +$  mool  [=case paths=(set (pair care path))]        ::  requests in desk
+      +$  norm  (axal ?)                                    ::  tombstone policy
+      +$  rant                                              ::  response to request
+        $:  p=[p=care q=case r=desk]                        ::  clade release book
+            q=path                                          ::  spur
+            r=cage                                          ::  data
+        ==                                                  ::
+      +$  rave                                              ::  general request
+        $%  [%sing =mood]                                   ::  single request
+            [%next =mood]                                   ::  await next version
+            [%mult =mool]                                   ::  next version of any
+            [%many track=? =moat]                           ::  track range
+        ==                                                  ::
+      +$  regs  (map path rule)                             ::  rules for paths
+      +$  rein  (map dude:gall ?)                           ::  extra apps
+      +$  rite                                              ::  new permissions
+        $%  [%r red=(unit rule)]                            ::  for read
+            [%w wit=(unit rule)]                            ::  for write
+            [%rw red=(unit rule) wit=(unit rule)]           ::  for read and write
+        ==                                                  ::
+      +$  riot  (unit rant)                                 ::  response+complete
+      +$  rule  [mod=?(%black %white) who=(set whom)]       ::  node permission
+      +$  soba  (list [p=path q=miso])                      ::  delta
+      +$  tako  @uvI                                        ::  yaki ref
+      +$  whom  (each ship @ta)                             ::  ship or named crew
+      +$  zest  $~(%dead ?(%dead %live %held))              ::  how live
+      ++  ward
+        |%
+        +$  cast
+          $%  ::  %have: got permissions for a desk  ::TODO  mb split?
+              ::  %need: permissions missing on commit
+              ::
+              [%have =desk ped=(set perm:gall) peg=(set perm:gall) peq=(set perm:gall)]
+              [%need =desk pew=(set perm:gall)]
+          ==
+        --
+      ++  tire
+        |%
+        +$  rock  (map desk [=zest wic=(set weft)])         ::
+        +$  wave                                            ::
+          $%  [%wait =desk =weft]                           ::  blocked
+              [%warp =desk =weft]                           ::  unblocked
+              [%zest =desk =zest]                           ::  running
+          ==                                                ::
+        --
+      --
+    ++  dill
+      |%
+      +$  session-task                                      ::  session request
+        $%  [%belt p=belt]                                  ::  terminal input
+            [%blew p=blew]                                  ::  terminal config
+            [%flee ~]                                       ::  unwatch session
+            [%hail ~]                                       ::  terminal refresh
+            [%open p=dude:gall q=(list gill:gall)]          ::  setup session
+            [%shut ~]                                       ::  close session
+            [%view ~]                                       ::  watch session blits
+        ==                                                  ::
+      +$  told                                              ::  system output
+        $%  [%crud p=@tas q=tang]                           ::  error
+            [%talk p=(list tank)]                           ::  tanks (in order)
+            [%text p=tape]                                  ::  tape
+        ==                                                  ::
+      +$  blew  [p=@ud q=@ud]                               ::  columns rows
+      +$  belt                                              ::  client input
+        $?  bolt                                            ::  simple input
+            [%mod mod=?(%ctl %met %hyp) key=bolt]           ::  w/ modifier
+            [%txt p=(list @c)]                              ::  utf32 text
+            ::TODO  consider moving %hey, %rez, %yow here   ::
+        ==                                                  ::
+      +$  bolt                                              ::  simple input
+        $@  @c                                              ::  simple keystroke
+        $%  [%aro p=?(%d %l %r %u)]                         ::  arrow key
+            [%bac ~]                                        ::  true backspace
+            [%del ~]                                        ::  true delete
+            [%hit x=@ud y=@ud]                              ::  mouse click
+            [%ret ~]                                        ::  return
+        ==                                                  ::
+      +$  blit                                              ::  client output
+        $%  [%bel ~]                                        ::  make a noise
+            [%bye ~]                                        ::  session ended
+            [%clr ~]                                        ::  clear the screen
+            [%hop p=$@(@ud [x=@ud y=@ud])]                  ::  set cursor col/pos
+            [%klr p=stub]                                   ::  put styled
+            [%mor p=(list blit)]                            ::  multiple blits
+            [%nel ~]                                        ::  newline
+            [%put p=(list @c)]                              ::  put text at cursor
+            [%sag p=path q=*]                               ::  save to jamfile
+            [%sav p=path q=@]                               ::  save to file
+            [%url p=@t]                                     ::  activate url
+            [%wyp ~]                                        ::  wipe cursor line
+        ==                                                  ::
+      +$  quac                                              ::  memory report
+        $~  ['' 0 ~]
+        [name=@t size=@ud quacs=(list quac)]
+      --
+    ++  http
+      |%
+      +$  header-list
+        (list [key=@t value=@t])
+      +$  method
+        $?  %'CONNECT'
+            %'DELETE'
+            %'GET'
+            %'HEAD'
+            %'OPTIONS'
+            %'PATCH'
+            %'POST'
+            %'PUT'
+            %'TRACE'
+        ==
+      +$  request
+        $:  ::  method: http method
+            ::
+            method=method
+            ::  url: the url requested
+            ::
+            ::    The url is not escaped. There is no escape.
+            ::
+            url=@t
+            ::  header-list: headers to pass with this request
+            ::
+            =header-list
+            ::  body: optionally, data to send with this request
+            ::
+            body=(unit octs)
+        ==
+      +$  response-header
+        $:  ::  status: http status code
+            ::
+            status-code=@ud
+            ::  headers: http headers
+            ::
+            headers=header-list
+        ==
+      +$  simple-payload
+        $:  ::  response-header: status code, etc
+            ::
+            =response-header
+            ::  data: the data returned as the body
+            ::
+            data=(unit octs)
+        ==
+      --
+    ++  eyre
+      |%
+      +$  cache-entry
+        $:  auth=?
+        $=  body
+        $%  [%payload =simple-payload:http]
+        ==  ==
+      +$  origin  @torigin
+      +$  binding
+        $:  ::  path: matches this prefix path
+            ::
+            ::    /~myapp will match /~myapp or /~myapp/longer/path
+            ::
+            path=(list @t)
+        ==
+      +$  generator
+        $:  ::  desk: desk on current ship that contains the generator
+            ::
+            =desk
+            ::  path: path on :desk to the generator's hoon file
+            ::
+            path=(list @t)
+            ::  args: arguments passed to the gate
+            ::
+            args=*
+        ==
+      +$  http-rule
+        $%  ::  %cert: set or clear certificate and keypair for specific turf
+            ::
+            ::   empty segment indicates * wildcard
+            ::
+            [%cert =turf cert=(unit [key=wain cert=wain])]
+            ::TODOxx  clear all certs task?
+            :: %turf: add remove or reset established dns binding ("root" domains only!)
+            ::
+            $:  %turf
+                $=  action
+                $%  [%put =turf]
+                    [%del =turf]
+                    [%new turfs=(set turf)]
+            ==  ==
+            ::  risk: turn on to access via bare ip address at cost of security
+            ::
+            [%risk on=?]
+        ==
+      --
+    ++  iris
+      |%
+      +$  client-response
+        $%  ::  periodically sent as an update on the duct that sent %fetch
+            ::
+            $:  %progress
+                ::  http-response-header: full transaction header
+                ::
+                ::    In case of a redirect chain, this is the target of the
+                ::    final redirect.
+                ::
+                =response-header:http
+                ::  bytes-read: bytes fetched so far
+                ::
+                bytes-read=@ud
+                ::  expected-size: the total size if response had a content-length
+                ::
+                expected-size=(unit @ud)
+                ::  incremental: data received since the last %http-progress
+                ::
+                incremental=(unit octs)
+            ==
+            ::  final response of a download, parsed as mime-data if successful
+            ::
+            [%finished =response-header:http full-file=(unit mime-data)]
+            ::  canceled by the runtime system
+            ::
+            [%cancel ~]
+        ==
+      +$  mime-data
+        [type=@t data=octs]
+      +$  outbound-config
+        $:  ::  number of times to follow a 300 redirect before erroring
+            ::
+            ::    Common values for this will be 3 (the limit most browsers use), 5
+            ::    (the limit recommended by the http standard), or 0 (let the
+            ::    requester deal with 300 redirects).
+            ::
+            redirects=_5
+            ::  number of times to retry before failing
+            ::
+            ::    When we retry, we'll automatically try to use the 'Range' header
+            ::    to resume the download where we left off if we have the
+            ::    'Accept-Range: bytes' in the original response.
+            ::
+            retries=_3
+        ==
+      --
+    ++  jael
+      |%
+      +$  public-keys-result
+        $%  [%full points=(map ship point)]
+            [%diff who=ship =diff:point]
+            [%breach who=ship]
+        ==
+      ++  block
+        =<  block
+        |%
+        +$  hash    @uxblockhash
+        +$  number  @udblocknumber
+        +$  id      [=hash =number]
+        +$  block   [=id =parent=hash]
+        --
+      ++  point
+        =<  point
+        |%
+        +$  point
+          $:  =rift
+              =life
+              keys=(map life [crypto-suite=@ud =pass])
+              sponsor=(unit @p)
+          ==
+        +$  key-update  [=life crypto-suite=@ud =pass]
+        +$  diff
+          $%  [%rift from=rift to=rift]
+              [%keys from=key-update to=key-update]
+              [%spon from=(unit @p) to=(unit @p)]
+          ==
+        +$  udiff
+          $:  =id:block
+          $%  [%rift =rift boot=?]
+              [%keys key-update boot=?]
+              [%spon sponsor=(unit @p)]
+              [%disavow ~]
+          ==  ==
+        --
+      +$  source  (each ship term)
+      --
+    ++  khan
+      |%
+      ++  avow  |$  [a]  (each a goof)                      ::  $fyrd result
+      +$  bear  $@(desk beak)                               ::  partial $beak
+      ++  fyrd  |$  [a]  [=bear name=term args=a]           ::  thread run request
+      +$  shed  _*form:(strand:rand ,vase)                  ::  compute vase
+      --
+    ++  lick
+      |%
+      +$  name  path
+      --
+    ++  gall
+      |%
+      +$  bitt  (map duct (pair ship path))                 ::  incoming subs
+      +$  boat  (map [=wire =ship =term] [acked=? =path])   ::  outgoing subs
+      ::  .fans is a +mop, whose type is its tree
       ::
-      ++  on-save
-        *vase
+      +$  fans  (tree [key=@ud val=(pair @da (each page @uvI))])
+      +$  arvo-resource
+        $:  =wire
+        $%
+            [%ames %keen =spar:ames]
+            [%behn %wait =time]
+            [%clay %warp id=*]
+            [%clay %tire]
+            [%clay %ward]
+            [%dill %logs]
+            [%dill %mass]
+            [%dill %view ses=@tas]
+            [%eyre %binding =binding:eyre]
+            [%eyre %cache url=@t]  ::TODO  if we had the data we could reinflate...
+            [%iris %request]
+            [%jael %keys]
+            [%lick %spin =name:lick]
+            [%khan %thread =bear:khan name=(unit term)]
+        ==  ==
       ::
-      ++  on-load
-        |~  old-state=vase
-        *(quip card _^|(..on-init))
+      +$  resource-deet
+        $~  [%jael %keys %private]
+        $%  [%ames %keen sec=(unit resolved=(unit key=(unit [idx=@ key=@])))]
+            [%eyre %binding wat=$@(term generator:eyre)]
+            [%eyre %cache entry=cache-entry:eyre]
+            [%clay %warp =ship =desk =rave:clay]
+            [%jael %keys wat=?(%private %public (set ship))]
+            [%khan %thread result=(avow:khan cage)]  ::REVIEW  or unitize?
+        ==
       ::
-      ++  on-poke
-        |~  [mark vase]
-        *(quip card _^|(..on-init))
+      +$  bowl                                              ::  standard app state
+        $+  gall-agent-bowl                                 ::
+        $:  $:  our=ship                                    ::  host
+                src=ship                                    ::  guest
+                dap=term                                    ::  agent
+                sap=path                                    ::  provenance
+            ==                                              ::
+            $:  wex=boat                                    ::  outgoing subs
+                sup=bitt                                    ::  incoming subs
+                sky=(map path fans)                         ::  scry bindings
+                ras=(set arvo-resource)                     ::  agent resources
+                rad=(map arvo-resource resource-deet)       ::  resource details
+            ==                                              ::
+            $:  act=@ud                                     ::  change number
+                eny=@uvJ                                    ::  entropy
+                now=@da                                     ::  current time
+                byk=beak                                    ::  load source
+                peg=(set perm)                              ::  granted permissions
+        ==  ==                                              ::                                                  ::
+      +$  dude  term                                        ::  server identity
+      +$  gill  (pair ship term)                            ::  general contact
       ::
-      ++  on-watch
-        |~  path
-        *(quip card _^|(..on-init))
+      +$  dash  [desk=(unit desk) =spur]
+      +$  cash  [care=(unit term) dash]
       ::
-      ++  on-leave
-        |~  path
-        *(quip card _^|(..on-init))
+      +$  perm
+        $%  perm-arvo
+            perm-gall
+            [%super ~]  ::  anything, required for syscalls
+        ==
+      +$  perm-gall
+        $%  [%write dude=(unit dude)]        ::  local pokes
+            [%watch dude=(unit dude) =path]  ::  local watches
+            [%reads vane=term cash]          ::  local scries
+            [%fling ~]                       ::  anything over the network
+        ==
+      +$  perm-arvo
+        $%  $:  %ames
+            $%  [%block ~]                                  ::  %snub
+                [%reads dash]                               ::  local %keen
+                [%keens ~]                                  ::  remote %keen
+                [%write ~]  ::NOTE  agent-namespaced        ::  %grow %tomb %cull %tend %germ %snip
+                [%debug ~]                                  ::  %sift %spew
+            ==  ==
+          ::
+            $:  %behn
+            $%  [%timer ~]                                  ::  %wait
+            ==  ==
+          ::
+            $:  %clay
+            $%  [%local cash]                               ::  %read for local
+                [%peers ~]                                  ::  %read for remote
+                [%write dash]                               ::  %rite %name %merg %fuse %drop
+                [%crews ~]                                  ::  %cred %crow
+                [%rules des=(unit desk)]                    ::  %perm
+                [%stone des=(unit desk)]                    ::  %tomb
+                [%mount ~]                                  ::  %mont %ogre %dirk
+              ::
+                [%desks des=(unit desk)]                    ::  %esse %rein %zeal %zest
+                [%pulse ~]                                  ::  %tire
+                [%perms ~]                                  ::  %seal
+                [%guard ~]                                  ::  %ward
+            ==  ==
+          ::
+            $:  %dill
+            $%  [%terms ~]                                  ::  %shot
+                [%print ~]                                  ::  %crud %talk %text
+                [%sylog ~]  ::TODO  name                    ::  %logs
+                [%weigh ~]                                  ::  %mass
+                [%press ~]                                  ::  %meld %pack
+            ==  ==
+          ::
+            $:  %eyre
+            $%  [%setup ~]                                  ::  %eauth-host %rule
+                [%serve =path]                              ::  %connect %set-response
+                [%embed ~]                                  ::  authed iframe other desks
+                [%cross ~]                                  ::  %approve-origin %reject-origin
+                [%debug ~]                                  ::  %spew
+            ==  ==
+          ::
+            $:  %gall
+            $%  [%clear dude=(unit dude)]                   ::  %nuke
+                [%debug ~]                                  ::  %spew %sift
+            ==  ==
+          ::
+            $:  %iris
+            $%  [%fetch ~]                                  ::  %request
+            ==  ==
+          ::
+            $:  %jael
+            $%  [%privy ~]                                  ::  %private-keys
+                [%watch ~]                                  ::  %listen
+                [%moons ~]                                  ::  %moon
+                [%rekey ~]                                  ::  %rekey
+                [%login ~]                                  ::  %step
+                [%blast ~]                                  ::  %ruin
+            ==  ==
+          ::
+            $:  %khan
+            $%  [%twine ~]                                  ::  %fard %lard
+            ==  ==
+          ::
+            $:  %lick
+            $%  [%ports ~]                                  ::  %spin %shut %spit
+            ==  ==
+        ==
       ::
-      ++  on-peek
-        |~  path
-        *(unit (unit cage))
+      +$  verb  ?(%odd)
+      +$  coop  spur
       ::
-      ++  on-agent
-        |~  [wire sign]
-        *(quip card _^|(..on-init))
+      ::  userspace api
       ::
-      ++  on-arvo
-        |~  [wire gift-user-v1]
-        *(quip card _^|(..on-init))
+      +$  task-user-v1
+        $%  $:  %ames
+            $%  [%prod ships=(list ship)]
+                [%sift ships=(list ship)]
+                [%snub form=?(%allow %deny) ships=(list ship)]
+                [%spew veb=(list verb:ames)]
+                [%cong msg=@ud mem=@ud]
+                [%stir arg=@t]
+              ::
+                ::NOTE  not actually into %ames, just gall-side namespace management
+                ::      (per-agent namespace)
+                :: review: [%keen secret=(each [cas=@ app=@tas spar:ames] spar:ames)]
+                [%keen secret=? =spar:ames]
+                [%yawn =spar:ames]
+              ::
+                task-namespace-v1
+              ::
+                [%trim p=@ud]
+            ==  ==
+          ::
+            $:  %behn
+            $%  [%wait =time]
+                [%rest =time]
+                [%trim p=@ud]
+            ==  ==
+          ::
+            $:  %clay
+            $%  [%read id=* =ship =desk =rave:clay]  ::  %warp
+                [%rest id=*]  ::  %warp cancel
+                :: [%nuke ~]  ::TODO  support dropping all from wire?
+              ::
+                [%rite des=desk sob=soba:clay]  ::  %info %&
+                [%name des=desk lab=@tas yon=(unit aeon:clay)]  ::  %info %|
+              ::
+                [%cred nom=@ta cew=crew:clay]
+                [%crow nom=@ta]
+                [%perm des=desk pax=path rit=rite:clay]
+              ::
+                [%esse des=desk ese=?]
+                [%rein des=desk ren=rein:clay]
+                [%zeal lit=(list [=desk =$~(%dead zest:clay)])]  ::TODO  unify?
+                [%zest des=desk liv=zest:clay]         ::TODO  unify?
+                [%tire p=(unit ~)]  ::NOTE  sub
+              ::
+                [%pine des=desk add=? pes=(set perm)]
+                [%seal des=desk add=? pes=(set perm)]
+                [%ward p=(unit ~)]
+              ::
+                [%merg des=desk her=@p dem=desk cas=case how=germ:clay]
+                [%fuse des=desk bas=beak con=(list [beak $~(%init germ:clay)])]
+                [%drop des=desk]
+              ::
+                [%mont pot=term bem=beam]
+                [%ogre pot=$@(term beam)]
+                [%dirk pot=term]
+              ::
+                [%tomb =clue:clay]
+                [%trim p=@ud]
+            ==  ==
+          ::
+            $:  %dill
+            $%  [%shot ses=@tas task=session-task:dill]
+                ::TODO  consider [session-task:dill] for easier default session
+              ::
+                [%logs p=(unit ~)]
+                [%crud p=@tas q=tang]
+                [%talk p=(list tank)]
+                [%text p=tape]
+              ::
+                [%mass ~]
+                [%meld ~]
+                [%pack ~]
+                [%trim p=@ud]
+            ==  ==
+          ::
+            $:  %eyre
+            $%  [%rule =http-rule:eyre]
+                [%eauth-host host=(unit @t)]
+                [%connect =binding:eyre wat=$@(term generator:eyre)]
+                [%disconnect =binding:eyre]
+                [%approve-origin =origin:eyre]
+                [%reject-origin =origin:eyre]
+                [%spew veb=@]
+                [%set-response url=@t entry=(unit cache-entry:eyre)]
+                [%trim p=@ud]
+            ==  ==
+          ::
+            $:  %gall
+            $%  [%nuke =dude]
+              ::
+                [%spew veb=(list verb:gall)]
+                [%sift dudes=(list dude)]
+                [%sear =ship]
+                [%trim p=@ud]
+            ==  ==
+          ::
+            $:  %iris
+            $%  [%request =request:http =outbound-config:iris]
+                [%cancel-request ~]
+                [%trim p=@ud]
+            ==  ==
+          ::
+            $:  %jael
+            $%  [%private-keys sub=(unit ~)]
+                [%public-keys sub=(unit (set ship))]
+              ::
+                [%listen whos=(set ship) =source:jael]
+                [%turf ~]
+              ::
+                [%moon =ship =udiff:point:jael]
+                [%rekey =life =ring]
+                [%step ~]
+                [%ruin ships=(set ship)]
+              ::
+                [%trim p=@ud]
+            ==  ==
+          ::
+            $:  %khan
+            $%  [%fard p=(fyrd:khan cage)]
+                [%lard =bear:khan =shed:khan]
+                [%trim p=@ud]
+            ==  ==
+          ::
+            $:  %lick
+            $%  [%spin =name:lick]
+                [%shut =name:lick]
+                [%spit =name:lick =mark =noun]
+                [%trim p=@ud]
+            ==  ==
+          ::
+            [%syscall note-arvo=*]  ::NOTE  secretly $note-arvo, DO NOT DOCUMENT (;
+        ==
       ::
-      ++  on-fail
-        |~  [frag call]
-        *(quip card _^|(..on-init))
+      +$  task-namespace-v1
+        $%  [%grow =spur =page]
+            [%tomb =case =spur]
+            [%cull =case =spur]
+            [%tend =coop =path =page]
+            [%germ =coop]
+            [%snip =coop]
+        ==
+      ::
+      +$  gift-user-v1
+        $%  [%ames %sage =sage:mess:ames]
+            [%behn %wake =time]
+            [%clay %read id=* =riot:clay]
+            [%clay %tire p=(each rock:tire:clay wave:tire:clay)]
+            [%clay %reds id=* p=[%da p=@da] q=(set (pair care:clay path))]
+            [%clay %mere p=(each (set path) (pair term tang))]
+            [%clay %ward =cast:ward:clay]
+            [%dill %blit ses=@tas biz=(list blit:dill)]
+            [%dill %logs =told:dill]
+            [%dill %meme p=(list quac:dill)]
+            [%eyre %bound bound=? =binding:eyre wat=$@(term generator:eyre)]  ::NOTE  could become unbound _after_ binding!
+            [%iris %http-response =client-response:iris]
+            [%jael %private-keys =life vein=(map life ring)]
+            [%jael %public-keys =public-keys-result:jael]
+            [%jael %turf turf=(list turf)]
+            [%khan %arow =bear:khan name=(unit term) res=(avow:khan cage)]
+            [%lick %soak =name:lick =mark =noun]
+          ::
+            [%syscall actual-kelvin=@ sign-arvo=*]  ::NOTE  secretly $sign-arvo, DO NOT DOCUMENT (;
+            [%unsupported ~]
+            [%revoked =arvo-resource]
+        ==
+      ::
+      ::  +agent: app core
+      ::
+      ++  agent
+        =<  ,[mod=%new-agent fom=form]
+        |%
+        +$  step  (quip card form)
+        +$  card
+          $+  gall-agent-card
+          (wind note gift)
+        +$  rote
+          $%  [%agent [=ship name=term] =task]
+              [%arvo task-user-v1]
+          ==
+        +$  note
+          $+  gall-agent-note
+          $%  rote
+              [%dole from=desk =rote]
+          ==
+        +$  task
+          $+  gall-agent-task
+          $%  [%watch =path]
+              [%watch-as =mark =path]
+              [%leave ~]
+              [%poke =cage]
+              [%poke-as =mark =cage]
+          ==
+        +$  gift
+          $+  gall-agent-gift
+          $%  [%fact paths=(list path) =cage]
+              [%kick paths=(list path) ship=(unit ship)]
+              [%watch-ack p=(unit tang)]
+              [%poke-ack p=(unit tang)]
+          ==
+        +$  sign
+          $+  gall-agent-sign
+          $%  [%poke-ack p=(unit tang)]
+              [%watch-ack p=(unit tang)]
+              [%fact =cage]
+              [%kick ~]
+          ==
+        +$  frag  [from=?(%crash %perms) =tang]
+        +$  call
+          $%  [%on-agent =wire =sign]
+              [%on-leave =path]
+              [%on-arvo =wire gift=gift-user-v1]
+          ==
+        ++  form
+          $_  ^|
+          |_  bowl
+          ++  on-init
+            *(quip card _^|(..on-init))
+          ::
+          ++  on-save
+            *vase
+          ::
+          ++  on-load
+            |~  old-state=vase
+            *(quip card _^|(..on-init))
+          ::
+          ++  on-poke
+            |~  [mark vase]
+            *(quip card _^|(..on-init))
+          ::
+          ++  on-watch
+            |~  path
+            *(quip card _^|(..on-init))
+          ::
+          ++  on-leave
+            |~  path
+            *(quip card _^|(..on-init))
+          ::
+          ++  on-peek
+            |~  path
+            *(unit (unit cage))
+          ::
+          ++  on-agent
+            |~  [wire sign]
+            *(quip card _^|(..on-init))
+          ::
+          ++  on-arvo
+            |~  [wire gift-user-v1]
+            *(quip card _^|(..on-init))
+          ::
+          ++  on-fail
+            |~  [frag call]
+            *(quip card _^|(..on-init))
+          --
+        --
+      ::  +agent-old: placeholder for old-model agents; not yet supported
+      ::
+      --
+    ::  +rand: the types of threads
+    ::
+    ++  rand
+      |%
+      +$  card
+        $+  rand-gall-agent-card
+        (wind note gift:agent:gall)
+      +$  task-user-v1
+        $~  [%syscall 0]
+        $%  $<(?(%eyre %lick) task-user-v1:gall)
+            $:  %eyre
+                $<  $?(%connect %disconnect %set-response)
+                _+:*$>(%eyre task-user-v1:gall)
+            ==
+          ::
+            $:  %lick
+                $<  $?(%spin %shut)
+                _+:*$>(%lick task-user-v1:gall)
+        ==  ==
+      +$  note
+        $+  rand-gall-agent-note
+        $%  [%agent [=ship name=term] =task:agent:gall]
+            [%arvo task-user-v1]
+        ==
+      +$  input
+        $+  input
+        $%  [%poke =cage]
+            [%gift =wire gift=gift-user-v1:gall]
+            [%agent =wire =sign:agent:gall]
+            [%watch =path]
+        ==
+      +$  error  (pair term $+(tang tang))
+      +$  strand-input
+        $+  strand-input
+        [=bowl in=(unit input)]
+      +$  tid   @tatid
+      +$  bowl
+        $+  strand-bowl
+        $:  our=ship
+            src=ship
+            tid=tid
+            mom=(unit tid)
+            wex=boat:gall
+            sup=bitt:gall
+            eny=@uvJ
+            now=@da
+            byk=beak
+            peg=(set perm:gall)
+        ==
+      ::
+      ::  cards:  cards to send immediately.  These will go out even if a
+      ::          later stage of the computation fails, so they shouldn't have
+      ::          any semantic effect on the rest of the system.
+      ::          Alternately, they may record an entry in contracts with
+      ::          enough information to undo the effect if the computation
+      ::          fails.
+      ::  wait:   don't move on, stay here.  The next sign should come back
+      ::          to this same callback.
+      ::  skip:   didn't expect this input; drop it down to be handled
+      ::          elsewhere
+      ::  cont:   continue computation with new callback.
+      ::  fail:   abort computation; don't send effects
+      ::  done:   finish computation; send effects
+      ::
+      ++  strand-output-raw
+        |*  a=mold
+        $+  strand-output-raw
+        $~  [~ %done *a]
+        $:  cards=(list card)
+            $=  next
+            $%  [%wait ~]
+                [%skip ~]
+                [%cont self=(strand-form-raw a)]
+                [%fail err=error]
+                [%done value=a]
+            ==
+        ==
+      ::
+      ++  strand-form-raw
+        |*  a=mold
+        $+  strand-form-raw
+        $-(strand-input (strand-output-raw a))
+      ::
+      ::  Abort strand computation with error message
+      ::
+      ::  +strand: the types of a strand; its code is in lull's +rand
+      ::
+      ++  strand
+        |*  a=mold
+        |%
+        ++  output  $+(output (strand-output-raw a))
+        ++  form  $+(form (strand-form-raw a))
+        --
       --
     --
   ::  +agent-old: placeholder for old-model agents; not yet supported
@@ -5540,84 +6049,18 @@
 ::
 ++  rand                                                ::  computation
   |%
-  +$  card
-    $+  rand-gall-agent-card
-    (wind note gift:agent:gall)
-  +$  task-user-v1
-    $~  [%syscall 0]
-    $%  $<(?(%eyre %lick) task-user-v1:gall)
-        $:  %eyre
-            $<  $?(%connect %disconnect %set-response)
-            _+:*$>(%eyre task-user-v1:gall)
-        ==
-      ::
-        $:  %lick
-            $<  $?(%spin %shut)
-            _+:*$>(%lick task-user-v1:gall)
-    ==  ==
-  +$  note
-    $+  rand-gall-agent-note
-    $%  [%agent [=ship name=term] =task:agent:gall]
-        [%arvo task-user-v1]
-    ==
-  +$  input
-    $+  input
-    $%  [%poke =cage]
-        [%gift =wire gift=gift-user-v1:gall]
-        [%agent =wire =sign:agent:gall]
-        [%watch =path]
-    ==
-  +$  error  (pair term $+(tang tang))
-  +$  strand-input
-    $+  strand-input
-    [=bowl in=(unit input)]
-  +$  tid   @tatid
-  +$  bowl
-    $+  strand-bowl
-    $:  our=ship
-        src=ship
-        tid=tid
-        mom=(unit tid)
-        wex=boat:gall
-        sup=bitt:gall
-        eny=@uvJ
-        now=@da
-        byk=beak
-        peg=(set perm:gall)
-    ==
+  ::  the types of threads are version 1's (see +v1:gall)
   ::
-  ::  cards:  cards to send immediately.  These will go out even if a
-  ::          later stage of the computation fails, so they shouldn't have
-  ::          any semantic effect on the rest of the system.
-  ::          Alternately, they may record an entry in contracts with
-  ::          enough information to undo the effect if the computation
-  ::          fails.
-  ::  wait:   don't move on, stay here.  The next sign should come back
-  ::          to this same callback.
-  ::  skip:   didn't expect this input; drop it down to be handled
-  ::          elsewhere
-  ::  cont:   continue computation with new callback.
-  ::  fail:   abort computation; don't send effects
-  ::  done:   finish computation; send effects
-  ::
-  ++  strand-output-raw
-    |*  a=mold
-    $+  strand-output-raw
-    $~  [~ %done *a]
-    $:  cards=(list card)
-        $=  next
-        $%  [%wait ~]
-            [%skip ~]
-            [%cont self=(strand-form-raw a)]
-            [%fail err=error]
-            [%done value=a]
-        ==
-    ==
-  ::
-  ++  strand-form-raw
-    |*  a=mold
-    $+  strand-form-raw
-    $-(strand-input (strand-output-raw a))
+  +$  card  card:rand:v1:gall
+  +$  task-user-v1  task-user-v1:rand:v1:gall
+  +$  note  note:rand:v1:gall
+  +$  input  input:rand:v1:gall
+  +$  error  error:rand:v1:gall
+  +$  strand-input  strand-input:rand:v1:gall
+  +$  tid  tid:rand:v1:gall
+  +$  bowl  bowl:rand:v1:gall
+  ++  strand-output-raw  strand-output-raw:rand:v1:gall
+  ++  strand-form-raw  strand-form-raw:rand:v1:gall
   ::
   ::  Abort strand computation with error message
   ::
