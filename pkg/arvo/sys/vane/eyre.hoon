@@ -151,14 +151,8 @@
 --
 ::  utilities
 ::
+=,  eyre-util
 |%
-++  host-string
-  |=  [=turf port=(unit @ud)]
-  ^-  @t
-  =+  t=(en-turf:html turf)
-  ?~  port  t
-  (rap 3 t ':' (crip (a-co:co u.port)) ~)
-::
 ++  ip-string
   |=  [ip=@if port=(unit @ud)]
   ^-  @t
@@ -233,23 +227,6 @@
   ++  method   (get-header:http 'access-control-request-method' hez)
   ++  headers  (get-header:http 'access-control-request-headers' hez)
   --
-::
-++  scope-from-turf
-  |=  [domains=(set turf) =turf]
-  ^-  (unit (unit desk))
-  ::  if .turf is a known domain, it's root
-  ::
-  ?:  (~(has in domains) turf)  `~
-  ::  if .turf is a direct subdomain of a known domain,
-  ::  scope is that subdomain interpreted as a desk name
-  ::
-  ?:  ?&  ?=([@ @ *] turf)
-          (~(has in domains) (snip `^turf`turf))  ::NOTE  tmi
-      ==
-    ``(rear turf)
-  ::  else, there is no target scope
-  ::
-  ~
 ::
 +$  target
   %+  each
@@ -912,10 +889,10 @@
       ::
       ?.  =([%ipv4 .127.0.0.1] address)        same
       ?~  (get-header:http 'via' headers)      same
-      ?~  forwards=(forwarded-params headers)  same
-      :+  (fall (forwarded-secure u.forwards) secure)
-        (clap (forwarded-host u.forwards) host head)
-      (fall (forwarded-for u.forwards) address)
+      ?~  forwards=(params:forwarded headers)  same
+      :+  (fall (secure:forwarded u.forwards) secure)
+        (clap (host:forwarded u.forwards) host head)
+      (fall (for:forwarded u.forwards) address)
     =*  proto-req  `unpacked-request`[secure request | ~ %drop ~]
     ::  according to spec, all http 1.1 connections must include a host header
     ::  (and for http 2 and 3, the same info should be in the ":authority"
@@ -947,24 +924,8 @@
     ::               .port: request port
     ::
     =/  proto-target=(unit target)
-      ::REVIEW  should just parse earlier?
-      =/  doom=(unit [port=(unit @ud) doom=(each turf @if)])
-        (rush host thor:de-purl:html)
-      ?~  doom  ~
-      ?:  ?=(%| -.doom.u.doom)
-        ?.  risk.state  ~
-        `[%| p.doom port]:u.doom
-      ::  no target scope
-      ::
-      ?~  scope=(scope-from-turf domains.state p.doom.u.doom)
-        ~
-      ::  scope is root
-      ::
-      ?:  ?=([~ ~] scope)  `[%& [p.doom port]:u.doom ~]
-      ::  scope is a direct subdomain of known domain,
-      ::  subdomain interpreted as desk name
-      ::
-      `[%& [(snip `turf`p.doom.u.doom) port.u.doom] u.scope]
+      (target-from-host:host-util domains.state host)
+    =?  proto-target  &(!risk.state ?=([~ %| *] proto-target))  ~
     ?~  proto-target
       %+  instant:response  proto-req
       [[421 ~] `(as-octs:mimes:html 'bad host')]
@@ -996,7 +957,7 @@
       =/  method  ((soft method:http) (need ~(method cors headers)))
       ?~  method  reject
       =/  auth-level
-        (read-auth-level:authentication secure host u.method headers)
+        (respect:auth secure host u.method headers [domains embedders]:state)
       ?:  ?=([%reject *] auth-level)
         reject
       ::NOTE  200, not 204, to work around browser stupidity
@@ -1082,7 +1043,7 @@
       =/  target-url=@t
         %+  rap  3
         :~  '//'  ?:(=(%base u.pathowner) '' (cat 3 u.pathowner '.'))
-            (host-string -.p.target)  url.request
+            (host-string:host-util -.p.target)  url.request
         ==
       %+  instant:response  proto-req
       ?:  ?=(?(%'GET' %'HEAD') method.request)
@@ -1093,9 +1054,13 @@
       ::
       [[421 ~] `(as-octs:mimes:html 'url not in scope')]
     ::
-    =/  auth=auth-res:authentication
-      %-  read-auth:authentication
-      [secure host target pathowner method.request headers]
+    =/  auth=auth-res
+      %-  extract:auth
+      =+  req=[[secure host target] pathowner method.request headers]
+      =-  [our now domains.state embedders.state req -]
+      |=  sid=@uv
+      ?~  ses=(~(get by sessions.auth.state) sid)  ~
+      `[identity expiry-time]:u.ses
     =*  proto-req  `unpacked-request`[secure request | auth]
     ::  if illicit auth was detected, reject the request wholesale
     ::
@@ -1200,7 +1165,7 @@
           :-  'location'
           %+  rap  3
           :~  '//'
-              (host-string domain.p.target port.p.target)
+              (host-string:host-util -.p.target)
               '/~/holm/sink/'  u.desk.p.target
               ?:(=("" url.step) '/' (crip url.step))
           ==
@@ -1238,7 +1203,7 @@
         =/  expire=move
           [duct %pass /holm/(scot %uv tmp-token) %b %wait expiry]
         =/  redirect-url=tape
-          "//{(trip desk.step)}.{(trip (host-string -.p.target))}/~/holm/gain/{(scow %uv tmp-token)}"
+          "//{(trip desk.step)}.{(trip (host-string:host-util -.p.target))}/~/holm/gain/{(scow %uv tmp-token)}"
         =^  moz=(list move)  state
           %-  send-instant-response
           [[303 ['location' (crip redirect-url)]~] ~]
@@ -1871,172 +1836,6 @@
   ::
   ++  authentication
     |%
-    ::  +read-auth-level: decide whether we can respect the provided auth
-    ::
-    ::    the logic herein protects against cross-origin cookie usage in
-    ::    browser contexts. browsers send origin and sec-fetch-* headers under
-    ::    various conditions, which help us make an informed decision about
-    ::    whether to "respect" the cookie. the goal is to never respect the
-    ::    cookie when a request to foo subdomain is made from bar subdomain.
-    ::
-    ++  read-auth-level
-      |=  [secure=? host=@t method=method:http headers=header-list:http]
-      ^-  $@(?(%respect %drop) [%reject reason=@])
-      ::  non-cookie auth is always respected.
-      ::  (see also +session-from-header)
-      ::
-      ?:  ?=(^ (get-header:http 'authorization' headers))
-        %respect
-      ::  browsers will always include the origin header in unsafe cross-origin
-      ::  cases, and always include the sec-fetch-* headers over secure
-      ::  connections. if they are both absent, we can safely assume the client
-      ::  is not a browser (or at least, not one doing a cross-origin request)
-      ::  and so it is always safe for us to respect their cookie.
-      ::
-      ?:  ?&  ?=(~ (get-header:http 'origin' headers))
-              ?=(~ (get-header:http 'sec-fetch-site' headers))
-          ==
-        %respect
-      ::
-      =/  safe=?
-        ?=(?(%'GET' %'HEAD') method)
-      =/  origin=(unit @t)
-        (get-header:http 'origin' headers)
-      ::  even though browsers treat protocol as part of the origin,
-      ::  for our purposes we can ignore it
-      ::
-      =?  origin  ?=(^ origin)
-        ?:  =('http://' (end 3^7 u.origin))
-          `(rsh 3^7 u.origin)
-        ?:  =('https://' (end 3^8 u.origin))
-          `(rsh 3^8 u.origin)
-        origin  ::TODO  protocol-agnostic
-      =/  exact-origin=?
-        &(?=(^ origin) =(u.origin host))
-      ::  in insecure contexts, do best-effort
-      ::
-      ?.  secure
-        ?.  safe
-          ?:  exact-origin  %respect
-          [%reject 'insecure unsafe origin mismatch']
-        ?:  &(?=(^ origin) !exact-origin)
-          %drop
-        ::NOTE  can't do better here...
-        %respect
-      ::  in secure contexts, we can look at sec- headers
-      ::
-      =/  site=(unit @t)
-        (get-header:http 'sec-fetch-site' headers)
-      ?:  =(`'same-origin' site)
-        ?:  safe
-          ?:  |(?=(~ origin) exact-origin)  %respect
-          [%reject 'safe origin mismatch']  ::NOTE  contradictory to %same-origin
-        ?:  exact-origin  %respect
-        [%reject 'unsafe origin mismatch']
-      ?.  safe
-        [%reject 'unsafe cross-origin']
-      ::  may-embed: read desk from referer header, check for %embed perm
-      ::
-      =*  may-embed=?
-        =+  ref=(get-header:http 'referer' headers)
-        ?~  ref  |
-        =+  pur=(de-purl:html u.ref)
-        ?.  ?=([~ [? * %& *] *] pur)  |  ::  turf host
-        ?.  |(!secure p.p.u.pur)  |
-        =+  sop=(scope-from-turf domains.state p.r.p.u.pur)
-        ?.  ?=([~ ~ @] sop)  |
-        =+  pes=(rof [~ ~] /eyre %cx [our %$ da+now] /bond/[u.u.sop])
-        ?.  ?=([~ ~ %bond *] pes)  |
-        (have:guard:gall peg:!<(bond:ward:clay q.u.u.pes) [%eyre %embed ~])
-      ::
-      ?:  ?&  ?=([~ ?(%'none' %'same-site' %'cross-site')] site)
-              =(`'navigate' (get-header:http 'sec-fetch-mode' headers))
-              ?=(~ origin)  ::  reasoning: no origin because it's user action
-            ::
-              ::  document targets are always allowed. if the response will
-              ::  end up in an iframe, ensure the embedder is allowed to do so
-              ::
-              =+  dest=(get-header:http 'sec-fetch-dest' headers)
-              ?|  =(`'document' dest)
-              ?&  |(=(`'iframe' dest) =(`'frame' dest))
-                  !=('none' u.site)
-                  may-embed
-          ==  ==  ==
-        %respect
-      %drop
-    ::
-    ++  read-auth
-      |=  $:  secure=?
-              host=@t
-              =target
-              pathowner=(unit desk)
-              =method:http
-              headers=header-list:http
-          ==
-      ^-  auth-res
-      ::  if an authorization header is provided, look exclusively at that,
-      ::  assuming a non-browser source
-      ::
-      =/  head-auth=(unit (unit [=desk @uv identity]))
-        (session-from-header:authentication headers)
-      ?^  head-auth
-        :-  `%header
-        ::  provided but invalid/unknown
-        ::
-        ?~  u.head-auth  [%invalid 'invalid' ~]
-        ::  if provided it must match the target scope
-        ::  (even for the ip case, based on the pathowner "scope"!)
-        ::
-        ?:  ?-  -.target
-              %&  =(desk.p.target `desk.u.u.head-auth)
-              %|  |(?=(~ pathowner) =(u.pathowner desk.u.u.head-auth))
-            ==
-          [%have +.u.u.head-auth]
-        [%invalid 'scope' ~]
-      ::  to prevent abuse, eyre MUST ignore cookies provided by requests from
-      ::  domains other than the one being targetted.
-      ::
-      ::    %respect: use whatever auth is in request
-      ::    %drop:    ignore request auth, mb mint guest, but _don't serve set-cookie_
-      ::    %reject:  serve 403
-      ::
-      =/  auth-level=$@(?(%respect %drop) [%reject reason=@])
-        (read-auth-level secure host method headers)
-      ::
-      ?:  ?=([%reject *] auth-level)
-        [~ %reject reason.auth-level]
-      ?:  ?=(%drop auth-level)
-        [~ %drop ~]
-      ::
-      :-  `%cookie
-      ^-  _+:*auth-res
-      ?~  sid=(session-id-from-request:authentication secure headers)
-        ::  if no auth provided on a subdomain, make them negotiate.
-        ::  on root, simply register the lack of auth.
-        ::
-        ?:  ?=([%& * ^] target)
-          [%negotiate ~]
-        [%miss ~]
-      ?~  ses=(~(get by sessions.auth.state) u.sid)
-        ?:  ?=([%& * ^] target)
-          [%negotiate sid]
-        [%invalid 'unknown' sid]
-      ?:  (gth now expiry-time.u.ses)
-        ?:  ?=([%& * ^] target)
-          [%negotiate sid]
-        [%invalid 'expired' sid]
-      ::  in the bare ip access case cookies will always be root scope.
-      ::
-      ?:  ?=(%| -.target)
-        ?:  ?=(~ scope.identity.u.ses)
-          [%have u.sid identity.u.ses]
-        [%invalid 'scoped-ip-cookie' sid]
-      ::  provenance doesn't match request target,
-      ::  they shouldn't pass this cookie!
-      ::
-      ?:  =(desk.p.target scope.identity.u.ses)
-        [%have u.sid identity.u.ses]
-      [%negotiate sid]
     ::  +session-from-auth: extract from & mb mint session for $auth-res
     ::
     ++  session-from-auth
@@ -2049,7 +1848,7 @@
       ::NOTE  the %drop and %miss branches always mint root sessions
       ::
       ::    that may seem alarming, but it's fine. it's effectively dead code.
-      ::    %miss only ever happens on root, per +read-auth.
+      ::    %miss only ever happens on root, per +extract:auth.
       ::    %drop is short-lived and cookie not given, so root is fine.
       ::    additionally, at the callsites for this arm, %drop and %miss
       ::    effectively never happen, instead getting caught earlier.
@@ -2107,7 +1906,7 @@
         =;  next=@t  [[303 ['location' next]~] data=~]
         %+  rap  3
         :~  '//'
-            (host-string -.p.target)
+            (host-string:host-util -.p.target)
             '/~/login'
             '?desk='  u.desk.p.target
             ?:(=(`& with-eauth) '&eauth' '')
@@ -2158,7 +1957,7 @@
           %^  cat  3
             ?:(secure.req 'https://' 'http://')
           ?-  -.target
-            %&  (host-string -.p.target)
+            %&  (host-string:host-util -.p.target)
             %|  (ip-string p.target)
           ==
         (start:server:eauth req u.ship `base (fall redirect '/'))
@@ -2230,7 +2029,7 @@
                             ==
         %+  rap  3
         :~  '//'
-            (host-string -.p.target)
+            (host-string:host-util -.p.target)
             '/~/holm/sink/'  u.target-desk
             actual-redirect
         ==
@@ -2251,7 +2050,7 @@
           =/  next=@t
             %+  rap  3
             :~  '//'
-                (host-string -.p.target)
+                (host-string:host-util -.p.target)
                 url.request
             ==
           [[303 ['location' next]~] data=~]
@@ -2320,60 +2119,6 @@
       =^  moz1  state  (close-session u.sid all)
       =^  moz2  state  (instant:response req payload)
       [[give-session-tokens (weld moz1 moz2)] state]
-    ::  +session-id-from-header
-    ::
-    ++  session-from-header
-      |=  =header-list:http
-      ^-  (unit (unit [=desk session=@uv =identity]))  ::  not supplied or invalid or valid
-      ::  is there an authorization header with a legible session token?
-      ::
-      ?~  auth=(get-header:http 'authorization' header-list)
-        ~
-      ?~  from-header=(rush u.auth ;~(pfix (jest 'Bearer 0v') viz:ag))
-        [~ ~]
-      ?~  ses=(~(get by sessions.auth.state) u.from-header)
-        [~ ~]
-      ?:  (gth now expiry-time.u.ses)
-        [~ ~]
-      ?:  ?=(~ scope.identity.u.ses)
-        ~&  %eyre-unexpected-root-auth-header
-        [~ ~]
-      ``[u.scope.identity.u.ses u.from-header identity.u.ses]
-    ::  +session-id-from-request: attempt to find a session token
-    ::
-    ::    looks in the authorization header first. if there is no such header,
-    ::    looks in the cookie header(s) instead.
-    ::
-    ++  session-id-from-request
-      |=  [secure=? headers=header-list:http]
-      ^-  (unit @uv)
-      ::  are there cookies passed with this request?
-      ::
-      =/  cookie-header=@t
-        %+  roll  headers
-        |=  [[key=@t value=@t] c=@t]
-        ?.  =(key 'cookie')
-          c
-        (cat 3 (cat 3 c ?~(c 0 '; ')) value)
-      ::  is the cookie line valid?
-      ::
-      ?~  cookies=(rush cookie-header cock:de-purl:html)
-        ~
-      ::  is there a connection-appropriate urbauth cookie?
-      ::
-      =/  key=@t
-        %+  rap  3
-        :~  ?:(secure '__Host-' '')
-            'urbauth-'  (scot %p our)
-        ==
-      ?~  urbauth=(get-header:http key u.cookies)
-        ~
-      ::NOTE  if there's multiple identical-key cookies provided,
-      ::      we are content taking the first. on plain http this allows some
-      ::      denial of service shenanigans, but no escalation.
-      ::  if it's formatted like a valid session cookie, produce it
-      ::
-      `(unit @)`(rush u.urbauth ;~(pfix (jest '0v') viz:ag))
     ::  +start-session: create a new session with %local or %guest identity
     ::
     ::TODO  maybe should take a =duct or unpacked-request arg so it can do
@@ -2964,7 +2709,7 @@
           =/  next=@t
             %+  rap  3
             :~  '//'
-                (host-string -.p.target)
+                (host-string:host-util -.p.target)
                 url.request
             ==
           [[303 ['location' next]~] data=~]
@@ -4411,46 +4156,6 @@
     ?:  (lth verb.state pri)  same
     (slog leaf+"eyre: {(print)}" ~)
   --
-::
-++  forwarded-params
-  |=  =header-list:http
-  ^-  (unit (list (map @t @t)))
-  %+  biff
-    (get-header:http 'forwarded' header-list)
-  unpack-header:http
-::
-++  forwarded-for
-  |=  forwards=(list (map @t @t))
-  ^-  (unit address)
-  ?.  ?=(^ forwards)  ~
-  =*  forward  i.forwards
-  ?~  for=(~(get by forward) 'for')  ~
-  ::NOTE  per rfc7239, non-ip values are also valid. they're not useful
-  ::      for the general case, so we ignore them here. if needed,
-  ::      request handlers are free to inspect the headers themselves.
-  ::
-  %+  rush  u.for
-  ;~  sfix
-    ;~(pose (stag %ipv4 ip4) (stag %ipv6 (ifix [sel ser] ip6)))
-    ;~(pose ;~(pfix col dim:ag) (easy ~))
-  ==
-::
-++  forwarded-secure
-  |=  forwards=(list (map @t @t))
-  ^-  (unit ?)
-  ?.  ?=(^ forwards)  ~
-  =*  forward  i.forwards
-  ?~  proto=(~(get by forward) 'proto')  ~
-  ?+  u.proto  ~
-    %http   `|
-    %https  `&
-  ==
-::
-++  forwarded-host
-  |=  forwards=(list (map @t @t))
-  ^-  (unit @t)
-  ?.  ?=(^ forwards)  ~
-  (~(get by i.forwards) 'host')
 ::
 ++  sane-url  ::  ascii w/o ctrl chars or newlines or del
   |=  url=@t
