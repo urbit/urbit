@@ -21,9 +21,11 @@
 ::    with +slum, since one side of each is not the live $vase.  .vase and
 ::    .cage are the previous kelvin's $vase and $cage types.  .tube, .open
 ::    and .dais make a live $tube, $open and $dais usable by code of the
-::    previous kelvin: they take and produce that kelvin's vases.  .gift
-::    converts the vases in a gift for an agent or thread of the previous
-::    kelvin, and .shed runs a strand of the previous kelvin as a live one.
+::    previous kelvin: they take and produce that kelvin's vases.  .gift,
+::    .sign and .card convert the vases in version 1's gifts, signs and
+::    cards for an agent or thread of the previous kelvin (gifts and signs
+::    to its kelvin, cards from it), and .shed runs a strand of the
+::    previous kelvin as a live one.
 ::
 ++  zuse-prev
   ?.  =(%408 zuse)  ~
@@ -55,12 +57,17 @@
       |=  v=vase
       ^-  vase
       !<(vase [-:!>(*vase) (slum next-vase:h136 v)])
-    ::  +gift: a gift for an agent or thread of the previous kelvin
+    ::  +gift, +sign, +input, +card: convert the vases in version 1's
+    ::  values for an agent or thread of the previous kelvin.  +gift,
+    ::  +sign and +input convert down, +card up.
+    ::
+    ::    each lists every case, so that a case added to version 1 can't
+    ::    compile without deciding how to convert it.
     ::
     ++  gift
       |=  gif=gift-user-v1:gall
       ^-  gift-user-v1:gall
-      ?+  gif  gif
+      ?-  gif
           [%clay %read *]
         ?~  riot.gif  gif
         gif(q.r.u.riot (down q.r.u.riot.gif))
@@ -68,11 +75,143 @@
           [%khan %arow *]
         ?.  ?=(%& -.res.gif)  gif
         gif(q.p.res (down q.p.res.gif))
+      ::  a raw sign is of the live kelvin, which the agent can't read
+      ::
+          [%syscall *]  [%unsupported ~]
+      ::  no vases
+      ::
+          $?  [%ames %sage *]
+              [%behn %wake *]
+              [%clay ?(%tire %reds %mere %ward) *]
+              [%dill ?(%blit %logs %meme) *]
+              [%eyre %bound *]
+              [%iris %http-response *]
+              [%jael ?(%private-keys %public-keys %turf) *]
+              [%lick %soak *]
+              [%unsupported *]
+              [%revoked *]
+          ==
+        gif
+      ==
+    ::
+    ++  sign
+      |=  sin=sign:agent:gall
+      ^-  sign:agent:gall
+      ?-  -.sin
+        %fact                          sin(q.cage (down q.cage.sin))
+        ?(%poke-ack %watch-ack %kick)  sin
+      ==
+    ::
+    ++  input
+      |=  inp=input:rand
+      ^-  input:rand
+      ?-  -.inp
+        %poke   inp(q.cage (down q.cage.inp))
+        %gift   inp(gift (gift gift.inp))
+        %agent  inp(sign (sign sign.inp))
+        %watch  inp
+      ==
+    ::
+    ++  card
+      |=  car=card:agent:gall
+      ^-  card:agent:gall
+      ?-  -.car
+        %give  car(p (give p.car))
+        %pass  car(q (note q.car))
+        %slip  car(p (note p.car))
+      ==
+    ::
+    ++  give
+      |=  gif=gift:agent:gall
+      ^-  gift:agent:gall
+      ?-  -.gif
+        %fact                          gif(q.cage (up q.cage.gif))
+        ?(%kick %watch-ack %poke-ack)  gif
+      ==
+    ::
+    ++  note
+      |=  not=note:agent:gall
+      ^-  note:agent:gall
+      ?-  -.not
+        %dole            not(rote (rote rote.not))
+        ?(%agent %arvo)  (rote not)
+      ==
+    ::
+    ++  rote
+      |=  rot=rote:agent:gall
+      ^-  rote:agent:gall
+      ?-  -.rot
+        %agent  rot(task (task task.rot))
+        %arvo   [%arvo (task-user +.rot)]
+      ==
+    ::
+    ++  task
+      |=  tas=task:agent:gall
+      ^-  task:agent:gall
+      ?-  -.tas
+        %poke                        tas(q.cage (up q.cage.tas))
+        %poke-as                     tas(q.cage (up q.cage.tas))
+        ?(%watch %watch-as %leave)   tas
+      ==
+    ::
+    ++  task-user
+      |=  tas=task-user-v1:gall
+      ^-  task-user-v1:gall
+      ?-  tas
+          [%khan %fard *]
+        tas(q.args.p (up q.args.p.tas))
+      ::
+          [%khan %lard *]
+        tas(shed (shed shed.tas))
+      ::  the files' vases aren't converted: clay keeps only their marks
+      ::  and nouns (see +info in clay), which are the same in either kelvin
+      ::
+          [%clay %rite *]  tas
+      ::  a raw task is of the agent's kelvin, which the live kernel can't take
+      ::
+          [%syscall *]  ~|(%syscall-from-previous-kelvin !!)
+      ::  no vases
+      ::
+          $?  $:  %ames
+                  $?  %prod  %sift  %snub  %spew  %cong  %stir  %keen  %yawn
+                      %grow  %tomb  %cull  %tend  %germ  %snip  %trim
+                  ==
+                  *
+              ==
+              [%behn ?(%wait %rest %trim) *]
+              $:  %clay
+                  $?  %read  %rest  %name  %cred  %crow  %perm  %esse  %rein
+                      %zeal  %zest  %tire  %pine  %seal  %ward  %merg  %fuse
+                      %drop  %mont  %ogre  %dirk  %tomb  %trim
+                  ==
+                  *
+              ==
+              [%dill ?(%shot %logs %crud %talk %text %mass %meld %pack %trim) *]
+              $:  %eyre
+                  $?  %rule  %eauth-host  %connect  %disconnect
+                      %approve-origin  %reject-origin  %spew  %set-response
+                      %trim
+                  ==
+                  *
+              ==
+              [%gall ?(%nuke %spew %sift %sear %trim) *]
+              [%iris ?(%request %cancel-request %trim) *]
+              $:  %jael
+                  $?  %private-keys  %public-keys  %listen  %turf  %moon
+                      %rekey  %step  %ruin  %trim
+                  ==
+                  *
+              ==
+              [%khan %trim *]
+              [%lick ?(%spin %shut %spit %trim) *]
+          ==
+        tas
       ==
     ::  +shed: a strand of the previous kelvin, run as a live one
     ::
     ::    the interface is the same nouns in both kelvins; only the vases
-    ::    in inputs, cards and the result are converted.
+    ::    in inputs, cards and the result are converted.  a thread's card
+    ::    is an agent's card (+card), relabeled.
     ::
     ++  shed
       |=  ted=*
@@ -83,44 +222,13 @@
       =/  out=output:m
         =.  in.sin  ?~(in.sin ~ `(input u.in.sin))
         !<(output:m [-:!>(*output:m) (slum ted sin)])
-      :-  (turn cards.out card)
+      :-  %+  turn  cards.out
+          |=  c=card:rand
+          !<(card:rand [-:!>(*card:rand) (card c)])
       ?-  -.next.out
         ?(%wait %skip %fail)  next.out
         %cont                 [%cont (shed self.next.out)]
         %done                 [%done (up value.next.out)]
-      ==
-    ::
-    ++  input
-      |=  inp=input:rand
-      ^-  input:rand
-      ?-  -.inp
-        %poke   inp(q.cage (down q.cage.inp))
-        %gift   inp(gift (gift gift.inp))
-        %watch  inp
-          %agent
-        ?.  ?=(%fact -.sign.inp)  inp
-        inp(q.cage.sign (down q.cage.sign.inp))
-      ==
-    ::
-    ++  card
-      |=  car=card:rand
-      ^-  card:rand
-      ?+  car  car
-          [%give %fact *]
-        car(q.cage.p (up q.cage.p.car))
-      ::
-          [%pass * %agent * %poke *]
-        car(q.cage.task.q (up q.cage.task.q.car))
-      ::
-          [%pass * %agent * %poke-as *]
-        car(q.cage.task.q (up q.cage.task.q.car))
-      ::
-          [%pass * %arvo %khan %fard *]
-        =/  fyd  p.+>.q.car
-        car(+>.q [%fard fyd(q.args (up q.args.fyd))])
-      ::
-          [%pass * %arvo %khan %lard *]
-        car(+>.q [%lard bear.+>.q.car (shed shed.+>.q.car)])
       ==
     --
   %-  some
@@ -183,6 +291,8 @@
       --
     ::
       gift=gift:cor
+      sign=sign:cor
+      card=card:cor
       shed=shed:cor
   ==
 ::                                                      ::  ::

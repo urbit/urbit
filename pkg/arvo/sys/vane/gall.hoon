@@ -20,10 +20,11 @@
 ::    an agent from a desk that ships its own kernel (see +has-own-kernel in
 ::    clay) may be of the previous kelvin.  it takes and produces vases in
 ::    its own kelvin, while the rest of the system uses the live one.
-::    +to-live converts what such an agent produces (peek results, facts,
-::    pokes), +to-desk what it is given.  only the vase's $type is
-::    converted; the value is the same in either kelvin.  for an agent of
-::    the live kelvin both are the identity.
+::    +to-live converts what such an agent produces (peek results, and its
+::    cards with +card-to-live), +to-desk what it is given (pokes, and its
+::    gifts and signs with +gift-to-desk and +sign-to-desk).  only the
+::    vase's $type is converted; the value is the same in either kelvin.
+::    for an agent of the live kelvin all are the identity.
 ::
 ::    a .zuv of 0 is a yoke from before .zuv was recorded, which is of the
 ::    live kelvin.  clay only builds agents of the live and previous
@@ -74,12 +75,19 @@
     ?~  s  g
     (gift.u.s g)
   ::
-  ++  shed-to-live
-    |=  s=shed:khan
-    ^-  shed:khan
+  ++  sign-to-desk
+    |=  s=sign:agent
+    ^-  sign:agent
     =/  i  sim
     ?~  i  s
-    (shed.u.i s)
+    (sign.u.i s)
+  ::
+  ++  card-to-live
+    |=  c=card:agent
+    ^-  card:agent
+    =/  s  sim
+    ?~  s  c
+    (card.u.s c)
   --
 ::  +save-agent: an agent's state, from its +on-save
 ::
@@ -1771,9 +1779,7 @@
           [agent-duct %give %unto gift]~
         ::
         =/  ducts=(list duct)  (ap-ducts-from-paths paths.gift ~)
-        ::  the fact, in the live kelvin (see +vez)
-        ::
-        =/  =cage  (cage-to-live:(vez zuv.yoke) cage.gift)
+        =/  =cage  cage.gift
         %-  zing
         %+  turn  ducts
         |=  =duct
@@ -1856,15 +1862,8 @@
           =/  prov=path  /gall/[from]
           ?-  -.neet
             %huck   note-arvo.neet
-          ::  pokes travel between agents in the live kelvin (see +vez)
-          ::
               %agent
-            =/  tsk  task.neet
-            =?  tsk  ?=(%poke -.tsk)
-              tsk(q.cage (to-live:(vez zuv.yoke) q.cage.tsk))
-            =?  tsk  ?=(%poke-as -.tsk)
-              tsk(q.cage (to-live:(vez zuv.yoke) q.cage.tsk))
-            [%g %deal [our ship.neet prov] name.neet tsk]
+            [%g %deal [our ship.neet prov] name.neet task.neet]
           ::
               %arvo
             ?-  +.neet
@@ -1932,15 +1931,8 @@
                 [%j %private-keys u.sub.neet]
               ==
             ::
-            ::  a thread's argument and an inline thread are in the
-            ::  agent's kelvin (see +vez)
-            ::
-                [%khan %fard *]
-              =/  fyd  p.neet
-              [%k %fard from fyd(q.args (to-live:(vez zuv.yoke) q.args.fyd))]
-            ::
-                [%khan %lard *]
-              [%k %lard from bear.neet (shed-to-live:(vez zuv.yoke) shed.neet)]
+              [%khan %fard *]  [%k %fard from p.neet]
+              [%khan %lard *]  [%k %lard from bear.neet shed.neet]
             ::
               [%khan *]        [%k +>.neet]
             ::
@@ -2544,11 +2536,9 @@
       ++  sub-key  [agent-wire dock]
       ++  ingest
         ~>  %spin.[(crip "on-agent/{<agent-name>}")]
-        ::  the fact is in the live kelvin; the agent takes its own (see +vez)
+        ::  the sign is in the live kelvin; the agent takes its own (see +vez)
         ::
-        =/  sin=sign:agent
-          ?.  ?=(%fact -.sign)  sign
-          sign(q.cage (to-desk:(vez zuv.yoke) q.cage.sign))
+        =/  sin=sign:agent  (sign-to-desk:(vez zuv.yoke) sign)
         (ap-ingest ~ |.((on-agent:ap-agent-core agent-wire sin)))
       ++  error
         |=  [=frag:agent =tank]
@@ -2899,6 +2889,13 @@
       ::
       =/  result=(each step:agent frag:agent)
         =/  res  (ap-mule run)
+        ::  the agent's cards, in the live kelvin (see +vez).  a card that
+        ::  can't be converted fails the agent, as a crash would.
+        ::
+        =?  res  ?=(%& -.res)
+          =/  caz  (mule |.((turn -.p.res card-to-live:(vez zuv.yoke))))
+          ?:  ?=(%| -.caz)  caz
+          [%& p.caz +.p.res]
         ?-  -.res
           %|  |+[%crash p.res]
         ::
