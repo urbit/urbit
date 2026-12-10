@@ -46,6 +46,7 @@
 =/  verify-headers  |  ::  response headers not verified by default
 =/  secure  &          ::  request sent as https by default
 =/  req-id  0
+=/  perms=bond:ward:clay  [~ ~ ~ ~]
 ::
 ::  mare: a monad for testing eyre
 ::
@@ -298,7 +299,8 @@
     =/  sesh  (~(got by sesh.state) dek.state)
     [['cookie' sesh] header-list]
   =?  header-list  ?=(~ (get-header:http 'host' header-list))
-    [['host' 'localhost'] header-list]  ::TODO  as argument
+    ?~  dek.state  [['host' 'localhost'] header-list]
+    [['host' (cat 3 u.dek.state '.localhost')] header-list]
   =/  body  (bind body as-octs:mimes:html)
   =?  duct  !=(0 req-id)
             [(snoc (head duct) (scot %ud req-id)) ~]
@@ -451,8 +453,11 @@
 ++  ex-headers
   |=  [headers=header-list:http body=(unit octs)]
   |=  ex=header-list:http
-  ::  TODO: headers 'content-length'
-  =.  ex  (skip ex |=([k=@t *] |(=(k 'eyre-auth-info') =(k 'content-length'))))
+  ::  'content-length' and 'eyre-auth-info' only checked when expected
+  =?  ex  ?=(~ (get-header:http 'content-length' headers))
+    (skip ex |=([k=@t *] =(k 'content-length')))
+  =?  ex  ?=(~ (get-header:http 'eyre-auth-info' headers))
+    (skip ex |=([k=@t *] =(k 'eyre-auth-info')))
   =/  eyre-html=?
     ?~  url=(get-header:http 'location' headers)  |
     =-   ?=([~ %'~' *] -)
@@ -473,10 +478,15 @@
         'content-security-policy'^'frame-ancestors \'none\''
         'cache-control'^'no-store'
     ==
-  =?  headers  secure
+  =?  headers  &(secure ?=(~ (get-header:http 'eyre-no-uir' headers)))
     :-  'content-security-policy'^'upgrade-insecure-requests'
     headers
+  =?  headers  ?=(^ (get-header:http 'eyre-no-uir' headers))
+    (delete-header:http 'eyre-no-uir' headers)
   =.  headers
+    ::  removing repeating headers
+    %~  tap  in
+    %-  silt
     %+  welp  headers
     :~  'cross-origin-resource-policy'^'same-origin'
         'origin-agent-cluster'^'?1'
@@ -685,6 +695,14 @@
     ++  pact  !!
     ++  vale  |=(=noun !>(;;(json noun)))
     --
+  ?:  &(=(%cc view) =(/noun/mime s.beam))
+    :^  ~  ~  %tube
+    !>  ^-  tube:clay
+    |=  v=vase
+    !>  ^-  mime
+    [/application/x-urb-jam (as-octs:mimes:html (jam q.v))]
+  ?:  &(=(%cx view) ?=([%bond @ ~] s.beam))
+    ``bond+!>(perms)
   ::
   ?>  =(%j view)
   ?>  =(~nul p.beam)
@@ -705,9 +723,10 @@
     ==
   =?  time  ?=(~ subdomain)
     (crip (a-co:co (add (div ~d9999 ~s1) (rash time dem))))
+  =?  sesh  &(secure !=('__Host-' (end 3^7 sesh)))
+    (cat 3 '__Host-' sesh)
   %-  crip
   ;:  weld
-    ?:(secure "__Host-" "")
     (trip sesh)
     "; Path=/; "
     ?:(secure "Secure; " "")
@@ -890,6 +909,44 @@
     (ex-response (error-page:eyre-gate 404 %.y '/' ~))
   ;<  mos=(list move)  bind:m  (get '/' ~)
   (expect-moves mos ex-rs ~)
+::
+++  test-http-scry-response
+  %-  eval-mare
+  =/  m  (mare ,~)
+  ^-  form:m
+  ;<  ~  bind:m  perform-init-wo-timer
+  ;<  ~  bind:m  perform-born
+  ;<  ~  bind:m  (connect %app1 %foo / ~)
+  =.  verify-headers  &
+  =/  url  '/_~_/gu/=/app1/=/$'
+  ::  unauthenticated http scry
+  ::
+  ;<  mos=(list move)    bind:m  (get url ~)
+  ;<  ~                  bind:m
+    (expect-moves mos (ex-response (error-page:eyre-gate 403 | url ~)) ~)
+  ::  authenticated, unpermissioned http scry
+  ::
+  ;<  ~                  bind:m  perform-authentication
+  ;<  ~                  bind:m  (do-holm %foo '/' &)
+  ;<  mos-2=(list move)  bind:m  (get url ~)
+  ;<  ~                  bind:m
+    %+  expect-moves  mos-2
+    :~  %-  ex-response
+            (error-page:eyre-gate 500 & url "no permission for scry")
+    ==
+  ::  authenticated and permissioned http scry
+  ::
+  =.  perms  [~ [[%reads %g `%u ~ /] ~ ~] ~ ~]
+  ;<  mos-3=(list move)  bind:m  (get url ~)
+  =/  ex-headers
+    :~  'content-disposition'^'attachment'
+        'x-content-type-options'^'nosniff'
+        'content-security-policy'^'sandbox'
+        'content-type'^'application/x-urb-jam'
+        'cache-control'^'no-cache'
+    ==
+  %+  expect-moves  mos-3
+  :~((ex-response [200 ex-headers] `(as-octs:mimes:html (jam %.y))))
 ::
 ::  holm authentication flow
 ::
@@ -1104,6 +1161,31 @@
   =/  location
     '/~/login?redirect=/foobar'
   (expect-moves mos (ex-response [303 ['location'^location]~] ~) ~)
+::  +test-refresh-session: refreshed 'set-cookie' header should come
+::  with 'no-store'
+::
+++  test-refresh-session
+  %-  eval-mare
+  =/  m  (mare ,~)
+  ^-  form:m
+  =.  verify-headers  &
+  ;<  ~                     bind:m  perform-init-wo-timer
+  ;<  ~                     bind:m  perform-born
+  ;<  ~                     bind:m  (connect %app-foo %foo /foo ~)
+  ;<  ~                     bind:m  perform-authentication
+  ;<  ~                     bind:m  (do-holm %foo '/foo' &)
+  ;<  ~                     bind:m  (wait ~d29)
+  ;<  mos=(list move)       bind:m  (get '/~/name' ~)
+  ;<  c=(unit @t)           bind:m  get-cookie
+  ?~  c  (fail:m 'missing cookie' ~)
+  =/  cookie=@t  (bake-cookie [%| ~] u.c `%foo)
+  =/  headers
+    :~  'content-type'^'text/plain'
+        'cache-control'^'no-store'
+        'set-cookie'^cookie
+    ==
+  %+  expect-moves  mos
+  :~((ex-response [200 headers] `(as-octs:mimes:html (scot %p ~nul))))
 ::
 ::  eauth authentication flow
 ::
@@ -1490,6 +1572,32 @@
     :~  (ex-response [303 ~['location'^'/~/login?redirect=%2F~%2Feauth']] ~)
     ==
   (pure:m ~)
+::  expire session on client side if didn't get boon %okay from server
+::
+++  test-eauth-outgoing-expired
+  %-  eval-mare
+  =/  m  (mare ,~)
+  ^-  form:m
+  =,  client:eauth
+  ;<  ~  bind:m  (setup-for-eauth 'https://client.com')
+  ;<  mos=(list move)  bind:m  grant
+  ;<  now=@da          bind:m  get-now
+  =/  wir  /eauth/expire/visiting/~hoster/0vnonce
+  ;<  ~  bind:m
+    %+  expect-moves  mos
+    :~  (ex-plea ~hoster %0 %open 0vnonce `0v4.qkgot.d07e3.pi1qd.m1bhj.ti8bo)
+        (ex-wait wir (add now eauth-timeout:eyre-gate))
+    ==
+  ;<  in-book=?        bind:m  has-book
+  ;<  ~  bind:m  (try (expect-eq !>(%.y) !>(in-book)))
+  ::  expire outgoing session
+  ::
+  ;<  ~  bind:m  (wait eauth-timeout:eyre-gate)
+  ;<  mos=(list move)  bind:m  (take wir ~[/http-blah] %behn %wake ~)
+  ;<  ~  bind:m
+    (expect-moves mos (ex-response (eauth-error-page:eyre-gate 503 ~)) ~)
+  ;<  in-book=?        bind:m  has-book
+  (try (expect-eq !>(%.n) !>(in-book)))
 ::
 ::
 ::  test: %app requests
@@ -1596,6 +1704,27 @@
   =/  ex-rs  (ex-response (error-page:eyre-gate 503 %.n '/' "%dead-app not running"))
   ;<  mos=(list move)  bind:m  (get '/' ~)
   (expect-moves mos ex-rs ~)
+::  +test-app-response-no-uir: app opt out of default eyre behaviour for
+::  appending 'content-security-policy': 'upgrade-insecure-requests'
+::
+++  test-app-response-no-uir
+  %-  eval-mare
+  =/  m  (mare ,~)
+  ;<  ~  bind:m  perform-init-wo-timer
+  ;<  ~  bind:m  perform-born
+  ;<  ~  bind:m  (connect %app1 %foo /foo ~)
+  ;<  ~  bind:m  (do-holm %foo '/foo' |)
+  ;<  ~  bind:m  (set-guest [%& %guest])
+  ::
+  ;<  ~  bind:m  (request %app1 /foo)
+  =.  verify-headers  &
+  =/  headers  :~('content-type'^'text/html' 'eyre-no-uir'^'')
+  ;<  ex-sr=$-(move tang)  bind:m  (make-ex-start-resp 200 headers ~)
+  ;<  mos=(list move)      bind:m
+    =/  sign=sign:eyre-gate
+      [%gall %unto %fact %http-response-header !>([200 headers])]
+    (take /watch-response/[eyre-id] ~[/http-blah] sign)
+  (expect-moves mos ex-sr ~)
 ::  tests an app redirecting to the login handler, which then receives a post,
 ::  redirects to holm auth for a desks subdomain, completes holm flow
 ::  and redirects back to an app
@@ -1696,6 +1825,50 @@
   ;<  ex-rs=$-(move tang)  bind:m
     (make-ex-resp (error-page:eyre-gate 403 | '/' ~))
   (expect-moves mos ex-rs ~)
+::  +test-reject-auth: rejects origin mismatches
+::
+++  test-reject-auth
+  %-  eval-mare
+  =/  m  (mare ,~)
+  ^-  form:m
+  ;<  ~  bind:m  perform-init-wo-timer
+  ;<  ~  bind:m  perform-born
+  ::  authenticate on root
+  ;<  ~  bind:m  perform-authentication
+  ;<  ~  bind:m  (connect %app-foo %foo /foo ~)
+  ;<  ~  bind:m  (do-holm %foo '/' &)
+  ::  secure, safe method, unsafe origin
+  ::
+  =/  url      '/~/name'
+  =/  headers  ~['origin'^'https://bar.localhost']
+  ;<  mos-1=(list move)  bind:m  (get url headers)
+  ;<  ~                  bind:m
+    %+  expect-moves  mos-1
+    :~  (ex-response [403 ~] `(as-octs:mimes:html 'safe origin mismatch'))
+    ==
+  ::  secure, unsafe method, unsafe origin
+  ::
+  ;<  mos-2=(list move)  bind:m  (post url headers 'body')
+  ;<  ~                  bind:m
+    %+  expect-moves  mos-2
+    :~  (ex-response [403 ~] `(as-octs:mimes:html 'unsafe origin mismatch'))
+    ==
+  ::  secure, unsafe method, cross-origin
+  ::
+  ;<  mos-3=(list move)  bind:m
+    (post url ~['sec-fetch-site'^'same-site'] 'body')
+  ;<  ~                  bind:m
+    %+  expect-moves  mos-3
+    :~  (ex-response [403 ~] `(as-octs:mimes:html 'unsafe cross-origin'))
+    ==
+  ::  insecure, unsafe method and unsafe origin
+  ::
+  =.  secure  |
+  ;<  mos-4=(list move)  bind:m
+    (post 'http://foo.localhost/~/name' headers 'body')
+  %+  expect-moves  mos-4
+  :~  (ex-response [403 ~] `(as-octs:mimes:html 'insecure unsafe origin mismatch'))
+  ==
 ::  +test-logout: logout session and clear child sessions
 ::
 ++  test-logout
@@ -2509,25 +2682,78 @@
   ::
   ;<  mos=(list move)  bind:m  (get '/app' 'host'^'base.localhost' ~)
   (expect-moves mos ex-res ~)
+::  +test-options-cross-origin: CORS preflight answered by eyre
 ::
-:: ++  test-options-cross-origin
-::   %-  eval-mare
-::   =/  m  (mare ,~)
-::   ^-  form:m
-::   ;<  ~  bind:m  perform-init-wo-timer
-::   ;<  ~  bind:m  perform-born
-::   ;<  ~  bind:m  (connect %app %desk /app ~)
-::   ;<  ~  bind:m  perform-authentication
-::   ::
-::   ;<  mos=(list move)  bind:m
-::     =/  headers
-::       :~  'origin'^'https://localhost'
-::           'host'^'foo.localhost'
-::       ==
-::     %+  call-request  ~[/http-blah]
-::     [%'OPTIONS' '//localhost/app' headers ~]
-::   ~&  mos=mos
-::   (pure:m ~)
+++  test-options-cross-origin
+  %-  eval-mare
+  =/  m  (mare ,~)
+  ^-  form:m
+  ;<  ~  bind:m  perform-init-wo-timer
+  ;<  ~  bind:m  perform-born
+  ;<  ~  bind:m  (connect %app-foo %foo /foo ~)
+  ;<  ~  bind:m  perform-authentication
+  ;<  ~  bind:m  (do-holm %foo '/foo' &)
+  =.  verify-headers  &
+  ::  cross-subdomain GET request allowed, no credentials (%drop)
+  ::
+  =/  origin  'https://bar.localhost'
+  ;<  mos=(list move)  bind:m
+    =/  headers
+      :~  'origin'^origin
+          'access-control-request-method'^'GET'
+          'access-control-request-headers'^'content-type'
+          'sec-fetch-site'^'same-site'
+          'sec-fetch-mode'^'cors'
+      ==
+    %+  call-request  ~[/http-blah]
+    [%'OPTIONS' '/foo' headers ~]
+  =/  ex-headers
+    :~  'eyre-auth-info'^'read=none; tag=drop; tmp=none'
+        'access-control-allow-origin'^origin
+        'access-control-allow-methods'^'GET'
+        'access-control-allow-headers'^'content-type'
+    ==
+  ;<  ~  bind:m  (expect-moves mos (ex-response [200 ex-headers] ~) ~)
+  ::  cross-subdomain POST, rejected
+  ::
+  ;<  mos-2=(list move)  bind:m
+    =/  headers
+      :~  'origin'^origin
+          'access-control-request-method'^'POST'
+          'sec-fetch-site'^'same-site'
+          'sec-fetch-mode'^'cors'
+      ==
+    %+  call-request  ~[/http-blah]
+    [%'OPTIONS' '/foo' headers ~]
+  ;<  ~  bind:m  (expect-moves mos-2 (ex-response [403 ~] ~) ~)
+  ::  same-origin POST, allowed with credentials (%respect)
+  ::
+  ;<  mos-3=(list move)  bind:m
+    =/  headers
+      :~  'origin'^'https://foo.localhost'
+          'access-control-request-method'^'POST'
+          'sec-fetch-site'^'same-origin'
+          'sec-fetch-mode'^'cors'
+      ==
+    %+  call-request  ~[/http-blah]
+    [%'OPTIONS' '/foo' headers ~]
+  =/  ex-headers-3
+    :~  'access-control-allow-origin'^'https://foo.localhost'
+        'access-control-allow-methods'^'POST'
+        'access-control-allow-credentials'^'true'
+    ==
+  ;<  ~  bind:m  (expect-moves mos-3 (ex-response [200 ex-headers-3] ~) ~)
+  ::  origin null, rejected
+  ::
+  ;<  mos-4=(list move)  bind:m
+    =/  headers
+      :~  'origin'^'null'
+          'access-control-request-method'^'GET'
+          'sec-fetch-mode'^'cors'
+      ==
+    %+  call-request  ~[/http-blah]
+    [%'OPTIONS' '/foo' headers ~]
+  (expect-moves mos-4 (ex-response [403 ~] ~) ~)
 ::
 ::  tests: bare ip address request handling
 ::
