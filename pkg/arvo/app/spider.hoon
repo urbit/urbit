@@ -562,12 +562,14 @@
   =/  maybe-thread=(each thread tang)
     ?~  pre=(prev-kelvin r.p.u.riot q.p.u.riot)
       (mule |.(!<(thread !<(vase q.r.u.riot))))
-    ::  a thread of the previous kelvin, run with its vases converted
+    ::  a thread of the previous kelvin, run with its vases converted (see
+    ::  +agent-v1 in zuse)
     ::
     =/  ted=*  q:!<(vase q.r.u.riot)
+    =/  v1  ~(. agent-v1 down.u.pre up.u.pre)
     :-  %&
     |=  arg=vase
-    (shed.u.pre (slum ted (slum prev.u.pre arg)))
+    (shed:v1 (slum ted (down.u.pre arg)))
   ?:  ?=(%| -.maybe-thread)
     (thread-fail-not-running tid %thread-not-thread ~)
   (slam-thread yarn p.maybe-thread)

@@ -4071,17 +4071,10 @@
   ::
   ::  +v1: version 1 of the agent API, frozen
   ::
-  ::    every type an agent (or thread) of version 1 sees is defined here,
-  ::    against arvo's types only (=> ..part), so that no change elsewhere
-  ::    in lull can change it.  it mirrors lull's layout: a type of vane
-  ::    .x is at .x here too.  gall passes these to and from the vanes'
-  ::    own types; when a vane's type no longer matches, gall stops
-  ::    compiling, and the change has to be handled there or go into a
-  ::    new version.
-  ::
-  ::    gall's own types for agents are aliases of .gall here, and so are
-  ::    the types in +rand.  vases and the types of hoon and arvo are not
-  ::    frozen here: gall converts vases between kelvins.
+  ::    every type an agent or thread of version 1 sees, defined against
+  ::    arvo only, so that a change elsewhere in lull fails gall's build
+  ::    instead of changing it.  gall's agent types and +rand's are aliases
+  ::    of these.
   ::
   ++  v1
     =>  ..part
@@ -4850,8 +4843,6 @@
             *(quip card _^|(..on-init))
           --
         --
-      ::  +agent-old: placeholder for old-model agents; not yet supported
-      ::
       --
     ::  +rand: the types of threads
     ::
@@ -4948,12 +4939,10 @@
         --
       --
     --
-  ::  +agent-old: placeholder for old-model agents; not yet supported
+  ::  +agent-any: an agent of a version this gall runs, by its tag; only
+  ::  version 1 (see +v1)
   ::
-  +$  agent-old  [mod=%old-agent fom=vase]
-  ::  +agent-any: an agent of either model (see +agent / +agent-old)
-  ::
-  +$  agent-any  $%(agent agent-old)
+  +$  agent-any  $%(agent)
   ::
   ++  guard  ::  perm check utils
     |%

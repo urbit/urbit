@@ -20,11 +20,11 @@
 ::    an agent from a desk that ships its own kernel (see +has-own-kernel in
 ::    clay) may be of the previous kelvin.  it takes and produces vases in
 ::    its own kelvin, while the rest of the system uses the live one.
-::    +to-live converts what such an agent produces (peek results, and its
-::    cards with +card-to-live), +to-desk what it is given (pokes, and its
-::    gifts and signs with +gift-to-desk and +sign-to-desk).  only the
-::    vase's $type is converted; the value is the same in either kelvin.
-::    for an agent of the live kelvin all are the identity.
+::    +poke, +gift, +sign and +call convert what such an agent is given,
+::    +peek and +cards what it produces; they are +agent-v1's, with this
+::    kelvin's vase conversions.  only a vase's $type is converted; the
+::    value is the same in either kelvin.  for an agent of the live kelvin
+::    all are the identity.
 ::
 ::    a .zuv of 0 is a yoke from before .zuv was recorded, which is of the
 ::    live kelvin.  clay only builds agents of the live and previous
@@ -48,46 +48,27 @@
   ::  +prev: whether the agent is of the previous kelvin
   ::
   ++  prev  !=(~ sim)
+  ::  +v1: +agent-v1 with this kelvin's conversions, or ~ for the live one
   ::
-  ++  to-live
-    |=  v=vase
-    ^-  vase
+  ++  v1
+    ^-  (unit _agent-v1)
     =/  s  sim
-    ?~  s  v
-    !<(vase [-:!>(*vase) (slum next.u.s v)])
+    ?~  s  ~
+    `~(. agent-v1 down.u.s up.u.s)
+  ::  what the agent is given, in its kelvin
   ::
-  ++  to-desk
-    |=  v=vase
-    ^-  vase
-    =/  s  sim
-    ?~  s  v
-    !<(vase [-:!>(*vase) (slum prev.u.s v)])
+  ++  poke  |=(c=cage =/(v v1 ?~(v c (poke:u.v c))))
+  ++  gift  |=(g=gift-user-v1 =/(v v1 ?~(v g (gift:u.v g))))
+  ++  sign  |=(s=sign:agent =/(v v1 ?~(v s (sign:u.v s))))
+  ++  call  |=(c=call:agent =/(v v1 ?~(v c (call:u.v c))))
+  ::  what the agent produces, in the live kelvin
   ::
-  ++  cage-to-live
-    |=  c=cage
-    ^-  cage
-    [p.c (to-live q.c)]
-  ::
-  ++  gift-to-desk
-    |=  g=gift-user-v1
-    ^-  gift-user-v1
-    =/  s  sim
-    ?~  s  g
-    (gift.u.s g)
-  ::
-  ++  sign-to-desk
-    |=  s=sign:agent
-    ^-  sign:agent
-    =/  i  sim
-    ?~  i  s
-    (sign.u.i s)
-  ::
-  ++  card-to-live
-    |=  c=card:agent
-    ^-  card:agent
-    =/  s  sim
-    ?~  s  c
-    (card.u.s c)
+  ++  peek
+    |=  o=(unit (unit cage))
+    =/(v v1 ?~(v o (peek:u.v o)))
+  ++  cards
+    |=  caz=(list card:agent)
+    =/(v v1 ?~(v caz (turn caz card:u.v)))
   --
 ::  +save-agent: an agent's state, from its +on-save
 ::
@@ -438,9 +419,6 @@
     ::  against; this gall supports only version 1 (see +v1 in lull)
     ::
     =/  tag=@tas  ?^(-.q.vase %$ -.q.vase)
-    ?:  =(%old-agent tag)
-      %.  mo-core
-      (slog leaf+"gall: {<dap>} is an old-model agent, which isn't supported" ~)
     ?.  =(%agent-v1 tag)
       %.  mo-core
       %-  slog
@@ -2392,7 +2370,7 @@
       ~>  %spin.[(crip "on-poke/{<agent-name>}")]
       ::  the poke is in the live kelvin; the agent takes its own (see +vez)
       ::
-      =.  q.cage  (to-desk:(vez zuv.yoke) q.cage)
+      =.  cage  (poke:(vez zuv.yoke) cage)
       =^  maybe-frag  ap-core
         %+  ap-ingest  %poke-ack  |.
         (on-poke:ap-agent-core cage)
@@ -2406,7 +2384,11 @@
       =/  form  |=(=tank [%rose [~ "! " ~] tank ~])
       =^  maybe-frag  ap-core
         %+  ap-ingest  ~  |.
-        (on-fail:ap-agent-core frag(tang (turn tang.frag form)) call)
+        ::  the call is in the live kelvin; the agent takes its own (see +vez)
+        ::
+        %+  on-fail:ap-agent-core
+          frag(tang (turn tang.frag form))
+        (call:(vez zuv.yoke) call)
       ::TODO  maybe print about +on-fail failure?
       ap-core
     ::  +ap-dozing-take: handle sign for suspended agent
@@ -2480,7 +2462,7 @@
       =.  yoke  (ap-handle-resource-gift wire gift)
       =^  maybe-frag  ap-core
         %+  ap-ingest  ~  |.
-        (on-arvo:ap-agent-core wire (gift-to-desk:(vez zuv.yoke) gift))
+        (on-arvo:ap-agent-core wire (gift:(vez zuv.yoke) gift))
       ?^  maybe-frag
         (ap-error u.maybe-frag %on-arvo wire gift)
       ap-core
@@ -2547,7 +2529,7 @@
         ~>  %spin.[(crip "on-agent/{<agent-name>}")]
         ::  the sign is in the live kelvin; the agent takes its own (see +vez)
         ::
-        =/  sin=sign:agent  (sign-to-desk:(vez zuv.yoke) sign)
+        =/  sin=sign:agent  (sign:(vez zuv.yoke) sign)
         (ap-ingest ~ |.((on-agent:ap-agent-core agent-wire sin)))
       ++  error
         |=  [=frag:agent =tank]
@@ -2822,8 +2804,7 @@
         ::  that kelvin, so convert that one to the live kelvin's.
         ::
         =/  out  !<((unit (unit cage)) [-:!>(*(unit (unit cage))) p.res])
-        ?.  ?=([~ ~ *] out)  [%& out]
-        [%& ``(cage-to-live:(vez zuv.yoke) u.u.out)]
+        [%& (peek:(vez zuv.yoke) out)]
       ::
         %1  =+  p=((soft path) p.res)
             [%| ?~(p >p.res< (smyt u.p)) ~]
@@ -2902,7 +2883,7 @@
         ::  can't be converted fails the agent, as a crash would.
         ::
         =?  res  ?=(%& -.res)
-          =/  caz  (mule |.((turn -.p.res card-to-live:(vez zuv.yoke))))
+          =/  caz  (mule |.((cards:(vez zuv.yoke) -.p.res)))
           ?:  ?=(%| -.caz)  caz
           [%& p.caz +.p.res]
         ?-  -.res
