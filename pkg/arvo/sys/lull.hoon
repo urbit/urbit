@@ -3213,6 +3213,9 @@
         ::  visiting: outgoing eauth state per ship
         ::
         visiting=(map ship logbook)
+        ::  o-authlets: temporary OAuth code and corresponding data
+        ::
+        o-authlets=(map @uv o-authlet)
         ::  endpoint: hardcoded local eauth endpoint for %syn and %ack
         ::
         ::    user-configured or auth-o-detected, with last-updated timestamp.
@@ -3256,6 +3259,17 @@
     ::
     $:  parent=@uv
         target=[=desk url=@t]
+        expiry=@da
+    ==
+  ::  $o-authlet: temporary code for native client authentication
+  ::              and its identifiers
+  ::
+  +$  o-authlet
+    ::  .session:  session OAuth flow was started from
+    ::  .from:     data from authorization request
+    ::  .expiry:   redeem code before
+    $:  session=@uv
+        from=(unit [url=@t challenge=@t method=?(%plain %'S256')])
         expiry=@da
     ==
   ::  +visitor: completed or in-progress incoming eauth flow
@@ -3443,6 +3457,9 @@
         ::  cross-ship authentication handling
         ::
         [%eauth ~]
+        ::  third-party authentication handling
+        ::
+        [%oauth ?(%start %token %bad)]
         ::  internal logout page
         ::
         [%logout ~]
