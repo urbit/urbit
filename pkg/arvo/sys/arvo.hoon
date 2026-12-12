@@ -929,6 +929,12 @@
     ++  adorn
       |=  [del=news all=?]
       ^-  (pair oped _fat)
+      ::  Optional static kernel sources travel with the other system files.
+      ::
+      =.  fat
+        %-  ~(gas of fat)
+        %+  skim  ~(tap by sys.del)
+        |=([p=path *] ?=([%sys %static ?(%link %kernel) ~] p))
       ::  lull: shared structures
       ::
       =^  lul  fat
@@ -1694,6 +1700,47 @@
     --
   --
 ::
+::  Both public +load arms accept the same versioned migration format.
+::
+++  restore-state
+  |=  hir=$<(%grub heir)
+  ^-  soul
+  ::  store persistent state
+  ::
+  =/  sol=soul
+    ?-  -.hir
+      ?(%240 %239 %238 %237 %236 %235)  (next-soul:a235 soul.hir)
+      %234                              soul.hir
+    ==
+  ::  clear compiler caches
+  ::
+  =.  van.mod.sol  (~(run by van.mod.sol) |=(=vane vane(worm *worm)))
+  ::
+  %-  %+  need:wyrd  kel.ver.zen.sol
+      ^-  wynn
+      :~  hoon/hoon-version
+          arvo/arvo
+          lull/;;(@ud q:(slap lul.mod.sol limb/%lull))
+          zuse/;;(@ud q:(slap zus.mod.sol limb/%zuse))
+      ==
+  sol
+::
+::  Link only after the legacy engine has finished migration and drained
+::  its worklists. Both sources must be present or both absent.
+::
+++  link-static
+  |=  old=soul
+  ^-  (unit ^)
+  =/  lin  (~(get of fat.mod.old) /sys/static/link)
+  =/  ker  (~(get of fat.mod.old) /sys/static/kernel)
+  ?:  &(?=(~ lin) ?=(~ ker))  ~
+  ~|  %invalid-static-kernel
+  ?>  &(?=([~ %hoon @] lin) ?=([~ %hoon @] ker))
+  =/  gat  (slap zus.mod.old (rain /sys/static/link/hoon q.u.lin))
+  =/  res  (slam gat !>([old `@t`q.u.ker |]))
+  ?>  ?=([* ^] q.res)
+  `+.q.res
+::
 ++  symp                                                ::  symbol or empty
   |=  a=*  ^-  @tas
   ?.(&(?=(@ a) ((sane %tas) a)) %$ a)
@@ -1831,30 +1878,14 @@
   ^-  ^
   ~|  %load
   ~>  %spin.['load/arvo']
-  ::  store persistent state
-  ::
-  =.  sol
-    ?-  -.hir
-      ?(%240 %239 %238 %237 %236 %235)  (next-soul:a235 soul.hir)
-      %234                              soul.hir
-    ==
-  ::  clear compiler caches
-  ::
-  =.  van.mod  (~(run by van.mod) |=(=vane vane(worm *worm)))
-  ::
-  %-  %+  need:wyrd  kel.ver.zen
-      ^-  wynn
-      :~  hoon/hoon-version
-          arvo/arvo
-          lull/;;(@ud q:(slap lul.mod limb/%lull))
-          zuse/;;(@ud q:(slap zus.mod limb/%zuse))
-      ==
+  =.  sol  (restore-state hir)
   ::  restore working state and resume
   ::
   =/  zef=(each (pair (list ovum) soul) (trap ^))
     loop:(~(jump le:part [pit vil] sol) debt.hir)
   ?-  -.zef
-    %&  [p.p.zef ..load(sol q.p.zef)]
+    %&  :-  p.p.zef
+        ?~(nex=(link-static q.p.zef) ..load(sol q.p.zef) u.nex)
     %|  $:p.zef
   ==
 ::
@@ -1905,7 +1936,10 @@
   =/  zef=(each (pair (list ovum) soul) (trap ^))
     loop:(~(poke le:part [pit vil] sol) ovo)
   ?-  -.zef
-    %&  [p.p.zef ..poke(sol q.p.zef)]
+    %&  :-  p.p.zef
+        =/  next  ..poke(sol q.p.zef)
+        ?:  =(fat.mod.sol fat.mod.q.p.zef)  next
+        ?~(nex=(link-static q.p.zef) next u.nex)
     %|  $:p.zef
   ==
 ::
