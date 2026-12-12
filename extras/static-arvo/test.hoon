@@ -13,6 +13,8 @@
   [`term`nam (settle:va:part (slap nav [%limb key]))]
 =/  pit  !>(..part)
 =/  vil  (viol p.pit)
+::  A second pass must leave every running gate and its caches untouched.
+?>  =([~ old] (initialize old))
 =/  events=(list ovum)
   :~  [/b/behn %born ~]
       [/b/behn %wait (add now.old ~s2)]
@@ -47,23 +49,79 @@
 =/  poke-gate  .*(q.ker [%9 23 %0 1])
 ?>  =(| -:(mule |.((slum poke-gate [now.old ~ %wack 123]))))
 ?>  =(| -:(mule |.((slum poke-gate [now.old /bogus %wake ~]))))
-::  A vane-only Ames update gives +load a union of larval and adult
-::  gates. The linked state must recover the original adult type so the
-::  next kernel migration sees the right +stay product.
+::  Round-trip every vane through its own +stay and a freshly compiled
+::  +load. In particular, exercise Gall's spore and Clay's raft migrations.
 ::
-=/  raw  q:(need (~(get of fat.mod.old) /sys/vane/ames))
-?>  ?=(@ raw)
-=/  fresh  (create:va:part our.old zus.mod.old %ames /sys/vane/ames/hoon raw)
-=/  both  (update:va:part vase:(~(got by van.mod.old) %ames) fresh)
-=/  mod  (~(put by van.mod.old) %ames [both *worm])
+=/  mod
+  %-  ~(gas by *(map term vane))
+  %+  turn  names
+  |=  nam=@ta
+  =/  way  `term`nam
+  ~|  reload+way
+  =/  raw  q:(need (~(get of fat.mod.old) /sys/vane/[way]))
+  ?>  ?=(@ raw)
+  =/  fresh  (create:va:part our.old zus.mod.old way /sys/vane/[way]/hoon raw)
+  =/  live  vase:(~(got by van.mod.old) way)
+  [way (update:va:part live fresh) *worm]
 =/  lin  q:(need (~(get of fat.mod.old) /sys/static/link))
 =/  src  q:(need (~(get of fat.mod.old) /sys/static/kernel))
 ?>  &(?=(@ lin) ?=(@ src))
 =/  link  (slap zus.mod.old (rain /sys/static/link/hoon lin))
-=/  linked  !<(vase (slam link !>([old(van.mod mod) `@t`src |])))
+=+  [run init]=(initialize old(van.mod mod))
+?>  =(~ run)
+?>  %+  levy  names
+    |=  nam=@ta
+    ~|  initialize+nam
+    =/  live  q.vase:(~(got by van.mod.old) nam)
+    =(live q.vase:(~(got by van.mod.init) nam))
+=/  linked  !<(vase (slam link !>([init `@t`src])))
+::  +load can return a union. The tuple must have the adult +stay type.
 ~|  %ames-reload
 =/  tag  (slap linked !,(*hoon `%adult`+<:stay:(a.van.sol *frame)))
 ?>  =(%adult q.tag)
+::  Inferring the product of a stable vane must never execute its +call.
+::  A second %vega could wake desks or repeat other upgrade work.
+::
+=/  steady
+  %+  slap  zus.mod.old  !,  *hoon
+  |=  [now=@da eny=@uvJ rof=roof]
+  =*  gate  .
+  |%
+  ++  call
+    |=  [=duct err=(unit goof) task=[%vega ~]]
+    ^+  [~ gate]
+    !!
+  --
+=/  quiet  old(van.mod (~(put by van.mod.old) %clay [steady *worm]))
+=+  [plans same]=(initialize quiet)
+?>  =(~ plans)
+?>  =(steady vase:(~(got by van.mod.same) %clay))
+::  Exercise startup work independently of Ames. A temporary Behn
+::  initializer hands back the real gate, schedules a timer on it, and
+::  emits two effects after the one already produced by the old event.
+::
+=/  beh  vase:(~(got by van.mod.old) %behn)
+=/  sub  (slop beh(p [%face %live p.beh]) zus.mod.old)
+=/  stub
+  %+  slap  sub  !,  *hoon
+  |=  [now=@da eny=@uvJ rof=roof]
+  |%
+  ++  call
+    |=  [=duct err=(unit goof) task=[%vega ~]]
+    ?>  =(duct [//arvo ~])
+    :_  live
+    :~  [[//behn ~] %slip %b %wait ~2026.12.22]
+        [[//second ~] %give %wake ~]
+        [[//third ~] %give %wake ~]
+    ==
+  --
+=/  tmp  old(van.mod (~(put by van.mod.old) %behn [stub *worm]))
+=/  start  (need (link-static [[/first %done ~] ~] tmp))
+~|  %startup-moves
+?>  =([[/first %done ~] [/second %wake ~] [/third %wake ~] ~] -.start)
+=/  timers  (slum .*(+.start [%9 22 %0 1]) [[~ ~] %| %once %bx %$ /timers])
+?>  ?=([~ %omen * %noun ^] timers)
+::
 ::  Outstanding moves and already accumulated effects must survive
 ::  +load in the same order as +jump:le.
 ::

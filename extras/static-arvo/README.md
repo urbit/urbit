@@ -33,10 +33,27 @@ the allowed sender and gift tags from the receiving vane's +take type.
 Hoon must prove that the narrowed sign fits. An invalid route can still
 fail at runtime.
 
-Ames starts with a larval gate. Its +load can also return a union of larval
-and adult types. The linker obtains the concrete adult type through a
-%vega call. It requires no emitted moves and, on import, identical gate
-state. This keeps the larval +stay type out of later migrations.
+## Vane initialization
+
+The vane interface stays the same. Every `+call` returns a pair of moves
+and a gate. Before linking, Arvo's `+initialize` asks Hoon for the type
+of that second field without running the call.
+
+- **Same type.** Keep the gate and its caches. Clay's `%vega` wakes
+  desks, so repeating it could duplicate work.
+- **Narrower saved type.** Gall saves agents with empty code slots.
+  Hoon can prove this state fits the type returned by `+call`, which
+  also permits live agents. Arvo widens the type and keeps the noun.
+- **A transition is required.** If the installed type does not fit,
+  send the existing `%vega` notification. For example, Ames can return a
+  larval or adult gate from `+load`. Its first call migrates cached state,
+  drains queued events and returns an adult gate in either case.
+
+All startup calls see the same clock, entropy and namespace. Arvo
+installs the gates and clears their samples before processing startup
+moves in vane-name order. Each worklist retains the source vane. Earlier
+effects keep their order. If a startup move installs new code, Arvo
+initializes that code before linking.
 
 ## Activation and upgrades
 
@@ -72,11 +89,13 @@ extras/static-arvo/test.sh
 vanes and the kernel. No pier is needed. Look for `%static-arvo-ok`.
 
 [test.hoon](test.hoon) compares effects, time, entropy, configuration, all
-ten gate nouns and a Behn scry with the original event loop. It also
-checks the four entry axes, pending work across +load and %what, a timer
-surviving a Behn source change, Ames' type after reload and the memory
-report. It verifies that an old snapshot can adopt the source pair and
-that partial pairs, empty input wires and unknown vane names fail.
+ten gate nouns and a Behn scry with the original event loop. It reloads
+each vane through +stay, +load and +initialize, then checks the adult
+Ames type. A test gate that crashes on any call verifies that stable
+vanes are skipped. A temporary Behn initializer schedules a timer and
+emits two effects to check startup ordering. Other checks cover the four entry
+axes, pending work across +load and %what, a timer surviving a Behn
+source change, the memory report and invalid inputs.
 
 To boot a fresh fake ship, set `BRASS` to an absolute path to a compatible
 brass pill and use an absolute path for `URBIT`. The desk copy follows
@@ -94,7 +113,8 @@ cp extras/static-arvo/{link,kernel}.hoon "$dir/base/sys/static/"
 ## Scope
 
 Routing uses the keys in +grow and the protocols in Lull. Adding a vane
-requires a compatible key and protocol. The experiment changes the
+requires a compatible key and protocol. A transitional gate must accept
+%vega and return its runtime gate in one call. This experiment changes the
 persistent core layout and the memory report. Keep the test pier separate
 from any real ship. Performance, historical replay across kelvins and
 rollback to an older kernel need further testing.

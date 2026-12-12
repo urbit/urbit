@@ -2,17 +2,6 @@
 ::  Link-time helpers. The compiler still has to prove every generated call.
 ::
 =>  |%
-    ::  Only probe imported Ames gates whose inferred type is a union.
-    ::  Preserve an already precise gate and its original type verbatim.
-    ++  forked
-      |=  typ=type
-      ^-  ?
-      ?+  typ  |
-        [%fork *]  &
-        [%face *]  $(typ q.typ)
-        [%hint *]  $(typ q.typ)
-        [%hold *]  $(typ ~(repo ut typ))
-      ==
     ++  guard
       |=  req=type
       ^-  tape
@@ -46,15 +35,13 @@
     --
 ::  Build a named tuple from the installed sources in deterministic order.
 ::
-|=  [prev=soul kernel=cord rebuild=?]
+|=  [prev=soul kernel=cord]
 ^-  vase
 =+  zus=zus.mod.prev
 =+  fat=fat.mod.prev
 =/  names  (sort ~(tap in ~(key by dir:(~(dip of fat) /sys/vane))) aor)
-::  A cold build must never discard live gates. On import, every installed
-::  gate must match a source name and every name must have a gate.
-::
-?>  ?:(rebuild =(~ van.mod.prev) =(~(wyt by van.mod.prev) (lent names)))
+::  +initialize has already fixed each runtime type.
+?>  =(~(wyt by van.mod.prev) (lent names))
 =/  mods
   %+  turn  names
   |=  nam=@ta
@@ -62,26 +49,7 @@
   =/  way  `@tas`nam
   =/  key  (end 3 way)
   ?>  =(way (grow key))
-  =/  fresh
-    ?.  rebuild  vase:(~(got by van.mod.prev) way)
-    =/  fil  (need (~(get of fat) /sys/vane/[way]))
-    ?>  ?=([%hoon @] fil)
-    (create:va:part our.prev zus way /sys/vane/[way]/hoon q.fil)
-  =/  gat
-    ?.  &(=(%ames way) |(rebuild (forked p.fresh)))  fresh
-    ::  Ames starts with a larval gate. +load also returns a union of
-    ::  larval and adult gates. A tuple fixed at that union would keep
-    ::  the obsolete larval +stay type across later kernel upgrades.
-    ::  +call returns the precise adult gate. On import verify that this
-    ::  probe has no effects and changes no state.
-    =/  rig  (slym fresh [now.prev eny.prev *roof])
-    =/  sam  !>([`duct`[//arvo ~] *(unit goof) %vega ~])
-    =/  pro  (slam (slap rig [%limb %call]) sam)
-    ?>  =(~ -.q.pro)
-    =/  adult  (slot 3 pro)
-    =.  +<.q.adult  [*@da *@uvJ *roof]
-    ?>  |(rebuild =(q.fresh q.adult))
-    adult
+  =/  gat  vase:(~(got by van.mod.prev) way)
   [way `@tas`key gat]
 =/  van
   |-  ^-  vase

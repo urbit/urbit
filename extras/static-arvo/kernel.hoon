@@ -33,7 +33,7 @@
           (~(put of fat.mod.old) /sys/static/link (need (~(get of fat.sol) /sys/static/link)))
         (~(put of fat.mod.old) /sys/static/kernel (need (~(get of fat.sol) /sys/static/kernel)))
       ?:  =(*debt debt.hir)
-        [~ (need (link-static old))]
+        (need (link-static ~ old))
       =/  pit  !>(..part)
       =/  vil  (viol p.pit)
       (finish loop:(~(jump le:part [pit vil] old) debt.hir))
@@ -93,7 +93,7 @@
       |=  pro=(each (pair (list ovum) soul) (trap ^))
       ^-  ^
       ?-  -.pro
-        %&  [p.p.pro (need (link-static q.p.pro))]
+        %&  (need (link-static p.pro))
         %|  $:p.pro
       ==
     ++  upgrade

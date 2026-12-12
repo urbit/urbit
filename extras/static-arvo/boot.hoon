@@ -11,6 +11,18 @@
   %-  ~(gas of fat.mod.old)
   [[/sys/static/link %hoon linker] [/sys/static/kernel %hoon src] files]
 =/  link  (slap zus (rain /sys/static/link/hoon linker))
-=/  ker  (slym link [old src &])
+::  Cold start with the same initialization phase as a live update.
+=.  van.mod.old
+  %-  ~(gas by van.mod.old)
+  %+  turn  files
+  |=  [pax=path fil=(cask)]
+  ?>  ?=([%sys %vane @ ~] pax)
+  ?>  ?=([%hoon @] fil)
+  =/  nam  `@tas`i.t.t.pax
+  =/  gat  (create:va:part our.old zus nam /sys/vane/[nam]/hoon q.fil)
+  [nam gat *worm]
+=^  run  old  (initialize old)
+?>  =(~ run)
+=/  ker  (slym link [old src])
 =/  check  (slap zus (rain /static/tests tests))
 (slum q.check [old q.ker])

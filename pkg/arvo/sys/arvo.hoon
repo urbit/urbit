@@ -1725,21 +1725,71 @@
       ==
   sol
 ::
-::  Link only after the legacy engine has finished migration and drained
-::  its worklists. Both sources must be present or both absent.
+::  Infer the runtime gate from +call without sending an event. A gate
+::  that already has this type needs no initialization. For a transitional
+::  gate, use the usual upgrade notification with the full namespace.
+::
+++  initialize
+  |=  old=soul
+  ^-  [(list plan) soul]
+  =/  pit  !>(..part)
+  =/  vil  (viol p.pit)
+  =/  sky  ~(peek le:part [pit vil] old)
+  =/  names  (sort ~(tap in ~(key by van.mod.old)) aor)
+  =|  run=(list plan)
+  |-  ^-  [(list plan) soul]
+  ?~  names  [(flop run) old]
+  =/  way  i.names
+  ~|  initialize+way
+  =/  van  vase:(~(got by van.mod.old) way)
+  =/  rig  (slym van [now.old eny.old sky])
+  =/  cal  (slap rig [%limb %call])
+  =/  product  (~(play ut p.cal) [%limb %$])
+  =/  runtime  (~(peek ut product) %free 3)
+  ?:  (~(nest ut runtime) | p.van)
+    ::  A restored gate may be narrower than its next state. Gall's
+    ::  saved agents, for example, have no live code yet. Widen the type
+    ::  without evaluating +call or replacing the gate's noun.
+    ?:  (~(nest ut p.van) | runtime)  $(names t.names)
+    =.  van.mod.old  (~(put by van.mod.old) way [van(p runtime) *worm])
+    $(names t.names)
+  =/  sam  !>([`duct`[//arvo ~] *(unit goof) %vega ~])
+  =/  pro  (slam cal sam)
+  =/  gat  (slot 3 pro)
+  ::  Never retain the startup namespace in a persistent gate.
+  =.  +<.q.gat  *vane-sample:va:part
+  =.  van.mod.old  (~(put by van.mod.old) way [gat *worm])
+  =?  run  !=(~ -.q.pro)
+    =/  mov  -:(~(refine-moves me:part *worm vil) (slot 2 pro))
+    [[[way ~] mov] run]
+  $(names t.names)
+::
+::  The updater has drained the old event. Finish initialization before
+::  the linker fixes the tuple type, preserving any earlier effects.
 ::
 ++  link-static
-  |=  old=soul
+  |=  [out=(list ovum) old=soul]
   ^-  (unit ^)
   =/  lin  (~(get of fat.mod.old) /sys/static/link)
   =/  ker  (~(get of fat.mod.old) /sys/static/kernel)
   ?:  &(?=(~ lin) ?=(~ ker))  ~
   ~|  %invalid-static-kernel
   ?>  &(?=([~ %hoon @] lin) ?=([~ %hoon @] ker))
+  =^  run  old  (initialize old)
+  =/  done=(each (pair (list ovum) soul) (trap ^))
+    ?~  run  &/[out old]
+    =/  pit  !>(..part)
+    =/  eng  le:part
+    =.  +<.eng  [[pit (viol p.pit)] old]
+    loop:eng(run run, out (flop out))
+  ?:  ?=(%| -.done)  `$:p.done
+  ::  Only restart initialization if a startup move installed new code.
+  ?.  =(fat.mod.old fat.mod.q.p.done)  $(out p.p.done, old q.p.done)
+  =.  old  q.p.done
   =/  gat  (slap zus.mod.old (rain /sys/static/link/hoon q.u.lin))
-  =/  res  (slam gat !>([old `@t`q.u.ker |]))
+  =/  res  (slam gat !>([old `@t`q.u.ker]))
   ?>  ?=([* ^] q.res)
-  `+.q.res
+  `[p.p.done +.q.res]
 ::
 ++  symp                                                ::  symbol or empty
   |=  a=*  ^-  @tas
@@ -1884,8 +1934,9 @@
   =/  zef=(each (pair (list ovum) soul) (trap ^))
     loop:(~(jump le:part [pit vil] sol) debt.hir)
   ?-  -.zef
-    %&  :-  p.p.zef
-        ?~(nex=(link-static q.p.zef) ..load(sol q.p.zef) u.nex)
+    %&  ?~  nex=(link-static p.zef)
+          [p.p.zef ..load(sol q.p.zef)]
+        u.nex
     %|  $:p.zef
   ==
 ::
@@ -1936,10 +1987,9 @@
   =/  zef=(each (pair (list ovum) soul) (trap ^))
     loop:(~(poke le:part [pit vil] sol) ovo)
   ?-  -.zef
-    %&  :-  p.p.zef
-        =/  next  ..poke(sol q.p.zef)
+    %&  =/  next  [p.p.zef ..poke(sol q.p.zef)]
         ?:  =(fat.mod.sol fat.mod.q.p.zef)  next
-        ?~(nex=(link-static q.p.zef) next u.nex)
+        ?~(nex=(link-static p.zef) next u.nex)
     %|  $:p.zef
   ==
 ::
