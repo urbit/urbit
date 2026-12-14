@@ -5,6 +5,27 @@
 ::
 |%
 ++  time  ~1111.1.1
+::  The message crashes if forced. Only an enabled trace for a
+::  selected agent should evaluate it.
+::
+++  test-trace-filters
+  ^-  tang
+  =/  msg=(trap (each tape tang))  |.(!!)
+  =/  only=(set term)  (silt ~[%hood])
+  ?>  =(%ok ((trace:nec | %hood ~ msg) %ok))
+  ?>  =(%ok ((trace:nec & %dojo only msg) %ok))
+  %-  expect-fail
+  |.  ((trace:nec & %hood only msg) %ok)
+::
+::  A fact with no matching subscription leaves the agent unchanged.
+::
+++  test-missing-subscription
+  ^-  tang
+  =/  app  ap:mo:(nec time *@uvJ *roof)
+  =/  wir=wire  /out/(scot %p ~zod)/hood/1/events
+  =/  next  (ap-specific-take:app wir %fact %noun !>(42))
+  (expect !>(=(app next)))
+::
 ::  +test-init: test %init
 ::
 ++  test-init

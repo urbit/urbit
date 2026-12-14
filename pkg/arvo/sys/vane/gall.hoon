@@ -15,22 +15,27 @@
 =>
 |%
 +|  %helpers
+::  Defer formatting until both the verbosity and agent filters pass.
+::
++$  trace-message  (trap (each tape tang))
+::
 ::  +trace: print if .verb is set and we're tracking .dude
 ::
 ++  trace
-  |=  [verb=? =dude dudes=(set dude) print=(each tape tang)]
+  |=  [verb=? =dude dudes=(set dude) print=trace-message]
   ^+  same
   ?.  verb
     same
   ?.  =>  [dude=dude dudes=dudes in=in]
       ~+  |(=(~ dudes) (~(has in dudes) dude))
     same
-  ?:  ?=(%.n -.print)
+  =/  msg  (print)
+  ?:  ?=(%.n -.msg)
     %+  slog
       :-  %leaf  %+  weld  "gall: "
       ?:  =(%$ dude)  ""
       "{<dude>}: "
-    +.print
+    +.msg
   %-  slog
   ^-  tang
   :-  :-  %leaf
@@ -41,7 +46,7 @@
           ?:  =(%$ dude)  ""
           "{<dude>}: "
         ::
-          `tape`+.print
+          `tape`+.msg
       ==
   ~
 ::
@@ -228,7 +233,7 @@
   |_  [hen=duct moves=(list move)]
   ::
   ++  trace
-    |=  [verb=? =dude print=(each tape tang)]
+    |=  [verb=? =dude print=trace-message]
     ^+  same
     (^trace verb dude dudes.bug.state print)
   ::
@@ -652,7 +657,7 @@
         ?~  err
           (mo-pass sys+wire %a %cork ship)
         %-  %:  ^trace  odd.veb.bug.state  *dude  ~
-              &+"{<ship>} got %nacked %leave {<(spud wire)>}"
+              |.(&+"{<ship>} got %nacked %leave {<(spud wire)>}")
             ==
         ::  if first time hearing a %nack for a %leave, after upgrade
         ::  or if all outstanding %leaves have been handled, set up timer
@@ -740,7 +745,7 @@
         ::  add agent to list of suspended/not running agents
         ::
         %-  %^  trace  odd.veb.bug.state  foreign-agent.response
-            &+"add remote agent to flubs; will be revived on %spur"
+            |.(&+"add remote agent to flubs; will be revived on %spur")
         =.  flubs.state  (~(put ju flubs.state) u.ship foreign-agent.response)
         (mo-pass /remote-flub %a %halt u.ship [foreign-agent bone]:response)
       ::
@@ -758,7 +763,7 @@
         ?.  =(/sys/way/(scot %p u.ship)/[foreign-agent.response] wire)
           m
         %-  %^  trace:m  odd.veb.bug.state  foreign-agent.response
-            &+"remove remote agent from %flubs; revive flow"
+            |.(&+"remove remote agent from %flubs; revive flow")
         (mo-pass:m(hen duct) wire %a %goad u.ship)
       ==
     ==
@@ -1187,7 +1192,7 @@
   ++  mo-handle-flub-plea
     |=  =ship
     %-   %^  trace:mo-core  odd.veb.bug.state  %$  :: XX add system flags to .veb
-         &+"/gf system flow established with {<ship>}"
+         |.(&+"/gf system flow established with {<ship>}")
     =.  flub-ducts.state  (~(put by flub-ducts.state) ship hen)
     ::  before acking the %flub $plea, check if the system flow is established
     ::
@@ -1238,7 +1243,7 @@
         ==
     ::
     ++  trace
-      |=  [verb=? print=(each tape tang)]
+      |=  [verb=? print=trace-message]
       ^+  same
       (^trace verb agent-name print)
     ::
@@ -1297,7 +1302,7 @@
       ?.  ?=([%g %x cas=@ app=@ rest=*] pole)
         %.  ap-core
         %+  trace  odd.veb.bug.state
-        &+"brood request {<pole>} invalid, dropping"
+        |.(&+"brood request {<pole>} invalid, dropping")
       =.  pen.yoke  (~(put ju pen.yoke) [ship pole] wire)
       =/  =fine-request  [%0 rest.pole]
       =/  =plea:ames     [%g /gk/[app.pole] fine-request]
@@ -1336,7 +1341,7 @@
         =.  ap-core
           %.  (ap-generic-take i.wis %ames %sage [ship t.wire] ~)
           %+  trace  odd.veb.bug.state
-          &+"bad brood res {<ship>} {<t.wire>}"
+          |.(&+"bad brood res {<ship>} {<t.wire>}")
         $(wis t.wis)
       ==
     ::
@@ -1353,7 +1358,7 @@
       ?~  cop=(ap-match-coop rest.pole)
         %.  [&+~ ap-abet]
         %+  trace  odd.veb.bug.state
-        &+"gall: {<agent-name>} no coop match {<ship>} {<rest.pole>}"
+        |.(&+"gall: {<agent-name>} no coop match {<ship>} {<rest.pole>}")
       =/  cag=(unit (unit cage))
         (ap-peek %| %c (snoc u.cop (scot %p ship)))
       =/  has-perms=?
@@ -1366,7 +1371,7 @@
       ?.  has-perms
         %.  [[%.y ~] ap-abet]
         %+  trace  odd.veb.bug.state
-        &+"no perms for {<coop>} {<ship>} {<rest.pole>}"
+        |.(&+"no perms for {<coop>} {<ship>} {<rest.pole>}")
       =/  =brood  [u.cop hutch]
       [[%.y `brood] ap-abet]
     ::
@@ -1428,7 +1433,7 @@
         ?.  (~(has by gem.yoke) coop)
           %.  ap-core
           %+  trace  &
-          &+"no such coop {<coop>}, dropping %tend at {<path>}"
+          |.(&+"no such coop {<coop>}, dropping %tend at {<path>}")
         =.  gem.yoke  (~(put ju gem.yoke) coop path page)
         ap-core
       =.  sky.yoke  (~(grow of-farm sky.yoke) (welp coop path) now page)
@@ -1476,7 +1481,7 @@
       ?:  ?=(^ (ap-match-coop spur))
         %.  ap-core
         %+  trace  &
-        &+"grow {<spur>} has coop, dropping"
+        |.(&+"grow {<spur>} has coop, dropping")
       =-  ap-core(sky.yoke -)
       (~(grow of-farm sky.yoke) spur now page)
     ::  +ap-tomb: tombstone -- replace bound value with hash
@@ -1490,17 +1495,17 @@
       ?~  old  ::  no-op if nonexistent
         %.  sky.yoke
         %+  trace  odd.veb.bug.state
-        &+"tomb {<[case spur]>} no sky"
+        |.(&+"tomb {<[case spur]>} no sky")
       =/  val  (get:on-path fan.u.old yon)
       ?~  val  ::  no-op if nonexistent
         %.  sky.yoke
         %+  trace  odd.veb.bug.state
-        &+"tomb {<[case spur]>} no val"
+        |.(&+"tomb {<[case spur]>} no val")
       ?-    -.q.u.val
           %|  ::  already tombstoned, no-op
         %.  sky.yoke
         %+  trace  odd.veb.bug.state
-        &+"tomb {<[case spur]>} no-op"
+        |.(&+"tomb {<[case spur]>} no-op")
       ::
           %&  ::  replace with hash
         %+  ~(put of-farm sky.yoke)  spur
@@ -1520,16 +1525,16 @@
       ?~  old  ::  no-op if nonexistent
         %.  sky.yoke
         %+  trace  odd.veb.bug.state
-        &+"cull {<[case spur]>} no-op"
+        |.(&+"cull {<[case spur]>} no-op")
       ?~  las=(ram:on-path fan.u.old)
         %.  sky.yoke
         %+  trace  &
-        &+"cull {<[case spur]>} no paths"
+        |.(&+"cull {<[case spur]>} no paths")
       =/  fis  (need (pry:on-path fan.u.old))
       ?.  &((gte yon key.fis) (lte yon key.u.las))
         %.  sky.yoke
         %+  trace  &
-        :-  %.y
+        |.  :-  %.y
         %+  weld
           "cull {<[case spur]>} out of range, "
         "min: {<key.fis>}, max: {<key.u.las>}"
@@ -1977,7 +1982,8 @@
             %watch-ack
           ?.  (~(has by boat.yoke) sub-key)
             %.  ap-core
-            %+  trace  odd.veb.bug.state  :-  %|  :~
+            %+  trace  odd.veb.bug.state
+            |.  :-  %|  :~
               leaf+"got ack for nonexistent subscription"
               leaf+"{<dock>}: {<agent-wire>}"
               >wire=wire<
@@ -1990,7 +1996,7 @@
             ::
             %.  ap-core
             %+  trace  odd.veb.bug.state
-            &+"2nd watch-ack on {<path>}"
+            |.(&+"2nd watch-ack on {<path>}")
           =.  boat.yoke
             ?^  p.sign  (~(del by boat.yoke) sub-key)
             ::
@@ -2003,7 +2009,8 @@
       ::
       ++  on-missing
         %.  ap-core
-        %+  trace  odd.veb.bug.state  :-  %.n  :~
+        %+  trace  odd.veb.bug.state
+        |.  :-  %.n  :~
           leaf+"got {<-.sign>} for nonexistent subscription"
           leaf+"{<dock>}: {<[nonce=nonce agent-wire]>}"
           >wire=wire<
@@ -2011,7 +2018,8 @@
       ::
       ++  on-weird-kick
         %.  run-sign
-        %+  trace  odd.veb.bug.state  :-  %.n  :~
+        %+  trace  odd.veb.bug.state
+        |.  :-  %.n  :~
           leaf+"got %kick for nonexistent subscription"
           leaf+"{<dock>}: {<agent-wire>}"
           >wire=wire<
@@ -2020,7 +2028,8 @@
       ++  on-bad-nonce
         |=  stored-nonce=@
         %.  ap-core
-        %+  trace  odd.veb.bug.state  :-  %.n  :~
+        %+  trace  odd.veb.bug.state
+        |.  :-  %.n  :~
           =/  nonces  [expected=stored-nonce got=nonce]
           =/  ok  |(?=(?(%fact %kick) -.sign) =(~ p.sign))
           leaf+"stale {<-.sign>} {<nonces>} ok={<ok>}"
@@ -2333,7 +2342,7 @@
         ?.  (~(has by boat.yoke) sub-wire dock)
           %.  $(moves t.moves)
           %+  trace  odd.veb.bug.state
-          &+"missing subscription, got %leave"
+          |.(&+"missing subscription, got %leave")
         =/  nonce=@  (~(got by boar.yoke) sub-wire dock)
         =.  p.move.move
           %+  weld  sys-wire
@@ -2451,11 +2460,11 @@
             ?=(%.n -.agent.u.yok)
         ==
       %-  %^  trace:mo-core  &(?=([%gp @ ~] path) odd.veb.bug.state)  agent-name
-          &+"on {<ship>} flubbing in-progress flow"
+          |.(&+"on {<ship>} flubbing in-progress flow")
       (mo-do-flub:mo-core ship agent-name)
     ?:  ?=([%gp @ ~] path)
       %-  %^  trace:mo-core  odd.veb.bug.state  agent-name
-          &+"on {<ship>} weird in-progress flow; running agent; skip %flub"
+          |.(&+"on {<ship>} weird in-progress flow; running agent; skip %flub")
       mo-core
     (mo-handle-ames-request:mo-core ship agent-name +.ames-request-all)
   ::
@@ -3227,7 +3236,7 @@
       ::  make sure that only the %leave remains in the queue
       ::
       %-  %:  trace  odd.veb.bug.state  *dude  ~
-            &+"resending %nacked %leave {<(spud wire)>}"
+            |.(&+"resending %nacked %leave {<(spud wire)>}")
           ==
       %_    core
           outstanding.state
