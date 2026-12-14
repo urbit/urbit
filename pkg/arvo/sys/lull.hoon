@@ -3269,6 +3269,7 @@
     ::  .from:     data from authorization request
     ::  .expiry:   redeem code before
     $:  session=@uv
+        scope=desk
         from=(unit [url=@t challenge=@t method=?(%plain %'S256')])
         expiry=@da
     ==
