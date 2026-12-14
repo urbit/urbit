@@ -151,6 +151,9 @@
             [(sit.fq xx) (sit.fq zz)]
           --  ::
         ==
+    ::  the scalar is clamped, as X25519's is (RFC 7748, section 5)
+    ::
+    =.  a  (cla a)
     =+  one=[b 1]
     =+  i=253
     =+  r=one

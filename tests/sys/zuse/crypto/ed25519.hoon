@@ -14,6 +14,14 @@
     !>  (shar (puck (shax 'foo')) (shax 'bar'))
     !>  (slar (puck (shax 'foo')) sek:(luck (shax 'bar')))
 ::
+::  X25519 clamps the scalar: its low three bits don't count
+::
+++  test-slar-clamp
+  =/  sek  sek:(luck (shax 'bar'))
+  %+  expect-eq
+    !>  (slar (puck (shax 'foo')) sek)
+    !>  (slar (puck (shax 'foo')) (con 7 sek))
+::
 ++  test-vectors
   ^-  tang
   |^  ;:  weld
