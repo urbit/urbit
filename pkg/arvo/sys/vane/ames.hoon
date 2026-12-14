@@ -515,7 +515,7 @@
       =/  cyf  (rsh [3 18] content.shot)
       ~|  ames-decrypt+[[sndr rcvr origin]:shot len siv]
       =/  vec  ~[sndr.shot rcvr.shot sndr-life rcvr-life]
-      %-  some  ;;  shut-packet  %-  cue  %-  need
+      %-  some  ;;  shut-packet  %-  cue  %-  need-auth:crypto
       (~(de sivc:aes:crypto (shaz symmetric-key) vec) siv len cyf)
     ::
     ++  is-our-bulk
@@ -5629,14 +5629,18 @@
             ?>  ?=([%fine %shut kef=@ cyf=@ ~] rest.path.p.sage)
             =/  [key=@ ,path]  (~(got by chain.u.per) (slav %ud idx.wire))
             =/  raw=@t
-              (dy:cyf:cric:crypto key (slav %uv cyf.rest.path.p.sage))
+              %-  need-auth:crypto
+              (de:cyf:cric:crypto key (slav %uv cyf.rest.path.p.sage))
             =/  pax=path
               (stab raw)
             =/  dat=gage:mess
               ?:  ?=(~ q.sage)
                 ~  :: XX weird
               ?>  ?=([%atom @] q.sage)
-              ;;(page (cue (dy:cyf:cric:crypto key q.q.sage)))
+              ;;  page
+              %-  cue
+              %-  need-auth:crypto
+              (de:cyf:cric:crypto key q.q.sage)
             %-  emil
             :~  [duct %give %sage [ship.p.sage pax] dat]
                 :^  duct  %pass  /prune-tip
@@ -5645,13 +5649,15 @@
           ?>  ?=([%chum *] wire)
           =/  pax
             %-  stab
-            (dy:cyf:cric:crypto symmetric-key.u.per (slav %uv cyf.rest.path.p.sage))
+            %-  need-auth:crypto
+            %+  de:cyf:cric:crypto  symmetric-key.u.per
+            (slav %uv cyf.rest.path.p.sage)
           =/  dat=gage:mess
             ?:  ?=(~ q.sage)
               ~  :: XX weird
             ?>  ?=([%atom @] q.sage)
             =-  ?~(- ~ (,page (cue -)))
-            (dy:cyf:cric:crypto symmetric-key.u.per q.q.sage)
+            (need-auth:crypto (de:cyf:cric:crypto symmetric-key.u.per q.q.sage))
           %-  emil
           :~  [duct %give %sage [ship.p.sage pax] dat]
               :^  duct  %pass  /prune-tip
@@ -9184,7 +9190,11 @@
             =/  key-idx  (slav %ud kef.tyl)
             =/  key  (got:on:chain server-chain.ames-state (slav %ud kef.tyl))
             =/  pat=(unit path)
-              (rush `@t`(dy:cyf:cric:crypto key.key (slav %uv enc.tyl)) stap)
+              %+  rush
+                ^-  @t
+                %-  need-auth:crypto
+                (de:cyf:cric:crypto key.key (slav %uv enc.tyl))
+              stap
             ?~  pat
               [~ ~]
             ?~  blk=(de-part:balk our rift.ames-state life.ames-state u.pat)

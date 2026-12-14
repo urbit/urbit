@@ -263,6 +263,14 @@
   =,  ames
   =,  number
   |%
+  ::
+  ::  require authentication; the jet classifies null as %evil so the runtime
+  ::  can discard the event without rendering a trace or retrying as %crud.
+  ::  use only at boundaries where aborting the whole event is appropriate.
+  ++  need-auth
+    ~%  %need-auth  ..part  ~
+    |*  a=(unit)
+    (need a)
   ::                                                    ::
   ::::                    ++aes:crypto                  ::  (2b1) aes, all sizes
     ::                                                  ::::
@@ -943,14 +951,15 @@
         (~(en ctra k2 7 len hib) txt)
       ::                                                ::  ++de:siva:aes:crypto
       ++  de                                            ::  decrypt
-        ~/  %de
+        ~/  %de-unit
         |=  [iv=@H len=@ txt=@]
         ^-  (unit @ux)
         =+  [k1=(rsh 7 key) k2=(end 7 key)]
         =*  hib  (dis iv 0xffff.ffff.ffff.ffff.7fff.ffff.7fff.ffff)
         =+  ^=  pln
           (~(de ctra k2 7 len hib) txt)
-        ?.  =((s2va k1 (weld vec (limo ~[pln]))) iv)
+        ::  distinct battery from the legacy %de hint, including on warm ships.
+        ?.  =(iv (s2va k1 (weld vec (limo ~[pln]))))
           ~
         `pln
       --  ::siva
@@ -972,14 +981,15 @@
         (~(en ctrb k2 7 len hib) txt)
       ::                                                ::  ++de:sivb:aes:crypto
       ++  de                                            ::  decrypt
-        ~/  %de
+        ~/  %de-unit
         |=  [iv=@H len=@ txt=@]
         ^-  (unit @ux)
         =+  [k1=(rsh [6 3] key) k2=(end [6 3] key)]
         =*  hib  (dis iv 0xffff.ffff.ffff.ffff.7fff.ffff.7fff.ffff)
         =+  ^=  pln
           (~(de ctrb k2 7 len hib) txt)
-        ?.  =((s2vb k1 (weld vec (limo ~[pln]))) iv)
+        ::  distinct battery from the legacy %de hint, including on warm ships.
+        ?.  =(iv (s2vb k1 (weld vec (limo ~[pln]))))
           ~
         `pln
       --  ::sivb
@@ -1002,14 +1012,15 @@
         (~(en ctrc k2 7 len hib) txt)
       ::                                                ::  ++de:sivc:aes:crypto
       ++  de                                            ::  decrypt
-        ~/  %de
+        ~/  %de-unit
         |=  [iv=@H len=@ txt=@]
         ^-  (unit @ux)
         =+  [k1=(rsh 8 key) k2=(end 8 key)]
         =*  hib  (dis iv 0xffff.ffff.ffff.ffff.7fff.ffff.7fff.ffff)
         =+  ^=  pln
           (~(de ctrc k2 7 len hib) txt)
-        ?.  =((s2vc k1 (weld vec (limo ~[pln]))) iv)
+        ::  distinct battery from the legacy %de hint, including on warm ships.
+        ?.  =(iv (s2vc k1 (weld vec (limo ~[pln]))))
           ~
         `pln
       --  ::sivc
