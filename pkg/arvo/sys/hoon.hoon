@@ -4754,7 +4754,7 @@
 ::
 ++  bend                                                ::  conditional comp
   ~/  %bend
-  |*  raq=_|*([a=* b=*] [~ u=[a b]])
+  |*  raq=_|*([a=* b=*] `(unit [_a _b])`[~ u=[a b]])
   ~/  %fun
   |*  [vex=edge sab=rule]
   ?~  q.vex
