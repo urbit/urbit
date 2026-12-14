@@ -301,7 +301,7 @@
   --
   =|  state-0
   =*  state  -
-  :-  %new-agent
+  :-  %agent-v1
   ^-  form:agent:gall
   |_  =bowl:gall
   +*  this  .

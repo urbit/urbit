@@ -127,7 +127,7 @@
       |=  [a=arm b=vase]
       ^-  (list card:agent:gall)
       (murn (~(get ja j) a) |=(f=fec (f b)))
-    :-  %new-agent
+    :-  %agent-v1
     ^-  form:agent:gall
     |_  =bowl:gall
     +*  this  .

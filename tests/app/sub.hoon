@@ -20,7 +20,7 @@
       [%give ~]
   ==
 --
-:-  %new-agent
+:-  %agent-v1
 %+  verb  |
 %-  agent:dbug
 =|  state-0

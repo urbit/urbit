@@ -3275,8 +3275,14 @@
 ::  +load: recreate vane; note, only valid if called from pupa
 ::
 ++  load
-  |^  |=  old=spore-any
+  |^  |=  old=$^([[%check =type] spore-any] spore-any)
       ~>  %spin.['load/gall']
+      ?^  -.old
+        =/  t  -:!>(*agent)
+        ~|  %gall-api-change-protection
+        ?>  (~(nest ut t) & type.old)
+        ?>  (~(nest ut type.old) & t)
+        $(old +.old)
       =?  old  ?=(%7 -.old)   (spore-7-to-8 +.old)
       =?  old  ?=(%8 -.old)   (spore-8-to-9 +.old)
       =?  old  ?=(%9 -.old)   (spore-9-to-10 +.old)
@@ -3295,6 +3301,7 @@
       gall-payload(state old)
   ::
   +$  spore-any
+    $~  [%21 *spore]
     $%  [%21 spore]
         [%7 spore-7]
         [%8 spore-8]
@@ -3993,7 +4000,8 @@
 ::  +stay: save without cache; temporarily suspend agents w/o resource cleanup
 ::
 ++  stay
-  ^-  spore-21
+  ^-  [[%check type] spore-21]
+  :-  [%check -:!>(*agent)]
   =;  eggs=(map term egg)  state(yokes eggs)
   %-  ~(run by yokes.state)
   |=  =yoke
