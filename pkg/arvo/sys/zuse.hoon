@@ -3818,12 +3818,13 @@
     ~%  %leer  ..part  ~
     |=  txt=cord
     ^-  wain
-    ?~  txt  ~
     =/  len=@  (met 3 txt)
     =/  cut  =+(cut -(a 3, c 1, d txt))
     =/  sub  sub
     =|  [i=@ out=wain]
     |-  ^+  out
+    ?:  =(i len)
+      (flop out)
     =+  |-  ^-  j=@
         ?:  ?|  =(i len)
                 =(10 (cut(b i)))
