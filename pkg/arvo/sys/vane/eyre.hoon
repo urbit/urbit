@@ -1416,9 +1416,12 @@
       (handle-request:authentication req target address)
     ::
         %oauth
-      ::  request to /~/oauth are only allowed on subdomains
+      ::  don't allow oauth usage on root domain, because in domain mode
+      ::  the client needs to know how to make requests to the appropriate
+      ::  subdomain anyway. this is a gentle push/encouragement in that
+      ::  direction, helping them avoid needless redirects or such scenarios.
       ::
-      ?:  ?=([%& * ^] target)
+      ?:  ?=(?([%& * ^] [%| *]) target)
         ~(handle-request oauth:authentication req action)
       %+  instant:response  req
       (error-page 400 authenticated.req url.request ~)
@@ -2135,6 +2138,8 @@
     ++  start-session
       |=  [identity=?(%new-guest %tmp identity) parent=(unit @uv)]
       ^-  [[session=@uv =^identity] server-state]
+      ::TODO  consider also checking that if there's a parent,
+      ::      it has the same identity (ie %ours vs %real vs %fake)
       ?.  ?|  &(?=(@ identity) ?=(~ parent))
               &(?=(^ identity) ?=(~ scope.identity) ?=(~ parent))
               &(?=(^ identity) ?=(^ scope.identity) ?=(^ parent))
@@ -2301,32 +2306,41 @@
         =*  args  args.u.r
         ?-  +.action
             %start
-          ::  must be authenticated
+          ::  must be authenticated as/on desk
           ::
-          ?.  ?&  ?=([* %have *] authentication.req)
-                  ?=([[%ours ~] ^] identity.authentication.req)
-              ==
+          ?.  ?=([* %have @ [[%ours ~] *]] authentication.req)
             %-  send-instant-response
             [[303 ['location' (crip "/~/login?redirect={(en-urlt:html (trip url.request))}")]~] ~]
           ?+  method.request  (error-response 405 "method not allowed" ~)
               %'GET'
-            =/  scope  u.scope.identity.authentication.req
-            =/  [valid=? redirect=(unit @t) method=(unit @t)]  (validate-request args)
-            =/  response-t   (get-header:http 'response_type' args)
-            =/  uri-scope    (get-header:http 'scope' args)
+            =*  auth-scope  scope.identity.authentication.req
+            =/  [valid=? redirect=(unit @t) method=(unit @t)]
+              (validate-request args)
             =/  c-state      (get-header:http 'state' args)
-            ::  missing or unsupported response type
-            ?~  response-t  (error-response 400 "invalid_request" ?~(redirect ~ `[u.redirect c-state]))
+            =*  params       (bind redirect (late c-state))
+            ?.  valid        (error-response 400 "invalid_request" params)
+            ::  reject missing or unsupported response type
+            ::
+            ?~  response-t=(get-header:http 'response_type' args)
+              (error-response 400 "invalid_request" params)
             ?:  !=('code' u.response-t)
-              (error-response 400 "unsupported_response_type" ?~(redirect ~ `[u.redirect c-state]))
-            ::  if present, the scope parameter must match the session's scope
-            ?.  |(?=(~ uri-scope) =(scope u.uri-scope))
-              (error-response 400 "invalid_scope" ?~(redirect ~ `[u.redirect c-state]))
-            ?:  valid
-              (allow-access-auth scope redirect method args)
-            ::  early exit, invalid request
-            ?~  redirect  error
-            (error-response 302 "invalid_request" `[u.redirect c-state])
+              (error-response 400 "unsupported_response_type" params)
+            ::  grant whatever scope if asked for if the provided auth can
+            ::  reach it, or grant at the provided auth's scope as long as
+            ::  it's not root
+            ::
+            =/  scope=(unit desk)
+              =/  uri-scope    (get-header:http 'scope' args)
+              ?~  uri-scope    auth-scope
+              ?~  auth-scope   `u.uri-scope
+              ?.  =(u.uri-scope u.auth-scope)  ~
+              `u.auth-scope
+            ?~  scope
+              (error-response 400 "invalid_scope" params)
+            ::  request passes checks, handle it
+            ::
+            %+  allow-access-auth  u.scope
+            [redirect method (get-header:http 'code_challenge' args) c-state]
             ::
               %'POST'  tmp-code-response
           ==
@@ -2355,9 +2369,9 @@
           ?:  =('' u.redirect)  |
           =/  parsed=(unit purl:eyre)  (de-purl:html u.redirect)
           ::  reject any scheme lacking a '.' character (RFC8252)
-          ::  like 'javascript:' and 'data:'
+          ::  like 'javascript:' and 'data:', but allowing 'io.tlon://blah'
           ::
-          =/  valid-scheme
+          =*  valid-scheme
             =/  scheme=(unit @t)
               %+  rust  (trip u.redirect)
               ;~(sfix scem:de-purl:html col (star next))
@@ -2375,13 +2389,16 @@
         ::  unsupported code_challenge_method
         ?~  method  [| redirect method]
         [&(?=(^ challenge) !=('' u.challenge)) redirect method]
-      ::  consent form
+      ::  serve oauth consent form
       ::
       ++  allow-access-auth
-        |=  [scope=desk redirect=(unit @t) method=(unit @t) args=(list [key=@t value=@t])]
+        |=  $:  scope=desk
+                redirect=(unit @t)
+                method=(unit @t)
+                challenge=(unit @t)
+                c-state=(unit @t)
+            ==
         ^-  [(list move) server-state]
-        =/  c-state    (get-header:http 'state' args)
-        =/  challenge  (get-header:http 'code_challenge' args)
         =/  msg=tape
           ?~  redirect  "Authenticate as {<our>} in {<scope>}"
           "Authenticate on {(trip u.redirect)} as {<our>} in {<scope>}"
@@ -2406,26 +2423,29 @@
           ==
         ;body
           ;form(action "/~/oauth?op=start", method "post", enctype "application/x-www-form-urlencoded", class "consent")
-          ;input(type "hidden", name "scope", value (trip scope));
-          ;+  ?~  redirect  ;/("")
-          ;input(type "hidden", name "redirect_uri", value (trip u.redirect));
-          ;+  ?~  challenge  ;/("")
-          ;input(type "hidden", name "code_challenge", value (trip u.challenge));
-          ;+  ?~  method  ;/("")
-          ;input(type "hidden", name "code_challenge_method", value (trip u.method));
-          ;+  ?~  c-state  ;/("")
-          ;input(type "hidden", name "state", value (trip u.c-state));
-          ;p: {msg}
-          ;div.row
-            ;button(type "submit", name "auth", value "allow"):"approve"
-            ;button(type "submit", name "auth", value "reject"):"reject"
-          ==
+            ;input(type "hidden", name "scope", value (trip scope));
+            ;+  ?~  redirect  ;/("")
+            ;input(type "hidden", name "redirect_uri", value (trip u.redirect));
+            ;+  ?~  challenge  ;/("")
+            ;input(type "hidden", name "code_challenge", value (trip u.challenge));
+            ;+  ?~  method  ;/("")
+            ;input(type "hidden", name "code_challenge_method", value (trip u.method));
+            ;+  ?~  c-state  ;/("")
+            ;input(type "hidden", name "state", value (trip u.c-state));
+            ;p: {msg}
+            ;div.row
+              ;button(type "submit", name "auth", value "allow"):"approve"
+              ;button(type "submit", name "auth", value "reject"):"reject"
+            ==
           ==
         ==
-      ::  issue the authorisation code
+      ::  issue the authorization code
       ::
       ++  tmp-code-response
         ^-  [(list move) server-state]
+        ::NOTE  checked during +handle-request dispatch
+        ?>  ?=([* %have @ [[%ours ~] *]] authentication.req)
+        =*  auth  authentication.req
         =*  error  (error-response 400 "invalid request" ~)
         ?~  body.request.req  error
         =/  parsed=(unit (list [key=@t value=@t]))
@@ -2433,13 +2453,14 @@
         ?~  parsed  error
         ::  state: optional, echoed back to the client (RFC 6749)
         =/  c-state      (get-header:http 'state' u.parsed)
-        ::  REVIEW:  maybe get scope from identity
         =/  maybe-scope  (get-header:http 'scope' u.parsed)
         =/  redirect     (get-header:http 'redirect_uri' u.parsed)
         ?~  maybe-scope
           ?~  redirect  error
           (error-response 302 "invalid_request" `[u.redirect c-state])
         =/  scope=desk   u.maybe-scope
+        ?.  |(?=(~ scope.identity.auth) =(u.scope.identity.auth scope))
+          (error-response 403 "invalid_scope" ?~(redirect ~ `[u.redirect c-state]))
         ?.  =(`'allow' (get-header:http 'auth' u.parsed))
           (error-response 403 "access_denied" ?~(redirect ~ `[u.redirect c-state]))
         =/  challenge  (get-header:http 'code_challenge' u.parsed)
@@ -2450,11 +2471,8 @@
                   &(?=(^ method) ?=(?(%plain %'S256') u.method))
               ==
             ~
-          `[(need redirect) (need challenge) (need method)]
-        =/  sid
-          ::  safety check, should be authenticated see callsite
-          ?>  ?=(%have +<.authentication.req)
-          sid.authentication.req
+          `[u.redirect u.challenge u.method]
+        =*  sid  sid.auth
         =^  tmp-code=@uv  o-authlets.auth.state
           =/  c=@uv
             |-  ^-  @uv
@@ -2464,16 +2482,17 @@
             $(eny (shas %try-again code))
           :-  c
           %+  ~(put by o-authlets.auth.state)  c
-          [sid from (add now tmp-code-timeout)]
+          [sid scope from (add now tmp-code-timeout)]
+        ::TODO  set expiry timer for .tmp-code
         %-  send-instant-response
         ?~  from
           %^  eyre-html  200
-            :~  ;title:"oAuth-{<scope>}"
+            :~  ;title:"oauth ({<scope>})"
                 ;style:"{(trip auth-styling)}"
             ==
           ;body
             ;p:"Oauth temporary code for {<scope>}:"
-            ;p:"{<tmp-code>}"
+            ;pre(style "user-select: all;"):"{<tmp-code>}"
           ==
         =-  [[302 ['location' -] 'cache-control'^'no-store' ~] ~]
         %+  construct-url  url.u.from
@@ -2488,62 +2507,68 @@
       ++  callback
         ^-  [(list move) server-state]
         =*  error
-          |=  [msg=tape description=tape]
+          |=  [err=tape description=tape]
           %-  send-instant-response
           :-  :-  400
               :~  'content-type'^'application/json;charset=UTF-8'
                   'cache-control'^'no-store'
                   'pragma'^'no-cache'
               ==
-          `(as-octs:mimes:html (crip "\{\"error\":\"{msg}\",\"error_description\":\"{description}\"}"))
-        ?~  body.request.req  (error "invalid_request" "missing request body")
-        =/  parsed=(unit (list [key=@t value=@t]))
-          (rush q.u.body.request.req yquy:de-purl:html)
-        ?~  parsed  (error "invalid_request" "can't parse body")
+          `(as-octs:mimes:html (crip "\{\"error\":\"{err}\",\"error_description\":\"{description}\"}"))
+        ?~  body.request.req
+          (error "invalid_request" "missing request body")
+        ?~  parsed=(rush q.u.body.request.req yquy:de-purl:html)
+          (error "invalid_request" "can't parse body")
         ::  grant_type=authorization_code required
         ::
-        =/  grant-type  (get-header:http 'grant_type' u.parsed)
-        ?~  grant-type  (error "invalid_request" "grant_type required")
+        ?~  grant-type=(get-header:http 'grant_type' u.parsed)
+          (error "invalid_request" "grant_type required")
         ?.  =('authorization_code' u.grant-type)
           (error "invalid_request" "only authorization_code is supported")
-        =/  code  (get-header:http 'code' u.parsed)
-        ?~  code  (error "invalid_request" "code required")
-        ?~  num=(slaw %uv u.code)  (error "invalid_request" "malformed code")
+        ?~  code=(get-header:http 'code' u.parsed)
+          (error "invalid_request" "code required")
+        ?~  num=(slaw %uv u.code)
+          (error "invalid_request" "malformed code")
         ?~  oauthlet=(~(get by o-authlets.auth.state) u.num)
           (error "invalid_grant" "unknown code")
         =.  o-authlets.auth.state
           (~(del by o-authlets.auth.state) u.num)
-        ?~  par=(~(get by sessions.auth.state) session.u.oauthlet)
-          (error "invalid_grant" "session expired")
-        ?:  (gth now expiry-time.u.par)
-          (error "invalid_grant" "session expired")
-        =/  from  from.u.oauthlet
         ::  if redirect_uri was sent in the authorization request
         ::  token request must include the same value (RFC6749)
+        ::
+        =*  from  from.u.oauthlet
         ?.  ?|  ?=(~ from)
                 =(`url.u.from (get-header:http 'redirect_uri' u.parsed))
             ==
           (error "invalid_grant" "redirect_uri mismatch")
         ?:  (gth now expiry.u.oauthlet)
           (error "invalid_grant" "code expired")
+        ::  if the parent session expired in the mean time, reject
+        ::
+        ?~  par=(~(get by sessions.auth.state) session.u.oauthlet)
+          (error "invalid_grant" "session expired")
+        ?:  (gth now expiry-time.u.par)
+          (error "invalid_grant" "session expired")
+        ?.  ?=([[%ours ~] *] identity.u.par)
+          (error "invalid_grant" "unexpected session")
         ::  validate the verifier, required only in the PKCE flow
         ::
-        =/  verified=(unit error=[tape tape])
+        =/  invalid=(unit [err=tape des=tape])
           ?~  from  ~
           =/  verifier  (get-header:http 'code_verifier' u.parsed)
           ?~  verifier  `["invalid_request" "code_verifier required"]
           =-  ?:  -  ~  `["invalid_grant" "code_verifier mismatch"]
           ?-  method.u.from
             %plain   =(challenge.u.from u.verifier)
-            %'S256'  (verify u.verifier challenge.u.from)
+            %'S256'  (verify-s256 u.verifier challenge.u.from)
           ==
-        ?^  verified  (error u.verified)
+        ?^  invalid  (error u.invalid)
         ::  start a new root session
         =^  root-sesh=[session=@uv =identity]  state
-          (start-session:authentication [who.identity.u.par ~] ~)
+          (start-session:authentication [[%ours ~] ~] ~)
         ::  start a scoped session
         =^  kid-sesh=[session=@uv =identity]  state
-          (start-session:authentication identity.u.par `session.root-sesh)
+          (start-session:authentication [[%ours ~] `scope.u.oauthlet] `session.root-sesh)
         ::  send the access token
         ::
         =^  moz=(list move)  state
@@ -2557,10 +2582,10 @@
         [[give-session-tokens moz] state]
       ::  check verifier against the challenge (S256)
       ::
-      ++  verify
+      ++  verify-s256
         |=  [verifier=@t challenge=@t]
         ^-  ?
-        =-  =(challenge -)
+        .=  challenge
         %-  ~(en base64:mimes:html | &)
         [32 (shax verifier)]
       ::
