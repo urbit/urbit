@@ -6584,8 +6584,13 @@
   --
 ::
 ++  lss
-  =,  blake:crypto
+  ::  NB: no =, in or around this core: a jet's parent must be an
+  ::  axis, and a wing found through an alias is not one
+  ::
+  ~%  %lss  ..part  ~
   |%
+  ::
+  ++  blake3  blake3:blake:crypto
   ::
   ++  ctz
     |=  a=@
@@ -6599,6 +6604,7 @@
     (blake3 32 msg)
   ::
   ++  build
+    ~/  %build
     |=  msg=octs
     ^-  [root=@ux proof=(list @ux) pairs=(list (unit (pair @ux @ux)))]
     =|  =state:builder
