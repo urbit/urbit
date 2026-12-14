@@ -1251,6 +1251,20 @@
     ?>  ?=(^ c)
     c(l a(r l.c))
   ::
+  ++  cut                                               ::  split around b
+    |*  b=*
+    =>  .(a `(tree _?>(?=(^ a) n.a))`a)
+    |-  ^+  [l=a f=*? r=a]
+    ?~  a
+      [~ | ~]
+    ?:  =(b n.a)
+      [l.a & r.a]
+    ?:  (gor b n.a)
+      =+  c=$(a l.a)
+      [l.c f.c a(l r.c)]
+    =+  c=$(a r.a)
+    [a(r l.c) f.c r.c]
+  ::
   ++  del                                               ::  a without any b
     ~/  %del
     |*  b=*
@@ -1262,29 +1276,22 @@
       ?:  (gor b n.a)
         a(l $(a l.a))
       a(r $(a r.a))
-    |-  ^-  [$?(~ _a)]
-    ?~  l.a  r.a
-    ?~  r.a  l.a
-    ?:  (mor n.l.a n.r.a)
-      l.a(r $(l.a r.l.a))
-    r.a(l $(r.a l.r.a))
+    (sew(a l.a) r.a)
   ::
   ++  dif                                               ::  difference
     ~/  %dif
     |*  b=_a
     |-  ^+  a
+    ?~  a
+      ~
     ?~  b
       a
-    =+  c=(bif n.b)
-    ?>  ?=(^ c)
-    =+  d=$(a l.c, b l.b)
-    =+  e=$(a r.c, b r.b)
-    |-  ^-  [$?(~ _a)]
-    ?~  d  e
-    ?~  e  d
-    ?:  (mor n.d n.e)
-      d(r $(d r.d))
-    e(l $(e l.e))
+    =+  c=(cut(a b) n.a)
+    =+  d=$(a l.a, b l.c)
+    =+  e=$(a r.a, b r.c)
+    ?:  f.c
+      (sew(a d) e)
+    a(l d, r e)
   ::
   ++  dig                                               ::  axis of a in b
     |=  b=*
@@ -1340,13 +1347,12 @@
       ~
     ?~  a
       ~
-    ?.  (mor n.a n.b)
-      $(a b, b a)
-    ?:  =(n.b n.a)
-      a(l $(a l.a, b l.b), r $(a r.a, b r.b))
-    ?:  (gor n.b n.a)
-      %-  uni(a $(a l.a, r.b ~))  $(b r.b)
-    %-  uni(a $(a r.a, l.b ~))  $(b l.b)
+    =+  c=(cut n.b)
+    =+  d=$(a l.c, b l.b)
+    =+  e=$(a r.c, b r.b)
+    ?:  f.c
+      b(l d, r e)
+    (sew(a d) e)
   ::
   ++  put                                               ::  puts b in a, sorted
     ~/  %put
@@ -1384,6 +1390,17 @@
     =.  c  $(a l.a, c c)
     $(a r.a, c c)
   ::
+  ++  sew                                               ::  join, b after a
+    |*  b=_a
+    |-  ^+  a
+    ?~  a
+      b
+    ?~  b
+      a
+    ?:  (mor n.a n.b)
+      a(r $(a r.a))
+    b(l $(b l.b))
+  ::
   ++  tap                                               ::  convert to list
     =<  $
     ~/  %tap
@@ -1402,15 +1419,11 @@
       a
     ?~  a
       b
-    ?:  =(n.b n.a)
-      b(l $(a l.a, b l.b), r $(a r.a, b r.b))
     ?:  (mor n.a n.b)
-      ?:  (gor n.b n.a)
-        $(l.a $(a l.a, r.b ~), b r.b)
-      $(r.a $(a r.a, l.b ~), b l.b)
-    ?:  (gor n.a n.b)
-      $(l.b $(b l.b, r.a ~), a r.a)
-    $(r.b $(b r.b, l.a ~), a l.a)
+      =+  c=(cut(a b) n.a)
+      a(l $(a l.a, b l.c), r $(a r.a, b r.c))
+    =+  c=(cut n.b)
+    b(l $(a l.c, b l.b), r $(a r.c, b r.b))
   ::
   ++  wyt                                               ::  size of set
     =<  $
@@ -1458,6 +1471,20 @@
     ?>  ?=(^ d)
     [a(r l.d) r.d]
   ::
+  ++  cut                                               ::  split around key b
+    |*  b=*
+    =>  .(a `(tree _?>(?=(^ a) n.a))`a)
+    |-  ^-  [l=_a f=(unit _?>(?=(^ a) q.n.a)) r=_a]
+    ?~  a
+      [~ ~ ~]
+    ?:  =(b p.n.a)
+      [l.a `q.n.a r.a]
+    ?:  (gor b p.n.a)
+      =+  c=$(a l.a)
+      [l.c f.c a(l r.c)]
+    =+  c=$(a r.a)
+    [a(r l.c) f.c r.c]
+  ::
   ++  del                                               ::  delete at key b
     ~/  %del
     |*  b=*
@@ -1469,29 +1496,22 @@
       ?:  (gor b p.n.a)
         a(l $(a l.a))
       a(r $(a r.a))
-    |-  ^-  [$?(~ _a)]
-    ?~  l.a  r.a
-    ?~  r.a  l.a
-    ?:  (mor p.n.l.a p.n.r.a)
-      l.a(r $(l.a r.l.a))
-    r.a(l $(r.a l.r.a))
+    (sew(a l.a) r.a)
   ::
   ++  dif                                               ::  difference
     ~/  %dif
     |*  b=_a
     |-  ^+  a
+    ?~  a
+      ~
     ?~  b
       a
-    =+  c=(bif p.n.b)
-    ?>  ?=(^ c)
-    =+  d=$(a l.c, b l.b)
-    =+  e=$(a r.c, b r.b)
-    |-  ^-  [$?(~ _a)]
-    ?~  d  e
-    ?~  e  d
-    ?:  (mor p.n.d p.n.e)
-      d(r $(d r.d))
-    e(l $(e l.e))
+    =+  c=(cut(a b) p.n.a)
+    =+  d=$(a l.a, b l.c)
+    =+  e=$(a r.a, b r.c)
+    ?^  f.c
+      (sew(a d) e)
+    a(l d, r e)
   ::
   ++  dig                                               ::  axis of [key=b val]
     |=  b=*
@@ -1560,17 +1580,12 @@
       ~
     ?~  a
       ~
-    ?:  (mor p.n.a p.n.b)
-      ?:  =(p.n.b p.n.a)
-        b(l $(a l.a, b l.b), r $(a r.a, b r.b))
-      ?:  (gor p.n.b p.n.a)
-        %-  uni(a $(a l.a, r.b ~))  $(b r.b)
-      %-  uni(a $(a r.a, l.b ~))  $(b l.b)
-    ?:  =(p.n.a p.n.b)
-      b(l $(b l.b, a l.a), r $(b r.b, a r.a))
-    ?:  (gor p.n.a p.n.b)
-      %-  uni(a $(b l.b, r.a ~))  $(a r.a)
-    %-  uni(a $(b r.b, l.a ~))  $(a l.a)
+    =+  c=(cut p.n.b)
+    =+  d=$(a l.c, b l.b)
+    =+  e=$(a r.c, b r.b)
+    ?^  f.c
+      b(l d, r e)
+    (sew(a d) e)
   ::
   ++  jab
     ~/  %jab
@@ -1639,6 +1654,17 @@
     ?~  a  a
     [n=[p=p.n.a q=(b q.n.a)] l=$(a l.a) r=$(a r.a)]
   ::
+  ++  sew                                               ::  join, b after a
+    |*  b=_a
+    |-  ^+  a
+    ?~  a
+      b
+    ?~  b
+      a
+    ?:  (mor p.n.a p.n.b)
+      a(r $(a r.a))
+    b(l $(b l.b))
+  ::
   ++  tap                                               ::  listify pairs
     =<  $
     ~/  %tap
@@ -1656,15 +1682,12 @@
       a
     ?~  a
       b
-    ?:  =(p.n.b p.n.a)
-      b(l $(a l.a, b l.b), r $(a r.a, b r.b))
     ?:  (mor p.n.a p.n.b)
-      ?:  (gor p.n.b p.n.a)
-        $(l.a $(a l.a, r.b ~), b r.b)
-      $(r.a $(a r.a, l.b ~), b l.b)
-    ?:  (gor p.n.a p.n.b)
-      $(l.b $(b l.b, r.a ~), a r.a)
-    $(r.b $(b r.b, l.a ~), a l.a)
+      =+  c=(cut(a b) p.n.a)
+      =?  q.n.a  ?=(^ f.c)  u.f.c
+      a(l $(a l.a, b l.c), r $(a r.a, b r.c))
+    =+  c=(cut p.n.b)
+    b(l $(a l.c, b l.b), r $(a r.c, b r.b))
   ::
   ++  uno                                               ::  general union
     |*  b=_a
@@ -1701,11 +1724,10 @@
   ::
   ++  key                                               ::  set of keys
     =<  $
-    ~/  %key
-    =+  b=`(set _?>(?=(^ a) p.n.a))`~
-    |.  ^+  b
-    ?~  a   b
-    $(a r.a, b $(a l.a, b (~(put in b) p.n.a)))
+    ~%  %key  +  ~
+    |.  ^-  (set _?>(?=(^ a) p.n.a))
+    ?~  a  ~
+    [n=p.n.a l=$(a l.a) r=$(a r.a)]
   ::
   ++  val                                               ::  list of vals
     =+  b=`(list _?>(?=(^ a) q.n.a))`~
