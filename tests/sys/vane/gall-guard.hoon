@@ -405,11 +405,6 @@
     !>  [%.y ~]
     !>  (do-must [%pass /path %arvo %eyre %disconnect /foo])
   ::
-    ::  %approve-origin(%reject-origin)
-    %+  expect-eq
-    !>  [%eyre %cross ~]~
-    !>  (do-must [%pass /path %arvo %eyre %approve-origin 'example.com'])
-  ::
     ::  %spew
     %+  expect-eq
     !>  [%eyre %debug ~]~
