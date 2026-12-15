@@ -179,7 +179,11 @@
   =/  perm=[(set perm:gall) (set perm:gall)]
     ?:  ?=(%.n -.super)  [(~(put in p.super) [%write [~ %mock]]) ~]
     [[[%super ~] ~ ~] ~]
-  (call:g default-duct ~ %load [dude [our.g %desk da+now.g] perm agent]~)
+  =/  =pack:gall
+    :+  [our.g %desk da+now.g]
+      perm
+    (malt [dude agent]~)
+  (call:g default-duct ~ %load (malt [%desk pack]~))
 ::
 ++  do-load-mock-super
   ::NOTE  grant super permissions so that perm checks always pass

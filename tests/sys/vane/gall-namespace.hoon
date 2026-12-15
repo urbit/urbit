@@ -184,7 +184,11 @@
   ::      originating from our agent.
   =/  perm=[(set perm:gall) (set perm:gall)]
     [[[%super ~] ~ ~] ~]
-  (call:g default-duct ~ %load [dude [our.g %desk da+now.g] perm agent]~)
+  =/  =pack:gall
+    :+  [our.g %desk da+now.g]
+      perm
+    (malt [dude agent]~)
+  (call:g default-duct ~ %load (malt [%desk pack]~))
 ::
 ++  do-deal
   |=  [=dude:gall =deal:gall]
@@ -516,8 +520,7 @@
     (malt (limo [/foo/bus [2 `~]]~))
   %-  branch
   :~  :-  '%cull at latest'
-      ;<  *  bind:m
-        (mock-tn %cull [%ud 2] /foo/bus)
+      ;<  *  bind:m  (mock-tn %cull [%ud 2] /foo/bus)
       ;<  ~  bind:m  (ex-file-at %mock 1 /foo/bus %null)
       ;<  ~  bind:m  (ex-sky %mock (malt (limo [/foo/bus [2 ~]]~)))
       ::  nuke and revive the agent,
@@ -547,8 +550,7 @@
   ;<  ~  bind:m  (ex-sky %mock (malt (limo [/foo/bus [2 `~]]~)))
   %-  branch
   :~  :-  '%tomb at latest'
-      ;<  *  bind:m
-        (mock-tn %tomb [%ud 2] /foo/bus)
+      ;<  *  bind:m  (mock-tn %tomb [%ud 2] /foo/bus)
       ;<  ~  bind:m  (ex-sky %mock (malt (limo [/foo/bus [2 ~]]~)))
       ::  nuke and revive the agent,
       ::  expect to persist with namespace case

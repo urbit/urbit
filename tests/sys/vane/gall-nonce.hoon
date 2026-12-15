@@ -194,11 +194,11 @@
   =.  s  s(eny +(eny.s))
   %-  %-  do
             |=  g=_(g:*state)
-            =/  =load:gall
-              %+  turn  agents
-              |=  [=dude:gall =agent:gall]
-              [dude [our.g %desk da+now.g] [[[%super ~] ~ ~] ~] agent]
-            (call:g default-duct ~ %load load)
+            =/  =pack:gall
+              :+  [our.g %desk da+now.g]
+                [[[%super ~] ~ ~] ~]
+              (malt agents)
+            (call:g default-duct ~ %load (malt [%desk pack]~))
         s
 ::
 ++  do-nuke
@@ -334,8 +334,8 @@
   |=  move:gall
   ?.  ?=(%pass -.move)
     (expect-eq:test !>(-.move) !>(%pass))
-  ?.  ?=([%use @ @ @ %$ %$ %echo ~] p.move)
-    (expect-eq:test !>(p.move) !>(`wire`/use/some-dude/some-nonce/some-ship/$/$/echo))
+  ?.  ?=([%use @ @ @ %$ %echo ~] p.move)
+    (expect-eq:test !>(p.move) !>(`wire`/use/some-dude/some-nonce/some-ship/$/echo))
   ?.  ?=([%b %drip *] q.move)
     (expect-eq:test !>(q.move) !>([%b %drip *^vase]))
   (expect-eq:test p.q.move vase)
@@ -377,7 +377,7 @@
   ::
   ::  start subscription from %mock to %agent-a
   ;<  nonce-old=[@t @ud]  bind:m  (get-nonce %mock)
-  ;<  wir=wire        bind:m
+  ;<  wir=wire            bind:m
     (a2a-wire %mock [~dev %agent-a] /agent/wire)
   ;<  ~  bind:m  (do-watch wir /agent/wire [%watch /sub/path])
   ::
