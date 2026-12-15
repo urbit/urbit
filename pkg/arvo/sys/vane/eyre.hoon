@@ -2472,7 +2472,8 @@
               ==
             ~
           `[u.redirect u.challenge u.method]
-        =*  sid  sid.auth
+        =*  sid     sid.auth
+        =*  expiry  (add now tmp-code-timeout)
         =^  tmp-code=@uv  o-authlets.auth.state
           =/  c=@uv
             |-  ^-  @uv
@@ -2482,25 +2483,28 @@
             $(eny (shas %try-again code))
           :-  c
           %+  ~(put by o-authlets.auth.state)  c
-          [sid scope from (add now tmp-code-timeout)]
-        ::TODO  set expiry timer for .tmp-code
-        %-  send-instant-response
-        ?~  from
-          %^  eyre-html  200
-            :~  ;title:"oauth ({<scope>})"
-                ;style:"{(trip auth-styling)}"
+          [sid scope from expiry]
+        =/  expire=move
+          [duct %pass /oauth/(scot %uv tmp-code) %b %wait expiry]
+        =^  moz=(list move)  state
+          %-  send-instant-response
+          ?~  from
+            %^  eyre-html  200
+              :~  ;title:"oauth ({<scope>})"
+                  ;style:"{(trip auth-styling)}"
+              ==
+            ;body
+              ;p:"Oauth temporary code for {<scope>}:"
+              ;pre(style "user-select: all;"):"{<tmp-code>}"
             ==
-          ;body
-            ;p:"Oauth temporary code for {<scope>}:"
-            ;pre(style "user-select: all;"):"{<tmp-code>}"
+          =-  [[302 ['location' -] 'cache-control'^'no-store' ~] ~]
+          %+  construct-url  url.u.from
+          :*  'code='
+              (scot %uv tmp-code)
+              ?~  c-state  ~
+              ['&state=' (crip (en-urlt:html (trip u.c-state))) ~]
           ==
-        =-  [[302 ['location' -] 'cache-control'^'no-store' ~] ~]
-        %+  construct-url  url.u.from
-        :*  'code='
-            (scot %uv tmp-code)
-            ?~  c-state  ~
-            ['&state=' (crip (en-urlt:html (trip u.c-state))) ~]
-        ==
+        [[expire moz] state]
       ::  verify code, session, challenge(PKCE), and respond with
       ::  a scoped authorisation token
       ::
@@ -4961,6 +4965,7 @@
         %sessions          sessions
         %permissions       permissions
         %holm              holm
+        %oauth             oauth
         %channel           channel
         %acme              acme-ack
         %conversion-cache  `http-server-gate
@@ -5142,6 +5147,18 @@
     ?>  ?=([@ ~] t.wire)
     =/  token=@uv  (slav %uv i.t.wire)
     =.  tokens  (~(del by tokens) token)
+    [~ http-server-gate]
+  ::
+  ++  oauth
+    ?>  ?=([%behn %wake *] sign)
+    =*  o-authlets  o-authlets.auth.server-state.ax
+    ?^  error.sign
+      %-  (slog 'eyre: holm wake crashed, nuking tmp codes' ~)
+      =.  o-authlets  ~
+      [~ http-server-gate]
+    ?>  ?=([@ ~] t.wire)
+    =/  code=@uv    (slav %uv i.t.wire)
+    =.  o-authlets  (~(del by o-authlets) code)
     [~ http-server-gate]
   ::
   ++  eauth
