@@ -69,7 +69,7 @@
       ?.  .^(? %cu (make-path target /sys/kelvin))  [[204 ~] ~]
       =/  build  ~(. build bowl)
       =+  .^(=cone:clay %cx (make-path %$ /domes))
-      =/  data=[desk =mod-bond:build =zest:clay ship (set weft) ese=? inst=?]
+      =/  data=[desk [@t @t] =mod-bond:build =zest:clay ship (set weft) ese=? inst=?]
         (get-desk-data:build cone target)
       ?.  inst.data                                 [[204 ~] ~]
       ::  ??
@@ -230,6 +230,7 @@
   ::
   +$  desk-data
     $:  =desk
+        [name=@t href=@t]
         mod-bond
         =zest:clay
         from=ship
@@ -254,12 +255,21 @@
       [our.bowl target]
     =/  dom=dome:clay  (~(got by con) [our.bowl target])
     ::
+    =/  name=@t
+      =+  p=(make-path target /desk/name/cord)
+      ?:  .^(? %cu p)  .^(@t %cx p)
+      (cat 3 '%' target)
+    =/  href=@t
+      =+  p=(make-path target /desk/href/cord)
+      ?:  .^(? %cu p)  .^(@t %cx p)
+      '#'
+    ::
     ?.  .^(? %cu (make-path target /sys/kelvin))
-      [target *mod-bond %dead ship.from ~ | |]
+      [target [name href] *mod-bond %dead ship.from ~ | |]
     ::
     =+  .^(=bond %cx (make-path %$ /bond/[target]))
     =+  .^(ese=? %cx (make-path %$ /esse/[target]))
-    [target (modify-bond bond) liv.dom ship.from ~(key by wic.dom) ese &]
+    [target [name href] (modify-bond bond) liv.dom ship.from ~(key by wic.dom) ese &]
   ::
   ++  modify-bond
   |=  =bond
@@ -312,12 +322,12 @@
     |=  [base=desk-data des=(list desk-data)]
     =/  [ok=(list desk-data) blocked=(list desk-data)]
       %+  skid  des
-      |=  [=desk mod-bond *]
+      |=  [=desk * mod-bond *]
       ?&(=(~ pew) =(~ ned))
     =/  base=manx
       ;div
         ;a(href "#base", class "menu-item")
-          ;h3:"%base"
+          ;h3:"{(trip name.base)}"
         ==
       ==
     ::
@@ -348,7 +358,7 @@
               ::  sort to put blocking > requested > more perms > less perms
               ::
               %+  sort  blocked
-              |=  [a=[=desk mod-bond *] b=[=desk mod-bond *]]
+              |=  [a=[=desk * mod-bond *] b=[=desk * mod-bond *]]
               =/  ned-a  (silt (welp ned.a pew.a))
               =/  ned-b  (silt (welp ned.b pew.b))
               ?:  ?=(^ ned-a)  &
@@ -356,13 +366,13 @@
               ?:  ?=(^ peq.a)  &
               ?:  ?=(^ peq.b)  |
               (gth (lent peg.a) (lent peg.b))
-            |=  [=desk mod-bond =zest:clay *]
+            |=  [=desk [name=@t href=@t] mod-bond =zest:clay *]
             =/  color
               ?:(?=(%live zest) "#d29922" "#e0392b")
             ^-  manx
             ;div
               ;a(href "#{(trip desk)}", class "menu-item")
-                ;h3:"{<desk>}"
+                ;h3:"{(trip name)}"
                 ;icon
                   ;span(style "background:{color};", class "icon-desk-status");
                 ==
@@ -374,7 +384,7 @@
             ;p.tiny.menu-item:"Installed Apps"
             %+  turn
               %+  sort  ok
-              |=  [a=[=desk mod-bond *] b=[=desk mod-bond *]]
+              |=  [a=[=desk * mod-bond *] b=[=desk * mod-bond *]]
               ?:  ?=(^ peq.a)  &
               ?:  ?=(^ peq.b)  |
               (gth (lent peg.a) (lent peg.b))
@@ -382,7 +392,7 @@
             ^-  manx
             ;div
               ;a(href "#{(trip desk)}", class "menu-item")
-                ;h3:"{<desk>}"
+                ;h3:"{(trip name)}"
                 ;+  ?:  =(| inst)
                       ;icon(id "spinner/{(trip desk)}")
                         ;span.spinner;
@@ -409,7 +419,7 @@
     =/  total  (lent des)
     =|  [marl-prompt=marl i=@ud]
     |-  ?~  des  marl-prompt
-    =/  [=desk mod-bond =zest:clay from=ship wic=(set weft) *]  i.des
+    =/  [=desk * mod-bond =zest:clay from=ship wic=(set weft) *]  i.des
     =/  status=tape
       ?-  zest  ::  TODO: proper check look at weft etc.
         %dead  "continue installing"
@@ -462,6 +472,7 @@
   ::
   ++  display
     |=  desk-data
+    =*  dd  +<
     ::
     =/  peg-set=(set perm:gall)  (silt peg)
     =/  gar=(set perm:gall)   :: granted required
@@ -485,7 +496,7 @@
     ?:  =(| inst)  ;div(id "installing/{(trip desk)}");
     ;div(class "display-panel gap", id "{(trip desk)}")
       ;div.display-item
-        ;+  (render-desk desk ese from &)
+        ;+  (render-desk dd &)
         ;p:"{status}"
         ;+  ?:  =(~ wic)  ;div;
             ;div.flex
@@ -541,7 +552,7 @@
       ;div(class "display-elem gap", style "flex: 1;")
         ;div.display-item
           ;div.flex.flex-sb
-            ;h2:"%base"
+            ;h2:"{(trip name.base)}"
             ;p:"{<lal.waft>} {<num.waft>}"
           ==
           ;p.tiny:"{<from.base>}"
@@ -633,7 +644,7 @@
             |=  desk-data
             ;div.perm-data
               ;input(type "hidden", name "suspend-{(trip desk)}", value "allow");
-              ;+  (render-desk desk ese from |)
+              ;+  (render-desk +< |)
             ==
         ;div.flex.flex-sb.margin-l
           ;button(type "submit", name "suspend-all", value "allow", class "btn"): Suspend
@@ -645,7 +656,7 @@
     |=  [desk-data =weft]
     ^-  manx
     ;div.flex.flex-col.gap-sm.desk-data
-      ;+  (render-desk desk ese from |)
+      ;+  (render-desk +<- |)
       ;+  ?.  ?&  (~(has in wic) weft)
                   !=(~ pew)
               ==
@@ -664,16 +675,22 @@
     ==
   ::
   ++  render-desk
-    |=  [=desk ese=? from=ship main-view=?]
+    |=  [desk-data main-view=?]
     ;div.flex.flex-col
       ;div.flex.flex-sb.gap.align-c
-        ;+  ?:  main-view  ;h3:"{<desk>}"
-        ;p:"{<desk>}"
+        ;+  ?:  main-view
+          ;h3
+            ; {(trip name)}
+            ;a/"{(trip href)}"(target "_blank"):"⤴"
+          ==
+        ;p:"{(trip name)}"
         ;+  ?.  ese  ;div;
             ;div.ese
               ;p:"essential"
             ==
       ==
+      ;+  ?:  =(name (cat 3 '%' desk))  ;p;
+          ;p:"{<desk>}"
       ;p.tiny:"{<from>}"
     ==
   ::
