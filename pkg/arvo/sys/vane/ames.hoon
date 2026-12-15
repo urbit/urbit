@@ -1790,7 +1790,7 @@
     ::
     +$  res-scry-head  [%ax [%p her=@p] %'1' res=*]
     +$  res-mess-head  [%mess [%ud ryf=@ud] res=*]
-    +$  res-pact-head  [%pact [%ud boq=@ud] ser=?(%etch %pure) pat=*]
+    +$  res-pact-head  [%pact [%ud boq=@ud] ser=?(%etch %pure %bare) pat=*]
     +$  res-pure-pith  [typ=?(%auth %data) [%ud fag=@ud] pat=*]
     ::
     +|  %namespace-paths
@@ -13191,8 +13191,12 @@
             ~
           =*  rif  u.ryf
           =/  nex
+            ::  %etch: a packet's bytes, with the pairs and proof of its
+            ::  fragments; %bare: its bytes alone, for a runtime that
+            ::  makes those itself; %pure: the packet, as a noun
+            ::
             =>  |%  +$  typ  ?(%auth %data)
-                    +$  ser  ?(%etch %pure)
+                    +$  ser  ?(%etch %pure %bare)
                 --
             ::
             ^-  $@  ~
@@ -13200,7 +13204,7 @@
                     $=  pac       ::  XX control packet serialization
                     $@  ~
                     $:  boq=bloq
-                        ser=?
+                        =ser
                         wan=$@(~ [=typ fag=@ud])
                 ==  ==
             ?+    res.tyl  ~
@@ -13209,14 +13213,14 @@
                 [%pact boq=@ =ser %init pat=*]
               ?~  boq=(slaw %ud boq.res.tyl)
                 ~
-              [pat.res.tyl u.boq ?=(%etch ser.res.tyl) ~]
+              [pat.res.tyl u.boq ser.res.tyl ~]
             ::
                 [%pact boq=@ =ser =typ fag=@ pat=*]
               =/  boq  (slaw %ud boq.res.tyl)
               =/  fag  (slaw %ud fag.res.tyl)
               ?:  |(?=(~ boq) ?=(~ fag))
                 ~
-              [pat.res.tyl u.boq ?=(%etch ser.res.tyl) typ.res.tyl u.fag]
+              [pat.res.tyl u.boq ser.res.tyl typ.res.tyl u.fag]
             ==
           ::
           ?~  nex
@@ -13253,11 +13257,21 @@
                   !=(0 fag)
               ==
             ~  :: non-standard proofs for later
+          ::  a whole message as one fragment, and no tree of its hashes:
+          ::  the runtime has the bytes, and makes the tree from them
+          ::
+          ?:  ?=(%bare ser.pac.nex)
+            ?.  &(=(1 wid) =(0 fag) ?=(%data typ.wan.pac.nex))
+              [~ ~]
+            =/  nam  [[our rif] [boq ?:(nit ~ [%data fag])] pat]
+            =/  dat  [tob [%& mes] (cut boq [fag 1] ser)]
+            =/  =pact:pact  [hop=0 %page nam dat ~]
+            ``[%atom !>(p:(fax:plot (en:^pact pact)))]
           =;  [=pact:pact pairs=(list (unit [@ux @ux])) pof=@ux]
             ?>  ?=(%page +<.pact)
             ?:  (gth fag (div (add tob.data.pact 1.023) 1.024))
               [~ ~]
-            ?.  ser.pac.nex
+            ?:  ?=(%pure ser.pac.nex)
               ``[%packet !>([pact pairs])]
             =;  airs=(list @ux)
               ``[%atom !>([p:(fax:plot (en:^pact pact)) airs pof])]
