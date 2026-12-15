@@ -631,6 +631,11 @@
     %xtra  !!
   ==
 ::
+++  slop
+  |=  [a=vase b=vase]
+  ^-  vase
+  [[%cell p.a p.b] q.a q.b]
+::
 ++  slap
   |=  [sut=vase gol=type =naty]
   ^-  vase
