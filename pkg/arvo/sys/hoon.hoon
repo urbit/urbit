@@ -680,17 +680,61 @@
   ?:  =(~ t.a)  ~
   [i.a $(a t.a)]
 ::
-++  sort  !.                                            ::  quicksort
+++  sort  !.                                            ::  natural merge sort
+  ::
+  ::  a: list
+  ::  b: order: (b x y) if x goes before y
+  ::
+  ::    Stable when b is strict (lth): equal items keep their order;
+  ::    reversed when it is not (lte). Comparisons: n-1 on a list in
+  ::    order or reversed, n log n at most.
+  ::
   ~/  %sort
   |*  [a=(list) b=$-([* *] ?)]
   =>  .(a ^.(homo a))
-  |-  ^+  a
-  ?~  a  ~
-  =+  s=(skid t.a |:(c=i.a (b c i.a)))
-  %+  weld
-    $(a p.s)
-  ^+  t.a
-  [i.a $(a q.s)]
+  |^  ^+  a
+      =/  r  (runs a)
+      |-  ^+  a
+      ?~  r  ~
+      ?~  t.r  i.r
+      $(r (pass r))
+  ::  +runs: a cut where the order turns, descending runs reversed
+  ::
+  ++  runs
+    |=  c=_a
+    |-  ^-  (list _a)
+    ?~  c  ~
+    ?~  t.c  [c ~]
+    =/  u=?  ?:((b i.t.c i.c) & |)
+    =/  k=@ud  2
+    =/  g  i.t.c
+    =/  f=_a  t.t.c
+    |-  ^-  (list _a)
+    ?:  ?|  ?=(~ f)
+            ?:((b i.f g) !u u)
+        ==
+      :_  ^$(c f)
+      ?:(u (flop (scag k `_a`c)) (scag k `_a`c))
+    $(k +(k), g i.f, f t.f)
+  ::  +pass: merge each pair of runs
+  ::
+  ++  pass
+    |=  r=(list _a)
+    |-  ^+  r
+    ?~  r  ~
+    ?~  t.r  r
+    [(merge i.r i.t.r) $(r t.t.r)]
+  ::  +merge: two runs as one, the right item first if b says so
+  ::
+  ++  merge
+    |=  [c=_a d=_a]
+    |-  ^+  a
+    ?~  c  d
+    ?~  d  c
+    ?:  (b i.d i.c)
+      [i.d $(d t.d)]
+    [i.c $(c t.c)]
+  --
 ::
 ++  spin                                                ::  stateful turn
   ::
