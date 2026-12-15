@@ -13288,7 +13288,7 @@
             =/  lss-proof
               =>  [ser=ser ..lss]
               :: ~>  %memo./ames/lss-auth
-              (build:lss (met 3 ser)^ser)
+              (spine:lss (met 3 ser)^ser)
             =/  pof=@ux  ?:(=(1 wid) root.lss-proof (rep 8 proof.lss-proof))
             =/  dat  [tob [%& mes] pof]  :: XX types
             [[hop=0 %page nam dat ~] ~ pof]

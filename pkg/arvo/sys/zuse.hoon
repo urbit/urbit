@@ -6615,6 +6615,15 @@
     =/  leaf  [(min 1.024 (sub p.msg off)) (cut 3 [off 1.024] q.msg)]
     $(state (add-leaf:builder state leaf))
   ::
+  ::  +spine: the root and proof of +build, for one who sends no pairs
+  ::
+  ++  spine
+    ~/  %spine
+    |=  msg=octs
+    ^-  [root=@ux proof=(list @ux)]
+    =+  (build msg)
+    [root proof]
+  ::
   ::  +builder: stateful core for computing proof data
   ::
   ++  builder
