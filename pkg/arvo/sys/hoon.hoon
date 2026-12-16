@@ -10527,9 +10527,12 @@
           p.sut
         ~_  leaf+"payload-block"
         ?.  =(way %read)  !!
-        %+  cell
-          ?.(sam.pec %noun ^$(sut p.sut, axe 2))
-        ?.(con.pec %noun ^$(sut p.sut, axe 3))
+        ::  a hidden payload is a cell only where a sample was compared
+        ::
+        ?.  sam.pec  %noun
+        =+  hed=^$(sut p.sut, axe 2)
+        ?:  ?=(%void hed)  %noun
+        [%cell hed %noun]
       ==
     ::
         [%fork *]   (fork (turn ~(tap in p.sut) |=(type ^$(sut +<))))
