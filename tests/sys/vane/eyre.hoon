@@ -432,7 +432,14 @@
   (ex duct %pass wire %b %wait da)
 ::
 ++  ex-sessions
-  |=  ses=(map @t (unit desk))
+  %-  easy:(mare ,$-(move tang))
+  |=  =state
+  =/  ses=(map @uv [=identity:eyre expiry-time=@da])
+    %-  malt
+    %+  murn  ~(tap by sessions.auth.server-state.ax.gate.state)
+    |=  [tok=@uv sesh=session:eyre]
+    ?:  (lte expiry-time.sesh now.state)  ~
+    `[tok [identity expiry-time]:sesh]
   |=  mov=move
   ^-  tang
   (expect-eq !>([duct=~[/unix] %give %sessions ses]) !>(mov))
@@ -751,7 +758,10 @@
   =/  ex-wait
     %+  ex  [/eyre/session-expiry/synthetic ~]
     [%pass /sessions/expire %b %wait (add now ~d1)]
-  (expect-moves mos ex-wait ~)
+  =/  ex-ward
+    %+  ex  [/eyre/permissions/synthetic ~]
+    [%pass /permissions %c %ward ~]
+  (expect-moves mos ex-wait ex-ward ~)
 ::  +perform-init-wo-timer: init, then add a guest session
 ::
 ::    so that we don't have to include the session expiry timer move
@@ -776,13 +786,17 @@
   ;<  mos=(list move)  bind:m  (call ~[/unix] [%born ~])
   =/  =vere-config:eyre
     :*  %1
-        domains=['localhost' ~]
+        domains=[['localhost' ~] ~ ~]
         secure=~
         risk=|
         log=&
         redirect=&
     ==
-  (expect-moves mos (ex-set-config vere-config) (ex-sessions ~) ~)
+  =/  ex-embed
+    |=  mov=move
+    (expect-eq !>([duct=~[/unix] %give %embedders ~]) !>(mov))
+  ;<  ex-ses=$-(move tang)  bind:m  ex-sessions
+  (expect-moves mos (ex-set-config vere-config) ex-ses ex-embed ~)
 ::
 ::  +perform-authentication: goes through the authentication flow
 ::
@@ -816,8 +830,8 @@
       :~  'set-cookie'^c
           'cache-control'^'no-store'
       ==
-    =/  ses  (~(put by *(map @t (unit desk))) t ~)
-    (expect-moves mos (ex-sessions ses) (ex-response [200 headers] `(as-octs:mimes:html t)) ~)
+    ;<  ex-ses=$-(move tang)  bind:m  ex-sessions
+    (expect-moves mos ex-ses (ex-response [200 headers] `(as-octs:mimes:html t)) ~)
   (pure:m ~)
 ::
 ++  test-init
@@ -861,7 +875,7 @@
   =/  mov-any  _*tang
   ;<  mov-3=$-(move tang)  bind:m
     (ex-gall-deal /watch-response/[eyre-id] g-name %app1 [%leave ~])
-  (expect-moves mos mov-any mov-any mov-3 ~)
+  (expect-moves mos mov-any mov-any mov-any mov-3 ~)
 ::
 ++  test-overwrite-bindings
   %-  eval-mare
@@ -1000,17 +1014,6 @@
       (ex-response [303 ex-headers] ~)
   ==
 ::
-++  holm-get-sesh
-  |=  [auth=? target=desk]
-  =/  m  (mare ,(map @t (unit desk)))
-  ^-  form:m
-  ?.  auth  (pure:m ~)
-  ;<  ~  bind:m  (set-subdomain `target)
-  ;<  target-token=@t  bind:m  get-token
-  ;<  ~  bind:m  (set-subdomain ~)
-  ;<  base-token=@t  bind:m  get-token
-  (pure:m (~(gas by *(map @t (unit desk))) ~[[base-token ~] [target-token `target]]))
-::
 ++  holm-gain
   |=  [target=desk url=@t root-auth=?]
   =/  m  (mare ,~)
@@ -1030,12 +1033,9 @@
         'cache-control'^'no-store'
         'set-cookie'^cookie
     ==
-  ;<  ses=(map @t (unit desk))  bind:m  (holm-get-sesh root-auth target)
   ;<  ~  bind:m  (set-subdomain `target)
-  %+  expect-moves   mos
-  :~  (ex-sessions ses)
-      (ex-response [303 ex-headers] ~)
-  ==
+  ;<  ex-ses=$-(move tang)  bind:m  ex-sessions
+  (expect-moves mos ex-ses (ex-response [303 ex-headers] ~) ~)
 ::
 ++  do-holm
   |=  [target=desk url=@t auth=?]
@@ -1769,8 +1769,7 @@
     %^  login-page:eyre-gate  200
       [`%desk `'/~landscape/inner-path']
     [~nul `[[%fake g-name] ~] ~ %.n]
-  ;<  ~  bind:m
-    (expect-moves mos (ex-response payload) ~)
+  ;<  ~  bind:m  (expect-moves mos (ex-response payload) ~)
   ::  send post with password, authenticate as %self
   ::
   ;<  mos=(list move)  bind:m
@@ -1778,8 +1777,8 @@
     'password=lidlut-tabwed-pillex-ridrup&desk=desk&redirect=/~landscape/inner-path'
   ::  authed as self, no longer guest
   ::
-  ;<  ~  bind:m  (set-guest [%.n ~])
-  ;<  t=@t                bind:m  get-token
+  ;<  ~                      bind:m  (set-guest [%.n ~])
+  ;<  t=@t                   bind:m  get-token
   ;<  subdomain=(unit desk)  bind:m
     (easy:(mare ,(unit desk)) |=(=state dek.state))
   =/  c=@t  (bake-cookie [%.n ~] (cat 3 'urbauth-~nul=' t) subdomain)
@@ -1788,9 +1787,10 @@
         ['cache-control' 'no-store']
         ['set-cookie' c]
     ==
-  ;<  ~  bind:m
+  ;<  ex-ses=$-(move tang)  bind:m  ex-sessions
+  ;<  ~                     bind:m
     %+  expect-moves  mos
-    :~  (ex-sessions (malt [t ~] ~))
+    :~  ex-ses
         (ex-response [303 headers] `(as-octs:mimes:html t))
     ==
   ::  do holm authentication for a desk subdomain
@@ -1892,17 +1892,17 @@
   ;<  ses=(list [@uv session:eyre])  bind:m  our-sessions
   ;<  ~  bind:m  (try (expect-eq !>(2) !>((lent ses))))
   ;<  ~  bind:m  (set-subdomain ~)
-  ;<  cookie=@t  bind:m  (expected-cookie |)
+  ;<  cookie=@t        bind:m  (expected-cookie |)
   ;<  mos=(list move)  bind:m  (post '/~/logout' ~ 'all=')
   =/  headers
     :~  'location'^'/~/login'
         'cache-control'^'no-store'
         'set-cookie'^cookie
     ==
-  ;<  ex-rs=$-(move tang)  bind:m
+  ;<  ex-rs=$-(move tang)   bind:m
     (make-ex-resp [[303 headers] ~])
-  ;<  ~  bind:m
-    (expect-moves mos (ex-sessions ~) ex-rs ~)
+  ;<  ex-ses=$-(move tang)  bind:m  ex-sessions
+  ;<  ~  bind:m  (expect-moves mos ex-ses ex-rs ~)
   ;<  ses=(list [@uv session:eyre])  bind:m  our-sessions
   (try (expect-eq !>(~) !>(ses)))
 ::
@@ -2846,12 +2846,12 @@
     =/  body
       'password=lidlut-tabwed-pillex-ridrup&desk=bar&redirect=/foo'
     (post '/~/login' headers body)
-  ;<  ~                    bind:m  (set-guest [%.n ~])
-  ;<  token=@t             bind:m  get-token
-  =/  ses  (~(put by *(map @t (unit desk))) token ~)
-  ;<  ex-rs=$-(move tang)  bind:m
-    (make-ex-resp [303 'location'^'/foo' ~] `(as-octs:mimes:html token))
-  (expect-moves mos (ex-sessions ses) ex-rs ~)
+  ;<  ~                     bind:m  (set-guest [%.n ~])
+  ;<  ex-ses=$-(move tang)  bind:m  ex-sessions
+  ;<  t=@t                  bind:m  get-token
+  ;<  ex-rs=$-(move tang)   bind:m
+    (make-ex-resp [303 'location'^'/foo' ~] `(as-octs:mimes:html t))
+  (expect-moves mos ex-ses ex-rs ~)
 ::  +test-ip-scoped-session: session created while using bare ip
 ::  must have a root scope
 ::
