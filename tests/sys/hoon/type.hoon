@@ -76,4 +76,29 @@
     ?@(r r 0)
     '''
   ==
+::  a hidden payload is read as a noun, not as a cell or as nothing
+::
+++  test-peek-hidden-payload
+  ;:  weld
+    %+  gives  %atom
+    '''
+    =/  h  ^?  =>  5  |%  ++  a  1  --
+    =/  p  +.h
+    ?@(p %atom %cell)
+    '''
+  ::
+    %+  gives  %atom
+    '''
+    =/  h  ^|  =>  5  |%  ++  a  1  --
+    =/  p  +.h
+    ?@(p %atom %cell)
+    '''
+  ::
+    %+  gives  %atom
+    '''
+    =/  h  ^&  =>  5  |%  ++  a  1  --
+    =/  p  +.h
+    ?@(p %atom %cell)
+    '''
+  ==
 --
