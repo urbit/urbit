@@ -8862,8 +8862,8 @@
             [%1 &]
           [%3 %0 axis]
         %+  flan
-          $(ref (peek(sut ref) %free 2), axis (peg axis 2), skin skin.skin)
-        $(ref (peek(sut ref) %free 3), axis (peg axis 3), skin ^skin.skin)
+          $(ref (peek(sut ref) %read 2), axis (peg axis 2), skin skin.skin)
+        $(ref (peek(sut ref) %read 3), axis (peg axis 3), skin ^skin.skin)
       ::
           %leaf
         ?:  (~(nest ut [%atom %$ `atom.skin]) | ref)
@@ -8929,11 +8929,13 @@
             [%cell *]  =+  ^$(skin skin.skin, ref p.ref)
                        ?:  =(%void -)  %void
                        (cell - ^$(skin ^skin.skin, ref q.ref))
-            [%core *]  =+  ^$(skin skin.skin, ref p.ref)
-                       ?:  =(%void -)  %void
-                       ?.  =(%noun ^skin.skin)
-                         (cell - ^$(skin ^skin.skin, ref %noun))
-                       [%core - q.ref]
+            ::  a core is matched as the cell it can be read as (+repo): a
+            ::  battery of * and what its variance shows of the payload;
+            ::  where the pattern takes nothing away it stays a core
+            ::
+            [%core *]  =/  cel  repo(sut ref)
+                       =/  hit  $(ref cel)
+                       ?:(=(hit cel) ref hit)
             [%face *]  $(ref q.ref)
             [%fork *]  (fork (turn ~(tap in p.ref) |=(=type ^$(ref type))))
             [%hint *]  (hint p.ref $(ref q.ref))
@@ -9019,11 +9021,7 @@
             [%cell *]  =/  lef  ^$(skin skin.skin, ref p.ref)
                        =/  rig  ^$(skin ^skin.skin, ref q.ref)
                        (fork (cell lef rig) (cell lef q.ref) (cell p.ref rig) ~)
-            [%core *]  =+  ^$(skin skin.skin, ref p.ref)
-                       ?:  =(%void -)  %void
-                       ?.  =(%noun ^skin.skin)
-                         (cell - ^$(skin ^skin.skin, ref %noun))
-                       [%core - q.ref]
+            [%core *]  $(ref repo(sut ref))
             [%face *]  $(ref q.ref)
             [%fork *]  (fork (turn ~(tap in p.ref) |=(=type ^$(ref type))))
             [%hint *]  (hint p.ref $(ref q.ref))
