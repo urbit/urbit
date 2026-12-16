@@ -302,4 +302,13 @@
         --
   (lth (met 3 (jam f)) 10.000)
   '''
+::  the tests of a ?= do not follow the faces of its cases
+::
+++  test-fish-order
+  %+  gives  &
+  '''
+  =/  x=*  0
+  .=  !=(?=($%([%a p=@] [%b p=@] [%c p=@]) x))
+  !=(?=($%([%a q=@] [%b q=@] [%c q=@]) x))
+  '''
 --
