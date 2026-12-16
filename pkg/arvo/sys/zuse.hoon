@@ -5760,6 +5760,10 @@
               (~(has in domains) (snip `^turf`turf))  ::NOTE  tmi
           ==
         ``(rear turf)
+      ::  if .domains has the empty path, everything unknown is root
+      ::  (this lets veres running legacy eyre's fall back safely)
+      ::
+      ?:  (~(has in domains) /)  `~
       ::  else, there is no target scope
       ::
       ~
