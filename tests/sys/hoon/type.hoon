@@ -1,0 +1,30 @@
+::  the compiler's type checks: programs it once took, or refused, wrongly
+::
+::    each program is source text, compiled against the standard library.
+::    +refused: it does not compile. +gives: it compiles, runs, and
+::    produces this noun.
+::
+/+  *test
+|%
+++  refused
+  |=  txt=@t
+  ^-  tang
+  =/  gen  (ream txt)
+  (expect-fail |.((~(mint ut -:!>(..zuse)) %noun gen)))
+::
+++  gives
+  |=  [val=* txt=@t]
+  ^-  tang
+  =/  pro  (mule |.((slap !>(..zuse) (ream txt))))
+  ?:  ?=(%| -.pro)
+    ['expected a value - failed' p.pro]
+  (expect-eq !>(val) !>(`*`q.p.pro))
+::  a cast between cores that refer to each other is compared, not assumed
+::
+++  test-nest-core-cycle
+  %-  refused
+  '''
+  =>  |%  ++  r  |.(r)  ++  s  |.(%foo)  --
+  $:^+(s r)
+  '''
+--
