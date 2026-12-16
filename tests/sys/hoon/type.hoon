@@ -311,4 +311,50 @@
   .=  !=(?=($%([%a p=@] [%b p=@] [%c p=@]) x))
   !=(?=($%([%a q=@] [%b q=@] [%c q=@]) x))
   '''
+::  a wet gate's sample that fits no case of the formal keeps the formal's face
+::
+++  test-redo-outside-formal
+  ;:  weld
+    %+  gives  [1 2]
+    '''
+    =/  f  |*  x=?(~ @)  x
+    (f [1 2])
+    '''
+  ::
+    %+  gives  [1 2]
+    '''
+    =/  f  |*  x=?(~ @)  x
+    (f ^-(?(@ [@ @]) [1 2]))
+    '''
+  ::
+    %+  gives  [[2 3] ~]
+    '''
+    =+(f=|*(a=$@(~ [@ *]) a) (f [[2 3] ~]))
+    '''
+  ::  the name is the sample's, not one outside the gate
+  ::
+    %+  gives  1
+    '''
+    =+  x=7
+    =/  f  |*  x=?(~ @)  x
+    -:(f [1 2])
+    '''
+  ::  so with a case that has no nouns
+  ::
+    %+  gives  ~
+    '''
+    =/  f  |*  x=(unit)  x
+    (f `(unit _!!)`~)
+    '''
+  ::
+    %+  gives  ~
+    '''
+    (turn `(list _!!)`~ |=(* 1))
+    '''
+  ::
+    %+  gives  [1 2 ~]
+    '''
+    (weld `(list _!!)`~ ~[1 2])
+    '''
+  ==
 --
