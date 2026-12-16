@@ -194,4 +194,32 @@
     a.k
     '''
   ==
+::  a cast to a zinc core needs a payload with that sample
+::
+++  test-nest-zinc-sample
+  ;:  weld
+    %-  refused
+    '''
+    =/  x  =>  5  |%  ++  $  1  --
+    =/  g  ^&  =+  c=5  =+  a=0  |%  ++  $  1  --
+    =/  h  ^+(g x)
+    +.h
+    '''
+  ::
+    %+  gives  0
+    '''
+    =/  x  |=(a=@ 1)
+    =/  g  ^&  |=(a=* 1)
+    =/  h  ^+(g x)
+    +6.h
+    '''
+  ::
+    %+  gives  0
+    '''
+    =/  x  ^&  |=(a=@ 1)
+    =/  g  ^&  |=(a=* 1)
+    =/  h  ^+(g x)
+    +6.h
+    '''
+  ==
 --
