@@ -10836,7 +10836,7 @@
   ++  repo
     ^-  type
     ?-  sut
-      [%core *]   [%cell %noun p.sut]
+      [%core *]   [%cell %noun (peek %read 3)]
       [%face *]   q.sut
       [%hint *]   q.sut
       [%hold *]   (rest +.sut)
