@@ -49,4 +49,13 @@
     ?^  +7.v  ^-(%a -.v)  !!
     '''
   ==
+::  a name is not read through a recursive case that lacks it
+::
+++  test-find-recursive-case
+  %-  refused
+  '''
+  =>  |%  +$  t  $%([%a n=@] [%b t])  --
+  =/  v=t  [%b %a 5]
+  n.v
+  '''
 --
