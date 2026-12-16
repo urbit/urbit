@@ -350,6 +350,12 @@
   ;<  e=_+:*$>(%live egg:gall)  bind:m  (get-live-egg dude)
   (pure:m %use dude run-nonce:e wire)
 ::
+++  key-wire
+  |=  [=dude:gall =spar:ames]
+  =/  m  (mare ,wire)
+  ;<  e=_+:*$>(%live egg:gall)  bind:m  (get-live-egg dude)
+  (pure:m (welp /key/[dude]/[run-nonce:e]/bod/(scot %p ship.spar) path.spar))
+::
 ++  a2a-wire
   |=  [=dude:gall =dock:gall =wire]
   =/  m  (mare ,^wire)
@@ -763,8 +769,7 @@
         :-  'encrypted keen'
         ;<  moz=(list move:gall)  bind:m
           (mock-card %pass /agent/wire %arvo %ames %keen secret=& spar)
-        =/  plea-wire=wire
-          [%key %mock '0w3.lBw1H' %bod (scot %p ship.spar) path.spar]  ::TODO  construct from helper
+        ;<  plea-wire=wire  bind:m  (key-wire %mock spar)
         ;<  ~  bind:m
           %+  ex-moves  moz  ::TODO  different from +test-lick-socket
           :~  (ex-move default-duct %pass plea-wire [%a %plea ship.spar [%g /gk/dude %0 /some/thing]])
@@ -852,8 +857,7 @@
       :-  'encrypted keen'
         ;<  moz=(list move:gall)  bind:m
           (mock-card %pass /agent/wire %arvo %ames %keen secret=& spar)
-        =/  plea-wire=wire
-          [%key %mock '0w3.lBw1H' %bod (scot %p ship.spar) path.spar]  ::TODO  construct from helper
+        ;<  plea-wire=wire  bind:m  (key-wire %mock spar)
         ;<  ~  bind:m
           %+  ex-moves  moz  ::TODO  different from +test-lick-socket
           :~  (ex-move default-duct %pass plea-wire [%a %plea ship.spar [%g /gk/dude %0 /some/thing]])
@@ -951,8 +955,7 @@
     (a2k-wire %mock /agent/wire ~)
   ;<  moz=(list move:gall)  bind:m
     (mock-card %pass /agent/wire %arvo %ames %keen secret=& spar)
-  =/  plea-wire=wire
-    [%key %mock '0w3.lBw1H' %bod (scot %p ship.spar) path.spar]
+  ;<  plea-wire=wire  bind:m  (key-wire %mock spar)
   ;<  ~  bind:m
     %+  ex-moves  moz  ::TODO  different from +test-lick-socket
     :~  (ex-move default-duct %pass plea-wire [%a %plea ship.spar [%g /gk/dude %0 /some/thing]])
