@@ -58,6 +58,76 @@
   =/  v=t  [%b %a 5]
   n.v
   '''
+::  a skipped name is not skipped past a recursive case that has it
+::
+++  test-find-skip-recursive
+  ;:  weld
+    %-  refused
+    '''
+    =>  |%  +$  t  $%([%a n=@] [%b n=@ t])  --
+    =/  n  7
+    =+  `t`[%b 3 %a 5]
+    ^n
+    '''
+  ::
+    %-  refused
+    '''
+    =>  |%  +$  t  $%([%a n=@] [%b t n=@])  --
+    =/  n  7
+    =+  `t`[%b [%a 5] 3]
+    ^n
+    '''
+  ::
+    %-  refused
+    '''
+    =>  |%  +$  t  $%([%a n=@] [%b t n=@])  --
+    =/  n  7
+    =+  `t`[%b [%a 5] 3]
+    =.  ^n  9
+    -
+    '''
+  ::
+    %-  refused
+    '''
+    =>  |%  +$  t  $%([%a n=@ n=@] [%b n=@ n=@ t])  --
+    =/  n  7
+    =+  `t`[%b 3 4 %a 5 6]
+    ^^n
+    '''
+  ::  it is, past a type that has no such name
+  ::
+    %+  gives  7
+    '''
+    =/  n  7
+    =/  n  8
+    =+  `(list @)`~[1 2 3]
+    ^n
+    '''
+  ::
+    %+  gives  7
+    '''
+    =>  |%  +$  t  $%([%a m=@] [%b m=@ t])  --
+    =/  n  7
+    =/  n  8
+    =+  `t`[%b 3 %a 5]
+    ^n
+    '''
+  ::
+    %+  gives  7
+    '''
+    =>  |%  +$  t  [n=@ m=$@(~ t)]  --
+    =/  n  7
+    =+  `t`[1 2 ~]
+    ^n
+    '''
+  ::
+    %+  gives  2
+    '''
+    =>  |%  +$  t  [n=@ n=@ $@(~ t)]  --
+    =+  `t`[1 2 3 4 ~]
+    ^n
+    '''
+  ==
 ::  a test on the product of a loop with no cast
 ::
 ++  test-fuse-crop-loop
