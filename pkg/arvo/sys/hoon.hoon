@@ -9709,6 +9709,10 @@
     ::    produce lazy core generator for static execution
     ::
     |=  [nym=(unit term) hud=poly dom=(map term tome)]
+    ::  the battery is made, when it is asked for, by a compiler with no
+    ::  check and no hold in progress: neither is part of the type
+    ::
+    =>  .(rib `_rib`~, fan `_fan`~)
     ~+
     ^-  seminoun
     =+  %hemp-141
