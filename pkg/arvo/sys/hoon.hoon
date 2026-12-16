@@ -9184,11 +9184,11 @@
   ++  cool
     |=  [pol=? hyp=wing ref=type]
     ^-  type
-    =+  fid=(find %both hyp)
+    =+  fid=(find %read hyp)
     ?-  -.fid
       %|  sut
       %&  =<  q
-          %+  take  p.p.fid
+          %^  take  p.p.fid  %read
           |=(a=type ?:(pol (fuse(sut a) ref) (crop(sut a) ref)))
     ==
   ::
@@ -9773,11 +9773,11 @@
     ?:  ?=([%wtts *] gen)
       (cool how q.gen (play ~(example ax p.gen)))
     ?:  ?=([%wthx *] gen)
-      =+  fid=(find %both q.gen)
+      =+  fid=(find %read q.gen)
       ?-  -.fid
         %|  sut
         %&  =<  q
-            %+  take  p.p.fid
+            %^  take  p.p.fid  %read
             |=(a=type ?:(how ~(gain ar a p.gen) ~(lose ar a p.gen)))
       ==
     ?:  ?&(how ?=([%wtpm *] gen))
@@ -10892,7 +10892,7 @@
     --
   ::
   ++  take
-    |=  [vit=vein duz=$-(type type)]
+    |=  [vit=vein way=?(%read %rite) duz=$-(type type)]
     ^-  (pair axis type)
     :-  (tend vit)
     =.  vit  (flop vit)
@@ -10920,6 +10920,14 @@
                   (cell p.sut $(sut q.sut, u.i.vit lat, vil ~))
       [%core *]  ?:  =(2 now)
                    $(sut repo)
+                 ::  a test learns nothing of a part that cannot be read:
+                 ::  all of a gold core's payload, a zinc core's sample
+                 ::
+                 ?.  ?|  ?=(%rite way)
+                         =(%gold r.p.q.sut)
+                         &(=(%zinc r.p.q.sut) !=(1 lat) =(2 (cap lat)))
+                     ==
+                   sut
                  (core $(sut p.sut, u.i.vit lat, vil ~) q.sut)
       [%face *]  (face p.sut $(sut q.sut))
       [%fork *]  (fork (turn ~(tap in p.sut) |=(type ^$(sut +<))))
@@ -10934,7 +10942,7 @@
     ~_  (show [%c %tack] %l hyp)
     =+  fid=(find %rite hyp)
     ?>  ?=(%& -.fid)
-    (take p.p.fid |=(type mur))
+    (take p.p.fid %rite |=(type mur))
   ::
   ++  tend
     |=  vit=vein
