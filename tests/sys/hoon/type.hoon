@@ -289,4 +289,17 @@
     ?:  ?=(@ +14.h)  %atom  %cell
     '''
   ==
+::  the type a .^ quotes does not hold the compiler
+::
+++  test-scry-type
+  %+  gives  &
+  '''
+  =/  f
+    !=  =>  ~
+        |%
+        +$  l  $@(~ [@ l])
+        ++  y  .^(l %cx /)
+        --
+  (lth (met 3 (jam f)) 10.000)
+  '''
 --
