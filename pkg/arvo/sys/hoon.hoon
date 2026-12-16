@@ -9709,6 +9709,10 @@
     ::
     |=  [hud=poly gol=type gen=hoon]
     ^-  nock
+    ::  an arm whose constants need its own formula has none: fail, where
+    ::  it would be compiled again without end
+    ::
+    ~>  %loop.'fold-loop'
     ~+
     =+  %hemp-141
     ?-  hud
