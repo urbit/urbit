@@ -10400,7 +10400,11 @@
         %lead  &
         %gold  meet
         %iron  dext(sut (peek(sut ref) %rite 2), ref (peek %rite 2))
-        %zinc  dext(sut (peek %read 2), ref (peek(sut ref) %read 2))
+        ::  the payload is read as [sample *]: ref's must be such a cell
+        ::
+        %zinc  =+  sam=(peek %read 2)
+               ?:  ?=(%void sam)  &
+               dext(sut [%cell sam %noun])
       ==
     ::
     ++  deep
