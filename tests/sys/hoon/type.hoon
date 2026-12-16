@@ -257,4 +257,36 @@
     ?:  ?#([* * @ *] h)  %atom  %cell
     '''
   ==
+::  a test is allowed where a read is
+::
+++  test-test-readable
+  ;:  weld
+    %+  gives  [%atom 7]
+    '''
+    =/  x  =+  c=5  =+  a=7  |%  ++  $  c  --
+    =/  g  ^&  =+  c=[1 2]  =+  a=`*`0  |%  ++  $  +(0)  --
+    =/  h  ^+(g x)
+    ?@  +6.h  [%atom +6.h]  %cell
+    '''
+  ::
+    %+  gives  1
+    '''
+    =/  g  ^&  =+  c=5  =+  a=`$@(@ [@ @])`[1 2]  |%  ++  $  1  --
+    ?@  +6.g  %atom  -.+6.g
+    '''
+  ::
+    %+  gives  %atom
+    '''
+    =/  h  ^?  =>  5  |%  ++  a  1  --
+    ?^  +.h  %cell  %atom
+    '''
+  ::
+    %+  gives  %atom
+    '''
+    =/  x  =+  c=5  =+  a=0  |%  ++  $  c  --
+    =/  g  ^|  =+  c=[1 2]  =+  a=0  |%  ++  $  +(0)  --
+    =/  h  ^+(g x)
+    ?:  ?=(@ +14.h)  %atom  %cell
+    '''
+  ==
 --
