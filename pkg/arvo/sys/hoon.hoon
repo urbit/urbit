@@ -9127,7 +9127,8 @@
   ++  crop
     ~/  %crop
     |=  ref=type
-    =+  bix=*(set [type type])
+    =+  bix=*(set [type type])                          ::  holds entered here
+    =+  mox=*(set [type type])                          ::  holds entered above
     =<  dext
     |%
     ++  dext
@@ -9152,6 +9153,8 @@
         ?+  ref      sint
           [%atom *]  sut
           [%cell *]  ?.  (nest(sut p.ref) | p.sut)  sut
+                     =.  mox  (~(uni in mox) bix)
+                     =.  bix  ~
                      (cell p.sut dext(sut q.sut, ref q.ref))
         ==
       ::
@@ -9159,7 +9162,8 @@
           [%face *]  (face p.sut dext(sut q.sut))
           [%fork *]  (fork (turn ~(tap in p.sut) |=(type dext(sut +<))))
           [%hint *]  (hint p.sut dext(sut q.sut))
-          [%hold *]  ?<  (~(has in bix) [sut ref])
+          [%hold *]  ?:  (~(has in bix) [sut ref])  %void
+                     ?<  (~(has in mox) [sut ref])
                      dext(sut repo, bix (~(put in bix) [sut ref]))
           %noun      dext(sut repo)
           %void      %void
@@ -9630,7 +9634,8 @@
   ++  fuse
     ~/  %fuse
     |=  ref=type
-    =+  bix=*(set [type type])
+    =+  bix=*(set [type type])                          ::  holds entered here
+    =+  mox=*(set [type type])                          ::  holds entered above
     |-  ^-  type
     ?:  ?|(=(sut ref) =(%noun ref))
       sut
@@ -9650,7 +9655,9 @@
       ==
         [%cell *]
       ?-  ref
-        [%cell *]   (cell $(sut p.sut, ref p.ref) $(sut q.sut, ref q.ref))
+        [%cell *]   =.  mox  (~(uni in mox) bix)
+                    =.  bix  ~
+                    (cell $(sut p.sut, ref p.ref) $(sut q.sut, ref q.ref))
         *           $(sut ref, ref sut)
       ==
     ::
@@ -9660,6 +9667,8 @@
         [%hint *]  (hint p.sut $(sut q.sut))
         [%hold *]
       ?:  (~(has in bix) [sut ref])
+        %void
+      ?:  (~(has in mox) [sut ref])
         ~>(%mean.'fuse-loop' !!)
       $(sut repo, bix (~(put in bix) [sut ref]))
     ::
