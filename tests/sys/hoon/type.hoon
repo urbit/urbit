@@ -414,4 +414,23 @@
     (lent (zing ~[l l]))
     '''
   ==
+::  a wet arm that builds a core and calls itself on a recursive type
+::
+++  test-wet-core-recursion
+  %+  gives  ['b' 2]
+  '''
+  =>  |%
+      ++  of
+        |*  wer=(pole [@t $-(* *)])
+        |=  jon=*
+        |-
+        ?~  wer  !!
+        =>  .(wer [[key=* wit=*] t=*]=wer)
+        ?:  =(key.wer jon)
+          [key.wer (wit.wer jon)]
+        ((of t.wer) jon)
+      --
+  =/  w  `(pole [@t $-(* *)])`~[[%a |=(* 1)] [%b |=(* 2)]]
+  ((of w) %b)
+  '''
 --
