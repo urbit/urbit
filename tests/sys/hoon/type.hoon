@@ -58,4 +58,22 @@
   =/  v=t  [%b %a 5]
   n.v
   '''
+::  a test on the product of a loop with no cast
+::
+++  test-fuse-crop-loop
+  ;:  weld
+    %+  gives  7
+    '''
+    =/  n  3
+    =/  r  |-  ?:  =(n 0)  [1 2]  ?:  =(n 1)  7  $(n (dec n))
+    ?^(r -.r r)
+    '''
+  ::
+    %+  gives  7
+    '''
+    =/  n  3
+    =/  r  |-  ?:  =(n 0)  [1 2]  ?:  =(n 1)  7  $(n (dec n))
+    ?@(r r 0)
+    '''
+  ==
 --
