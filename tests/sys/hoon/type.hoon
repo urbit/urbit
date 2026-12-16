@@ -222,4 +222,39 @@
     +6.h
     '''
   ==
+::  ?# matches a core as the cell it is read as
+::
+++  test-skin-core
+  ;:  weld
+    %-  refused
+    '''
+    =/  h  =+  a=0  |.([.+(1) 2])
+    ?:  ?#([* * *] h)  a.-.h  !!
+    '''
+  ::
+    %-  refused
+    '''
+    =/  h  |.(1)
+    ?:  ?#(@ h)  1  2
+    '''
+  ::
+    %+  gives  [2 2]
+    '''
+    =/  h  =+  a=0  |.([.+(1) 2])
+    ?:  ?#([* *] h)  (h)  !!
+    '''
+  ::
+    %+  gives  5
+    '''
+    =/  h  =+  c=`$@(@ [@ @])`5  =+  a=0  |%  ++  $  +(0)  --
+    ?:  ?#([* * @ *] h)  +14.h  !!
+    '''
+  ::  where the pattern fails, the rest of the type is left
+  ::
+    %+  gives  %atom
+    '''
+    =/  h  =+  c=`$@(@ [@ @])`5  =+  a=0  |%  ++  $  +(0)  --
+    ?:  ?#([* * @ *] h)  %atom  %cell
+    '''
+  ==
 --
