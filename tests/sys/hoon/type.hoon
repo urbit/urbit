@@ -27,4 +27,26 @@
   =>  |%  ++  r  |.(r)  ++  s  |.(%foo)  --
   $:^+(s r)
   '''
+::  an axis is read through a recursive type more than one cell down
+::
+++  test-take-recursive
+  ;:  weld
+    %+  gives  |
+    '''
+    =+(a="test" ?~(+>.a & |))
+    '''
+  ::
+    %+  gives  |
+    '''
+    =+(a=`(list @)`~[1 2 3] ?~(+>.a & |))
+    '''
+  ::  the test leaves the recursive case in, where a value can be in it
+  ::
+    %-  refused
+    '''
+    =>  |%  +$  t  $%([%a n=@ m=*] [%b u=t])  --
+    =/  v=t  [%b %a 5 6]
+    ?^  +7.v  ^-(%a -.v)  !!
+    '''
+  ==
 --
