@@ -10895,11 +10895,11 @@
       %void      %void
       [%atom *]  %void
       [%cell *]  ?:  =(2 now)
-                   (cell $(sut p.sut, u.i.vit lat) q.sut)
-                  (cell p.sut $(sut q.sut, u.i.vit lat))
+                   (cell $(sut p.sut, u.i.vit lat, vil ~) q.sut)
+                  (cell p.sut $(sut q.sut, u.i.vit lat, vil ~))
       [%core *]  ?:  =(2 now)
                    $(sut repo)
-                 (core $(sut p.sut, u.i.vit lat) q.sut)
+                 (core $(sut p.sut, u.i.vit lat, vil ~) q.sut)
       [%face *]  (face p.sut $(sut q.sut))
       [%fork *]  (fork (turn ~(tap in p.sut) |=(type ^$(sut +<))))
       [%hint *]  (hint p.sut $(sut q.sut))
