@@ -503,4 +503,21 @@
   =/  w  `(pole [@t $-(* *)])`~[[%a |=(* 1)] [%b |=(* 2)]]
   ((of w) %b)
   '''
+::  a constant is folded through the other arms of its core
+::
+++  test-fold-arms
+  ;:  weld
+    %+  gives  1
+    '''
+    =>  |%  ++  a  ^~(b)  ++  b  ^~(c)  ++  c  1  --
+    a
+    '''
+  ::  and a mold's default through its last case, if that one ends
+  ::
+    %+  gives  [%a 0]
+    '''
+    =>  |%  +$  t  $%([%b m=@ t] [%a m=@])  ++  x  1  --
+    *t
+    '''
+  ==
 --
