@@ -10822,6 +10822,10 @@
         =-  ::  ~>  %slog.[0 (dunk 'fork: sut')]
             ::  ~>  %slog.[0 (dunk(sut ref) 'fork: ref')]
             ::  ~>  %slog.[0 (dunk(sut (fork ->)) 'fork: pro')]
+            ::  with every case pruned the faces above the fork stay:
+            ::  the subject is outside the reference, not unnamed
+            ::
+            ?~  ->  +(ref %void)
             +(wec -<, ref (fork ->))
         =/  moy  ~(tap in p.ref)
         |-  ^-  (pair (set (list tool)) (list type))
