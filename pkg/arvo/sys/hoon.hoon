@@ -9618,9 +9618,17 @@
     ::
         [%core *]   ~>(%mean.'fish-core' !!)
         [%face *]   $(sut q.sut)
-        [%fork *]   =+  yed=~(tap in p.sut)
-                    |-  ^-  nock
-                    ?~(yed [%1 1] (flor ^$(sut i.yed) $(yed t.yed)))
+        [%fork *]
+      ::  one test for each member, in the order of the tests themselves
+      ::
+      =/  tez=(list nock)
+        %+  sort
+          =-  ~(tap in (~(gas in *(set nock)) -))
+          (turn ~(tap in p.sut) |=(type ^$(sut +<)))
+        dor
+      |-  ^-  nock
+      ?~(tez [%1 1] (flor i.tez $(tez t.tez)))
+    ::
         [%hint *]   $(sut q.sut)
         [%hold *]
       ?:  (~(has in vot) sut)
