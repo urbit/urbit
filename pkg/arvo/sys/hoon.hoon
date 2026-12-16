@@ -9401,6 +9401,7 @@
         [%& [`p.heg lon] %& (peek way p.heg)]
       =|  gil=(set type)                                ::  holds entered here
       =|  dug=(set type)                                ::  holds entered above
+      =/  ski=?  !=(0 p.heg)                            ::  names to be skipped
       =<  $
       |%  ++  here  ?:  =(0 p.heg)
                       [%& [~ `axe lon] %& sut]
@@ -9521,9 +9522,19 @@
                 [%hold *]
               ?:  (~(has in gil) sut)
                 ~
-              ?:  (~(has in dug) sut)
+              ?.  (~(has in dug) sut)
+                $(gil (~(put in gil) sut), sut repo)
+              ?.  ski  lose
+              ::  where names are skipped a recursive case is passed over only
+              ::  if the type has no such name at any depth: how many there are
+              ::  to skip depends on the value
+              ::
+              =+  nam=$(ski |, p.heg 0, gil ~, dug ~)
+              ?:  ?|  ?=(~ nam)
+                      ?=([%| %& *] nam)
+                  ==
                 lose
-              $(gil (~(put in gil) sut), sut repo)
+              ~>(%mean.'find-fork' !!)
             ==
       --
     ==
