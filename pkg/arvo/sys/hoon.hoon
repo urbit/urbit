@@ -9397,7 +9397,8 @@
           ==
       ?:  ?=(%& -.heg)
         [%& [`p.heg lon] %& (peek way p.heg)]
-      =|  gil=(set type)
+      =|  gil=(set type)                                ::  holds entered here
+      =|  dug=(set type)                                ::  holds entered above
       =<  $
       |%  ++  here  ?:  =(0 p.heg)
                       [%& [~ `axe lon] %& sut]
@@ -9437,6 +9438,8 @@
                 [%atom *]   stop
                 [%cell *]
               ?~  q.heg  here
+              =.  dug  (~(uni in dug) gil)
+              =.  gil  ~
               =+  taf=$(axe (peg axe 2), sut p.sut)
               ?~  taf  ~
               ?:  |(?=(%& -.taf) ?=(%| -.p.taf))
@@ -9460,6 +9463,8 @@
                 [%| (peg 2 p.u.zem) [[sut zut] ~ ~]]
               =+  pec=(peel way r.p.q.sut)
               ?.  sam.pec  lose
+              =.  dug  (~(uni in dug) gil)
+              =.  gil  ~
               ?:  con.pec  $(sut p.sut, axe (peg axe 3))
               $(sut (peek(sut p.sut) way 2), axe (peg axe 6))
             ::
@@ -9492,7 +9497,7 @@
                 ?~  q.zot
                   ^$(sut q.sut, lon [~ lon])
                 =+  tiv=(mint(sut q.sut) %noun i.q.zot)
-                =+  fid=^$(sut p.tiv, lon ~, axe 1, gil ~)
+                =+  fid=^$(sut p.tiv, lon ~, axe 1, gil ~, dug ~)
                 ?~  fid  ~
                 ?:  ?=([%| %& *] fid)
                   $(q.zot t.q.zot, p.heg p.p.fid)
@@ -9514,6 +9519,8 @@
                 [%hold *]
               ?:  (~(has in gil) sut)
                 ~
+              ?:  (~(has in dug) sut)
+                lose
               $(gil (~(put in gil) sut), sut repo)
             ==
       --
