@@ -9594,8 +9594,14 @@
     ?>  ?=(%wet -.q)
     ::  ~_  (dunk(sut [%cell q.q.p p.p]) %fire-wet)
     =.  p.p  (redo(sut p.p) q.q.p)
+    ::  a wet check 1.024 deep in others is given up: a sample whose type
+    ::  never repeats (one that grows at each call) would nest without end.
+    ::  a gate that recurs over a literal list nests once for each item
+    ::
     ?>  ?|  !vet
             (~(has in rib) [sut dox p.q])
+            ?:  (gte ~(wyt in rib) 1.024)
+              ~>(%mean.'wet-deep' !!)
             !=(** (mull(sut p, rib (~(put in rib) sut dox p.q)) %noun dox p.q))
         ==
     [p p.q]
