@@ -4741,7 +4741,23 @@
   ::  %vega: notifies us of a completed kernel upgrade
   ::
   ?:  ?=(%vega -.task)
-    [~ http-server-gate]
+    ::  the runtime still holds what the previous eyre gave it
+    ::
+    =*  out  outgoing-duct.server-state.ax
+    ?:  =(~ out)  [~ http-server-gate]
+    :_  http-server-gate
+    :*  :^  out  %give  %set-config
+        (make-vere-config [domains risk http-config]:server-state.ax)
+      ::
+        =<  give-session-tokens
+        (per-server-event [eny out now rof] server-state.ax)
+      ::
+        [out %give %embedders embedders.server-state.ax]
+      ::
+        %+  turn  ~(tap by cache.server-state.ax)
+        |=  [url=@t cache-val=[aeon=@ud val=*]]
+        [out %give %grow /cache/(scot %u aeon.cache-val)/(scot %t url)]
+    ==
   ::  %born: new unix process
   ::
   ?:  ?=(%born -.task)
