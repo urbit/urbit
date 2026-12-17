@@ -32,6 +32,9 @@
     [%cx @ %$ @ %bond @ ~]  `!>(bond(peg (sy :~([%super ~]))))
   ::
     [%cy @ @ @ %ted *]      `!>([`0v0 ~])
+  ::  the thread's desk has no /brass/pill: it is of this kelvin
+  ::
+    [%cu @ @ @ %brass %pill ~]  `!>(|)
   ==
 ::
 ++  tid  (scot %uv 0v0)
@@ -190,7 +193,7 @@
   %:  run-thread-done
       [%ames %keen & spar]
       `[%syscall 123 [%tune *roar:ames]]
-      ~
+      (sy :~([wir [%ames %keen spar]]))
       (sy :~([wir -.spar +.spar]))
       ~
   ==
@@ -226,7 +229,7 @@
   =/  =spar:ames  [~rus /foo/bar]
   %:  run-thread-fail
       [%ames %keen & spar]
-      ~
+      (sy :~([wir [%ames %keen spar]]))
       (sy :~([wir -.spar +.spar]))
       [(ex-user-task tid [%ames %yawn spar]) ~]
   ==
