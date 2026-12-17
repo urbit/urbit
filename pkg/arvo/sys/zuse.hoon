@@ -5,6 +5,37 @@
 ~%  %zuse  ..part  ~
 |%
 ++  zuse  %408
+::  +vase-down: a vase of this kelvin, as one of hoon 136 (version 1's)
+::  +vase-up: the inverse
+::
+::    only the $type is converted.  that walks the whole type, so results
+::    are kept across events (%memo with a path); the hinted subject, the
+::    cache key, is only the type and the converter.  the runtime doesn't
+::    save results first computed inside an agent.
+::
+++  vase-down
+  |=  v=vase
+  ^-  vase:h136
+  [(type-down p.v) q.v]
+::
+++  vase-up
+  |=  v=vase:h136
+  ^-  vase
+  [(type-up p.v) q.v]
+::
+++  type-down
+  |=  t=type
+  ^-  type:h136
+  =>  [t=t down=prev-type:h135]
+  ~>  %memo./zuse/type-down
+  (down t)
+::
+++  type-up
+  |=  t=type:h136
+  ^-  type
+  =>  [t=t up=next-type:h136]
+  ~>  %memo./zuse/type-up
+  (up t)
 ::  +zuse-prev: the previous kelvin, which the kernel can also run
 ::
 ::    kelvins count down, so the previous kelvin is +(zuse).  a desk that
@@ -21,45 +52,16 @@
 ::    with +slum, since one side of each is not the live $vase.  .vase and
 ::    .cage are the previous kelvin's $vase and $cage types.  .tube, .open
 ::    and .dais make a live $tube, $open and $dais usable by code of the
-::    previous kelvin: they take and produce that kelvin's vases.  .down
-::    and .up are .prev and .next as gates on live-typed vases, for
-::    +agent-v1, which converts the vases in version 1's values.
+::    previous kelvin: they take and produce that kelvin's vases.
 ::
 ++  zuse-prev
   ?.  =(%408 zuse)  ~
-  ::  .in: a vase of the previous kelvin, as a live one; .out: the inverse
-  ::
-  =/  in
-    |=  v=vase:h136
-    ^-  vase
-    !<(vase [-:!>(*vase) (slum next-vase:h136 v)])
-  =/  out
-    |=  v=vase
-    ^-  vase:h136
-    !<(vase:h136 [-:!>(*vase:h136) (slum prev-vase:h135 v)])
-  ::  .cor: code of the previous kelvin, wrapped as live code
-  ::
-  ::    its values are labelled with live types, which describe the same
-  ::    nouns, except that the vases in them are of the previous kelvin.
-  ::    +down and +up convert those vases and keep the live label.
-  ::
-  =/  cor
-    |%
-    ++  down
-      |=  v=vase
-      ^-  vase
-      :: !<(vase [-:!>(*vase) (prev-vase:h135 v)])
-      !<(vase [-:!>(*vase) (slum prev-vase:h135 v)])
-    ::
-    ++  up
-      |=  v=vase
-      ^-  vase
-      !<(vase [-:!>(*vase) (slum next-vase:h136 v)])
-    --
+  =/  in   vase-up
+  =/  out  vase-down
   %-  some
   :*  zuse=%409
-      prev=prev-vase:h135
-      next=next-vase:h136
+      prev=vase-down
+      next=vase-up
       vase=-:!>(*vase:h136)
       cage=-:!>(*(cask vase:h136))
     ::
@@ -114,40 +116,48 @@
         ^-  vase:h136
         (out (vale:dai noun))
       --
-    ::
-      down=down:cor
-      up=up:cor
   ==
-::  +agent-v1: the vases in version 1's values
+::  +agent-v1: the vases in version 1's values, converted
 ::
-::    an agent or thread of version 1 (tagged %agent-v1) exchanges these
-::    values with the kernel.  the vases in them are of the agent's
-::    kelvin, which may not be the live one: .down converts a vase from
-::    the live kelvin to the agent's, .up the inverse (see +zuse-prev).
-::    +gift, +sign, +input, +call, +poke convert what the agent is given
-::    down, and +card, +peek and +shed what it produces up.
+::    .out is the API the caller speaks and .ins the agent's, each +v1 or
+::    +v1-live (see +model-v1 in lull).  .to-agent converts a vase of
+::    .out to one of .ins, .from-agent the inverse.  +bowl, +poke, +gift,
+::    +sign, +call and +input convert what the agent is given, +card,
+::    +peek and +shed what it produces.
 ::
 ::    each lists every case of version 1, so that a case added to it
 ::    can't compile without saying whether and how its vases are
-::    converted.  this is per version, not per kelvin: a new kelvin needs
-::    only new .down and .up, and a new version its own core like this.
+::    converted.  a %syscall is passed as it is.
 ::
 ++  agent-v1
-  |_  [down=$-(vase vase) up=$-(vase vase)]
+  |*  [out=_v1:gall ins=_v1:gall to-agent=gate from-agent=gate]
+  |%
   ++  poke
-    |=  c=cage
-    ^-  cage
-    c(q (down q.c))
+    |=  c=cage:out
+    ^-  cage:ins
+    c(q (to-agent q.c))
+  ::
+  ++  bowl
+    |=  bol=bowl:gall:out
+    ^-  bowl:gall:ins
+    %=    bol
+        rad
+      %-  ~(run by rad.bol)
+      |=  det=resource-deet:gall:out
+      ^-  resource-deet:gall:ins
+      ?.  ?=([%khan %thread %& *] det)  det
+      det(q.p.result (to-agent q.p.result.det))
+    ==
   ::
   ++  peek
-    |=  out=(unit (unit cage))
-    ^+  out
-    ?.  ?=([~ ~ *] out)  out
-    ``u.u.out(q (up q.u.u.out))
+    |=  o=(unit (unit cage:ins))
+    ^-  (unit (unit cage:out))
+    ?.  ?=([~ ~ *] o)  o
+    ``u.u.o(q (from-agent q.u.u.o))
   ::
   ++  call
-    |=  cal=call:agent:gall
-    ^-  call:agent:gall
+    |=  cal=call:agent:gall:out
+    ^-  call:agent:gall:ins
     ?-  -.cal
       %on-agent  cal(sign (sign sign.cal))
       %on-arvo   cal(gift (gift gift.cal))
@@ -155,19 +165,16 @@
     ==
   ::
   ++  gift
-    |=  gif=gift-user-v1:gall
-    ^-  gift-user-v1:gall
+    |=  gif=gift-user-v1:gall:out
+    ^-  gift-user-v1:gall:ins
     ?-  gif
         [%clay %read *]
       ?~  riot.gif  gif
-      gif(q.r.u.riot (down q.r.u.riot.gif))
+      gif(q.r.u.riot (to-agent q.r.u.riot.gif))
     ::
         [%khan %arow *]
       ?.  ?=(%& -.res.gif)  gif
-      gif(q.p.res (down q.p.res.gif))
-    ::  a raw sign is of the live kelvin, which the agent can't read
-    ::
-        [%syscall *]  [%unsupported ~]
+      gif(q.p.res (to-agent q.p.res.gif))
     ::  no vases
     ::
         $?  [%ames %sage *]
@@ -178,6 +185,7 @@
             [%iris %http-response *]
             [%jael ?(%private-keys %public-keys %turf) *]
             [%lick %soak *]
+            [%syscall *]
             [%unsupported *]
             [%revoked *]
         ==
@@ -185,26 +193,26 @@
     ==
   ::
   ++  sign
-    |=  sin=sign:agent:gall
-    ^-  sign:agent:gall
+    |=  sin=sign:agent:gall:out
+    ^-  sign:agent:gall:ins
     ?-  -.sin
-      %fact                          sin(q.cage (down q.cage.sin))
+      %fact                          sin(q.cage (to-agent q.cage.sin))
       ?(%poke-ack %watch-ack %kick)  sin
     ==
   ::
   ++  input
-    |=  inp=input:rand
-    ^-  input:rand
+    |=  inp=input:rand:out
+    ^-  input:rand:ins
     ?-  -.inp
-      %poke   inp(q.cage (down q.cage.inp))
+      %poke   inp(q.cage (to-agent q.cage.inp))
       %gift   inp(gift (gift gift.inp))
       %agent  inp(sign (sign sign.inp))
       %watch  inp
     ==
   ::
   ++  card
-    |=  car=card:agent:gall
-    ^-  card:agent:gall
+    |=  car=card:agent:gall:ins
+    ^-  card:agent:gall:out
     ?-  -.car
       %give  car(p (give p.car))
       %pass  car(q (note q.car))
@@ -212,54 +220,58 @@
     ==
   ::
   ++  give
-    |=  gif=gift:agent:gall
-    ^-  gift:agent:gall
+    |=  gif=gift:agent:gall:ins
+    ^-  gift:agent:gall:out
     ?-  -.gif
-      %fact                          gif(q.cage (up q.cage.gif))
+      %fact                          gif(q.cage (from-agent q.cage.gif))
       ?(%kick %watch-ack %poke-ack)  gif
     ==
   ::
   ++  note
-    |=  not=note:agent:gall
-    ^-  note:agent:gall
+    |=  not=note:agent:gall:ins
+    ^-  note:agent:gall:out
     ?-  -.not
       %dole            not(rote (rote rote.not))
       ?(%agent %arvo)  (rote not)
     ==
   ::
   ++  rote
-    |=  rot=rote:agent:gall
-    ^-  rote:agent:gall
+    |=  rot=rote:agent:gall:ins
+    ^-  rote:agent:gall:out
     ?-  -.rot
       %agent  rot(task (task task.rot))
       %arvo   [%arvo (task-user +.rot)]
     ==
   ::
   ++  task
-    |=  tas=task:agent:gall
-    ^-  task:agent:gall
+    |=  tas=task:agent:gall:ins
+    ^-  task:agent:gall:out
     ?-  -.tas
-      %poke                        tas(q.cage (up q.cage.tas))
-      %poke-as                     tas(q.cage (up q.cage.tas))
+      %poke                        tas(q.cage (from-agent q.cage.tas))
+      %poke-as                     tas(q.cage (from-agent q.cage.tas))
       ?(%watch %watch-as %leave)   tas
     ==
   ::
   ++  task-user
-    |=  tas=task-user-v1:gall
-    ^-  task-user-v1:gall
+    |=  tas=task-user-v1:gall:ins
+    ^-  task-user-v1:gall:out
     ?-  tas
         [%khan %fard *]
-      tas(q.args.p (up q.args.p.tas))
+      tas(q.args.p (from-agent q.args.p.tas))
     ::
         [%khan %lard *]
       tas(shed (shed shed.tas))
-    ::  the files' vases aren't converted: clay keeps only their marks
-    ::  and nouns (see +info in clay), which are the same in either kelvin
-    ::
-        [%clay %rite *]  tas
-    ::  a raw task is of the agent's kelvin, which the live kernel can't take
-    ::
-        [%syscall *]  ~|(%syscall-from-previous-kelvin !!)
+        [%clay %rite *]
+      %=    tas
+          sob
+        %+  turn  sob.tas
+        |=  [p=path q=miso:clay:ins]
+        :-  p
+        ?-  -.q
+          %del                q
+          ?(%ins %dif %mut)  q(q.p (from-agent q.p.q))
+        ==
+      ==
     ::  no vases
     ::
         $?  $:  %ames
@@ -278,9 +290,8 @@
             ==
             [%dill ?(%shot %logs %crud %talk %text %mass %meld %pack %trim) *]
             $:  %eyre
-                $?  %rule  %eauth-host  %connect  %disconnect
-                    %approve-origin  %reject-origin  %spew  %set-response
-                    %trim
+                $?  %rule  %eauth-host  %connect  %disconnect  %spew
+                    %set-response  %trim
                 ==
                 *
             ==
@@ -294,33 +305,40 @@
             ==
             [%khan %trim *]
             [%lick ?(%spin %shut %spit %trim) *]
+            [%syscall *]
         ==
       tas
     ==
-  ::  +shed: a strand of the agent's kelvin, run as a live one
+  ::  +shed: a strand of .ins, run as one of .out
   ::
-  ::    the interface is the same nouns in both kelvins; only the vases
-  ::    in inputs, cards and the result are converted.  a thread's card
-  ::    is an agent's card (+card), relabeled.
+  ::    a thread's card is an agent's card (+card), relabeled.
   ::
   ++  shed
     |=  ted=*
-    ^-  shed:khan
-    =/  m  (strand:rand ,vase)
-    |=  sin=strand-input:rand
+    ^-  shed:khan:out
+    =/  m  (strand:rand:out ,vase:out)
+    =/  n  (strand:rand:ins ,vase:ins)
+    |=  sin=strand-input:rand:out
     ^-  output:m
-    =/  out=output:m
-      =.  in.sin  ?~(in.sin ~ `(input u.in.sin))
-      !<(output:m [-:!>(*output:m) (slum ted sin)])
-    :-  %+  turn  cards.out
-        |=  c=card:rand
-        !<(card:rand [-:!>(*card:rand) (card c)])
-    ?-  -.next.out
-      ?(%wait %skip %fail)  next.out
-      %cont                 [%cont (shed self.next.out)]
-      %done                 [%done (up value.next.out)]
+    =/  res=output:n
+      =/  sun=strand-input:rand:ins
+        sin(in ?~(in.sin ~ `(input u.in.sin)))
+      !<(output:n [-:!>(*output:n) (slum ted sun)])
+    :-  %+  turn  cards.res
+        |=  c=card:rand:ins
+        ^-  card:rand:out
+        !<(card:rand:out [-:!>(*card:rand:out) (card c)])
+    ?-  -.next.res
+      ?(%wait %skip %fail)  next.res
+      %cont                 [%cont (shed self.next.res)]
+      %done                 [%done (from-agent value.next.res)]
     ==
   --
+::  +agent-v1-live: +agent-v1 for code written with this kelvin's vases
+::  that trades version 1's values: a vane, or an agent compiled here.
+::  +task and +card convert what it sends, +sign and +poke what it is given.
+::
+++  agent-v1-live  (agent-v1 v1:gall v1-live:gall vase-up vase-down)
 ::                                                      ::  ::
 ::::                                                    ::  ::  (2) engines
   ::                                                    ::  ::

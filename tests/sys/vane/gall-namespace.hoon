@@ -1,3 +1,4 @@
+/+  to-agent-v1
 /+  test
 /=  gall-raw   /sys/vane/gall
 =/  gall       (gall-raw ~dev)  ::  intentionally shadow for new types
@@ -122,7 +123,7 @@
       |=  [a=arm b=vase]
       ^-  (list card:agent:gall)
       (murn (~(get ja j) a) |=(f=fec (f b)))
-    :-  %agent-v1
+    %-  to-agent-v1
     ^-  form:agent:gall
     |_  =bowl:gall
     +*  this  .
@@ -178,7 +179,7 @@
   (call:g duct ~ task)
 ::
 ++  do-load
-  |=  [=dude:gall =agent:gall]
+  |=  [=dude:gall agent=agent-any:gall]
   %-  do
   |=  g=_(g:*state)
   ::NOTE  %desk is a desk name, shows up provenance path of a2a %deals
@@ -294,11 +295,10 @@
     (expect-eq:test !>(-.move) !>(%pass))
   ?.  ?=([%use @ @ %out @ @ %echo ~] p.move)
     (expect-eq:test !>(p.move) !>(`wire`/use/some-dude/some-nonce/out/some-ship/some-name/echo))
-  ?.  ?=([%g %deal * * %poke *] q.move)
-    %+  expect-eq:test  !>(q.move)
-    !>([%g %deal *sack:gall %mock %poke `cage`[%noun vase]])
+  ?.  ?=([%g %deal-v1 * * %poke *] q.move)
+    (expect-eq:test !>(q.move) !>(%a-deal-v1-poke))
   ?>  ?=([%poke *] r.q.move)
-  (expect-eq:test q.cage.r.q.move vase)
+  (expect-eq:test (vase-up q.cage.r.q.move) vase)
 ::
 ++  ex-on-arvo
   |=  [=wire gift=gift-user-v1:gall]

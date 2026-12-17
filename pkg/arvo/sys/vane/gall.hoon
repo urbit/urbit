@@ -15,73 +15,120 @@
 =>
 |%
 +|  %helpers
-::  +vez: vase conversion for an agent of zuse kelvin .zuv
+::  +vez: the vases an agent trades with the kernel, converted
 ::
-::    an agent from a desk that ships its own kernel (see +has-own-kernel in
-::    clay) may be of the previous kelvin.  it takes and produces vases in
-::    its own kelvin, while the rest of the system uses the live one.
-::    +poke, +gift, +sign and +call convert what such an agent is given,
-::    +peek and +cards what it produces; they are +agent-v1's, with this
-::    kelvin's vase conversions.  only a vase's $type is converted; the
-::    value is the same in either kelvin.  for an agent of the live kelvin
-::    all are the identity.
+::    agents, gall, $deal and $unto all use version 1's vases, hoon 136's
+::    (+v1 in lull): what one agent sends another is never converted.  the
+::    rest of the kernel uses this kelvin's vases, so what an agent trades
+::    with it is converted: +bowl, +gift and +call are what the agent is
+::    given, +peek and +cards what it produces (see +agent-v1 in zuse).
 ::
-::    a .zuv of 0 is a yoke from before .zuv was recorded, which is of the
-::    live kelvin.  clay only builds agents of the live and previous
-::    kelvins (see +build-ford-api in clay).
-::
-::    the conversions are +zuse-prev's.  the result is extracted with !<
-::    (a type check), not ;; (a clam), which would walk the whole $type
-::    noun.
+::    .zuv is the kelvin of the agent's compiler: a desk that ships its own
+::    kernel (see +has-own-kernel in clay) may be of the previous one.  a
+::    %syscall is of this kelvin, so an agent compiled by another is given
+::    [%unsupported ~] in its place, and fails if it sends one.  a .zuv of
+::    0 is a yoke from before .zuv was recorded, compiled here.
 ::
 ++  vez
   |=  zuv=@ud
   |%
-  ::  +sim: the conversions, or ~ for an agent of the live kelvin
+  ++  w  (agent-v1 v1-live v1 vase-down vase-up)
+  ::  +here: whether the agent was compiled by this kelvin
+  ::
+  ++  here  |(=(0 zuv) =(zuse zuv))
+  ::  +sim: the previous kelvin's conversions, for an agent compiled by it
   ::
   ++  sim
-    ?:  |(=(0 zuv) =(zuse zuv))  ~
+    ?:  here  ~
     =/  pre  zuse-prev
     ?.  &(?=(^ pre) =(zuse.u.pre zuv))
       ~|([%gall-unsupported-kelvin zuv] !!)
     pre
-  ::  +prev: whether the agent is of the previous kelvin
+  ::  what the agent is given
   ::
-  ++  prev  !=(~ sim)
-  ::  +v1: +agent-v1 with this kelvin's conversions, or ~ for the live one
+  ++  bowl  |=(b=bowl:gall (bowl:w b))
+  ++  gift
+    |=  g=gift-user-v1
+    ?:  &(?=([%syscall *] g) !here)  [%unsupported ~]
+    (gift:w g)
+  ++  call
+    |=  c=call-in
+    ^-  call:agent:gall:v1
+    ?.  ?=(%on-arvo -.c)  c
+    c(gift (gift gift.c))
+  ::  what the agent produces
   ::
-  ++  v1
-    ^-  (unit _agent-v1)
-    =/  s  sim
-    ?~  s  ~
-    `~(. agent-v1 down.u.s up.u.s)
-  ::  what the agent is given, in its kelvin
+  ++  peek  |=(o=(unit (unit cage:v1)) (peek:w o))
+  ::  +check: fail if an agent compiled by another kelvin sends a %syscall
   ::
-  ++  poke  |=(c=cage =/(v v1 ?~(v c (poke:u.v c))))
-  ++  gift  |=(g=gift-user-v1 =/(v v1 ?~(v g (gift:u.v g))))
-  ++  sign  |=(s=sign:agent =/(v v1 ?~(v s (sign:u.v s))))
-  ++  call  |=(c=call:agent =/(v v1 ?~(v c (call:u.v c))))
-  ::  what the agent produces, in the live kelvin
-  ::
-  ++  peek
-    |=  o=(unit (unit cage))
-    =/(v v1 ?~(v o (peek:u.v o)))
+  ++  check
+    |=  caz=(list card:agent:gall:v1)
+    ^+  caz
+    ?:  here  caz
+    %+  turn  caz
+    |=  car=card:agent:gall:v1
+    ?<  ?|  ?=([%pass * %arvo %syscall *] car)
+            ?=([%pass * %dole * %arvo %syscall *] car)
+            ?=([%slip %arvo %syscall *] car)
+            ?=([%slip %dole * %arvo %syscall *] car)
+        ==
+    car
   ++  cards
-    |=  caz=(list card:agent)
-    =/(v v1 ?~(v caz (turn caz card:u.v)))
-  ::  +save: a state from the agent's +on-save, in the live kelvin;
-  ::  +load: one for its +on-load, in its kelvin
-  ::
-  ++  save  |=(v=vase =/(s sim ?~(s v (up.u.s v))))
-  ++  load  |=(v=vase =/(s sim ?~(s v (down.u.s v))))
+    |=  caz=(list card:agent:gall:v1)
+    ^-  (list card-in)
+    %+  turn  caz
+    |=  car=card:agent:gall:v1
+    ^-  card-in
+    ?-  -.car
+      %give  car
+      %pass  car(q (note q.car))
+      %slip  car(p (note p.car))
+    ==
+  ++  note
+    |=  n=note:agent:gall:v1
+    ^-  note-in
+    ?-  -.n
+      %dole            n(rote (rote rote.n))
+      ?(%agent %arvo)  (rote n)
+    ==
+  ++  rote
+    |=  r=rote:agent:gall:v1
+    ^-  rote-in
+    ?-  -.r
+      %agent  r
+      %arvo   [%arvo (task-user:w +.r)]
+    ==
   --
+::  +deal-down, +unto-down: the kernel's $deal and $unto, as gall's own
+::  +unto-gift: the gift that tells .duct an $unto: gall's own to gall,
+::  the kernel's to any other vane
+::
+++  deal-down
+  |=  d=deal
+  ^-  deal-v1
+  ?:  ?=(%raw-poke -.d)  d
+  (task:agent-v1-live d)
+::
+++  unto-down
+  |=  u=unto
+  ^-  unto-v1
+  ?:  ?=(%raw-fact -.u)  u
+  (sign:(agent-v1 v1-live v1 vase-down vase-up) u)
+::
+++  unto-gift
+  |=  [=duct u=unto-v1]
+  ^-  gift:gall
+  ?:  ?=([[%gall *] *] duct)  [%unto-v1 u]
+  :-  %unto
+  ?:  ?=(%raw-fact -.u)  u
+  (sign:agent-v1-live u)
 ::  +save-agent: an agent's state, from its +on-save
 ::
 ::    agents of other versions are refused at install (see +mo-receive-core).
 ::
 ++  save-agent
   |=  =agent-any
-  ^-  vase
+  ^-  vase:h136
   ?>  ?=(%agent-v1 -.agent-any)
   on-save:fom.agent-any
 ::  +trace: print if .verb is set and we're tracking .dude
@@ -209,7 +256,7 @@
           resources=(set arvo-resource)
           resource-deets=(map arvo-resource resource-deet)  ::TODO  rename???
           code=*
-          agent=(each agent-any [clean=? state=vase])
+          agent=(each agent-any [clean=? state=vase:h136])
           =beak
           zuv=@ud  ::  agent's zuse kelvin (=zuse for native agents)
           marks=(map duct mark)
@@ -218,7 +265,27 @@
   ==  ==
 ::  $blocked-move: enqueued move to an agent
 ::
-+$  blocked-move  [=duct =routes move=(each deal unto)]
++$  blocked-move  [=duct =routes move=(each deal-v1 unto-v1)]
+::  $card-in: an agent's card as gall handles it: version 1's, but with a
+::  kernel task's vases converted to this kelvin's (see +cards in +vez)
+::
++$  card-in  (wind note-in gift:agent:gall:v1)
++$  note-in
+  $%  rote-in
+      [%dole from=desk rote=rote-in]
+  ==
++$  rote-in
+  $%  [%agent [=ship name=term] task=task:agent:gall:v1]
+      [%arvo task-user-v1]
+  ==
+::  $call-in: what failed, for an agent's +on-fail; a kernel gift's vases
+::  are this kelvin's until it is handed over (see +call in +vez)
+::
++$  call-in
+  $%  [%on-agent =wire sign=sign:agent:gall:v1]
+      [%on-leave =path]
+      [%on-arvo =wire gift=gift-user-v1]
+  ==
 ::
 ::  $fine-request: key exchange request for $coop
 ::
@@ -429,12 +496,22 @@
       %-  slog
       :_  ~
       leaf+"gall: {<dap>} is tagged {<tag>}, not a supported version (%agent-v1)"
-    ::  an agent of the previous kelvin is written against that kelvin's
-    ::  lull, so its type doesn't nest in our $agent-any.  we label it with
-    ::  ours; the vases it takes and produces are converted by +vez.
+    ::  an agent compiled here is written against +v1-live, and is made one
+    ::  of version 1 by /lib/to-agent-v1
+    ::
+    ?:  ?&  here:(vez zuv)
+            !(~(nest ut -:!>(*agent-any)) | p.vase)
+        ==
+      %.  mo-core
+      %-  slog
+      :_  ~
+      leaf+"gall: {<dap>} is not of version 1; wrap it in /lib/to-agent-v1"
+    ::  an agent compiled by the previous kelvin is written against that
+    ::  kelvin's lull, so its type doesn't nest in our $agent-any, which
+    ::  it is.  we label it with ours.
     ::
     =/  =agent-any
-      ?.  prev:(vez zuv)
+      ?:  here:(vez zuv)
         !<(agent-any vase)
       !<(agent-any [-:!>(*agent-any) q.vase])
     =/  yak  (~(get by yokes.state) dap)
@@ -467,7 +544,7 @@
       =.  yokes.state
         (~(put by yokes.state) dap u.yak(beak bek, code agent-any, zuv zuv))
       =/  ap-core  (ap-abed:ap dap [~ our prov])
-      =.  ap-core  (ap-reinstall:ap-core agent-any zuv.u.yak)
+      =.  ap-core  (ap-reinstall:ap-core agent-any)
       =.  mo-core  ap-abet:ap-core
       =.  mo-core  (mo-give-halts dap)
       (mo-clear-queue dap)
@@ -513,7 +590,7 @@
   ::
   ++  mo-send-foreign-request
     ~/  %mo-send-foreign-request
-    |=  [=ship foreign-agent=term =deal]
+    |=  [=ship foreign-agent=term deal=deal-v1]
     ^+  mo-core
     ::
     =.  mo-core  (mo-track-ship ship)
@@ -674,8 +751,10 @@
     ?>  ?=([%req @ @ ~] wire)
     =/  him  (slav %p i.t.wire)
     =/  dap  i.t.t.wire
-    ?>  ?=([?(%gall %behn) %unto *] sign-arvo)
-    =/  =unto  +>.sign-arvo
+    ?>  ?=([?(%gall %behn) ?(%unto %unto-v1) *] sign-arvo)
+    =/  unto=unto-v1
+      ?:  ?=(%unto-v1 +<.sign-arvo)  +>.sign-arvo
+      (unto-down +>.sign-arvo)
     ::
     ?-    -.unto
         %raw-fact  ~|([%gall-raw-req wire] !!)
@@ -953,12 +1032,14 @@
         %&  ap-generic-take:app
         %|  ap-dozing-take:app
       ==
-    ?>  ?=([?(%gall %behn) %unto *] sign-arvo)
+    ?>  ?=([?(%gall %behn) ?(%unto %unto-v1) *] sign-arvo)
     =/  =ship  (slav %p i.t.t.t.wire)
     =/  other-agent  i.t.t.t.t.wire
     =/  prov=path  ?.(=(ship our) *path /gall/[other-agent])
     =/  =routes  [disclosing=~ attributing=[ship prov]]
-    =/  =unto  +>.sign-arvo
+    =/  unto=unto-v1
+      ?:  ?=(%unto-v1 +<.sign-arvo)  +>.sign-arvo
+      (unto-down +>.sign-arvo)
     ?:  ?=(%| -.agent.u.yoke)
       =/  blocked=(qeu blocked-move)
         =/  waiting  (~(get by blocked.state) dap)
@@ -988,7 +1069,7 @@
     ?:  =(~ blocked)
       =.  blocked.state  (~(del by blocked.state) dap)
       mo-core
-    =^  [=duct =routes blocker=(each deal unto)]  blocked
+    =^  [=duct =routes blocker=(each deal-v1 unto-v1)]  blocked
       ~(get to blocked)
     ::
     =/  =move
@@ -997,10 +1078,10 @@
       ?:  ?=(%| -.blocker)
         ::  agents signs
         ::
-        [%give %unto p.blocker]
+        [%give (unto-gift duct p.blocker)]
       ::  agent tasks
       ::
-      [%slip %g %deal sack dap p.blocker]
+      [%slip %g %deal-v1 sack dap p.blocker]
     $(moves [move moves])
   ::
   ++  mo-give-halts
@@ -1169,7 +1250,7 @@
     (ap-peek:app veb care path)
   ::
   ++  mo-apply
-    |=  [dap=term =routes =deal]
+    |=  [dap=term =routes deal=deal-v1]
     ^+  mo-core
     ?-    -.deal
         ?(%watch %watch-as %leave %poke)
@@ -1198,33 +1279,54 @@
         ?:  ?=(%| -.res)
           =/  ror  "gall: raw-poke vale fail :{(trip dap)} {<mark.deal>}"
           (mo-give %unto %poke-ack `[leaf+ror p.res])
-        (mo-apply-sure dap routes [%poke mark.deal p.res])
+        (mo-apply-sure dap routes [%poke mark.deal (vase-down p.res)])
       ==
     ::
         %poke-as
-      =/  =case       da+now
-      =/  =mars:clay  [p.cage mark]:deal
-      =/  mars-path   /[a.mars]/[b.mars]
-      =/  yok  (~(got by yokes.state) dap)
-      =/  =desk  q.beak:?>(?=(%live -.yok) yok)  ::TODO acceptable assertion?
-      =/  sky  (rof [~ ~] /gall %cc [our desk case] mars-path)
-      ?-    sky
-          ?(~ [~ ~])
-        =/  ror  "gall: poke cast fail :{(trip dap)} {<mars>}"
-        (mo-give %unto %poke-ack `[leaf+ror]~)
-      ::
-          [~ ~ *]
-        =+  !<(=tube:clay q.u.u.sky)
-        =/  res  (mule |.((tube q.cage.deal)))
-        ?:  ?=(%| -.res)
-          =/  ror  "gall: poke-as cast fail :{(trip dap)} {<mars>}"
-          (mo-give %unto %poke-ack `[leaf+ror p.res])
-        (mo-apply-sure dap routes [%poke mark.deal p.res])
-      ==
+      (mo-cast dap routes mark.deal p.cage.deal (vase-up q.cage.deal))
     ==
+  ::  +mo-cast: poke .dap with .vase, of mark .have, converted to .want
+  ::
+  ::    .vase is this kelvin's, as clay's conversions take.
+  ::
+  ++  mo-cast
+    |=  [dap=term =routes want=mark have=mark =vase]
+    ^+  mo-core
+    =/  =case       da+now
+    =/  =mars:clay  [have want]
+    =/  mars-path   /[a.mars]/[b.mars]
+    =/  yok  (~(got by yokes.state) dap)
+    =/  =desk  q.beak:?>(?=(%live -.yok) yok)  ::TODO acceptable assertion?
+    =/  sky  (rof [~ ~] /gall %cc [our desk case] mars-path)
+    ?-    sky
+        ?(~ [~ ~])
+      =/  ror  "gall: poke cast fail :{(trip dap)} {<mars>}"
+      (mo-give %unto %poke-ack `[leaf+ror]~)
+    ::
+        [~ ~ *]
+      =+  !<(=tube:clay q.u.u.sky)
+      =/  res  (mule |.((tube vase)))
+      ?:  ?=(%| -.res)
+        =/  ror  "gall: poke-as cast fail :{(trip dap)} {<mars>}"
+        (mo-give %unto %poke-ack `[leaf+ror p.res])
+      (mo-apply-sure dap routes [%poke want (vase-down p.res)])
+    ==
+  ::  +mo-handle-local-cast: a %poke-as from another vane, whose cage is
+  ::  this kelvin's: converted to the mark before it is made version 1's
+  ::
+  ++  mo-handle-local-cast
+    |=  [prov=path =ship agent=term want=mark =cage]
+    ^+  mo-core
+    =/  running  (~(get by yokes.state) agent)
+    ?.  ?&  ?=([~ %live *] running)
+            ?=(%& -.agent.u.running)
+            !(~(has by blocked.state) agent)
+        ==
+      (mo-handle-local prov ship agent (deal-down %poke-as want cage))
+    (mo-cast agent [disclosing=~ attributing=[ship prov]] want cage)
   ::
   ++  mo-apply-sure
-    |=  [dap=term =routes =deal]
+    |=  [dap=term =routes deal=deal-v1]
     ^+  mo-core
     =/  app  (ap-abed:ap dap routes)
     =.  app  (ap-apply:app deal)
@@ -1238,7 +1340,7 @@
   ::     for non-running agents; see +mo-do-flub)
   ::
   ++  mo-handle-local
-    |=  [prov=path =ship agent=term =deal]
+    |=  [prov=path =ship agent=term deal=deal-v1]
     ^+  mo-core
     ::
     =/  =routes  [disclosing=~ attributing=[ship prov]]
@@ -1289,14 +1391,14 @@
       (mo-give %done ~)
     =/  =wire  /sys/req/(scot %p ship)/[agent-name]
     ::
-    =/  =deal
+    =/  deal=deal-v1
       ?-  -.ames-request
         %m  [%raw-poke [mark noun]:ames-request]
         %l  [%watch-as [mark path]:ames-request]
         %s  [%watch path.ames-request]
         %u  [%leave ~]
       ==
-    (mo-pass wire %g %deal [ship our /] agent-name deal)
+    (mo-pass wire %g %deal-v1 [ship our /] agent-name deal)
   ::  +mo-do-flub: drop incoming pleas in %ames
   ::
   ::    (if the /gf system flow has been established, notify the other ship
@@ -1587,7 +1689,9 @@
           ?~  tac=(drop-resource:track res resource-deets.yoke)  ~
           `[%pass wire.res %arvo u.tac]
         ==
-      =^  maybe-frag  ap-core  (ap-ingest ~ |.([will fom:*agent]))
+      =/  w  agent-v1-live
+      =^  maybe-frag  ap-core
+        (ap-ingest ~ |.([(turn will card:w) fom:*agent-any]))
       ?~  maybe-frag  ap-core
       ::REVIEW  crash instead?
       %.  ap-core
@@ -1737,9 +1841,9 @@
     ::
     ::    "after the remote scry req handling, but before other card transforms"
     ::
-    +$  carp  $+  carp  (wind neet gift:agent)
+    +$  carp  $+  carp  (wind neet gift:agent:gall:v1)
     +$  real-neet  $+  real-neet
-      $%  [%agent [=ship name=term] task=$%(task:agent [%raw-poke =mark =noun])]
+      $%  [%agent [=ship name=term] task=$%(task:agent:gall:v1 [%raw-poke =mark =noun])]
           [%arvo task-user-v1]
           [%huck [=ship name=term] note-arvo=[%b %huck sign-arvo=[%gall %unto %kick ~]]]
       ==
@@ -1758,7 +1862,7 @@
           %slip  !!
       ::
           %give
-        =/  =gift:agent  p.card
+        =/  gift=gift:agent:gall:v1  p.card
         ?:  ?=(%kick -.gift)
           =/  ducts=(list duct)  (ap-ducts-from-paths paths.gift ship.gift)
           %+  turn  ducts
@@ -1771,7 +1875,7 @@
           [agent-duct %give %unto gift]~
         ::
         =/  ducts=(list duct)  (ap-ducts-from-paths paths.gift ~)
-        =/  =cage  cage.gift
+        =/  cage=cage:v1  cage.gift
         %-  zing
         %+  turn  ducts
         |=  =duct
@@ -1780,7 +1884,7 @@
           [%agent-giving-on-system-duct agent-name -.gift]
         =/  =mark  (~(gut by marks.yoke) duct p.cage)
         ?:  =(mark p.cage)
-          [duct %give %unto %fact cage]~
+          [duct %give (unto-gift duct %fact cage)]~
         =/  =mars:clay  [p.cage mark]
         =/  =case       da+now
         =/  bek=beak    [our q.beak.yoke case]
@@ -1793,11 +1897,12 @@
         ::
             [~ ~ *]
           =+  !<(=tube:clay q.u.u.sky)
-          =/  res  (mule |.((tube q.cage)))
+          =/  vax  (vase-up q.cage)
+          =/  res  (mule |.((tube vax)))
           ?:  ?=(%| -.res)
             %-  (slog leaf+"watch-as fact conversion failure" p.res)
             (ap-kill-up-slip duct)
-          [duct %give %unto %fact b.mars p.res]~
+          [duct %give (unto-gift duct %fact b.mars (vase-down p.res))]~
         ==
       ::
           %pass
@@ -1855,7 +1960,7 @@
           ?-  -.neet
             %huck   note-arvo.neet
               %agent
-            [%g %deal [our ship.neet prov] name.neet task.neet]
+            [%g %deal-v1 [our ship.neet prov] name.neet task.neet]
           ::
               %arvo
             ?-  +.neet
@@ -1986,7 +2091,7 @@
     ++  ap-agent-core
       ?>  ?=(%& -.agent.yoke)
       ?>  ?=(%agent-v1 -.p.agent.yoke)
-      ~(. fom.p.agent.yoke ap-construct-bowl)
+      ~(. fom.p.agent.yoke (bowl:(vez zuv.yoke) ap-construct-bowl))
     ::  +ap-ducts-from-paths: get ducts subscribed to paths
     ::
     ++  ap-ducts-from-paths
@@ -2021,7 +2126,7 @@
     ::  +ap-apply: apply effect.
     ::
     ++  ap-apply
-      |=  =deal
+      |=  deal=deal-v1
       ^+  ap-core
       ?-  -.deal
         %watch-as  (ap-subscribe-as +.deal)
@@ -2087,7 +2192,7 @@
     ::  +ap-give: return result.
     ::
     ++  ap-give
-      |=  =gift:agent  ::TODO  make like +ap-pass if ever called with other than %kick
+      |=  gift=gift:agent:gall:v1  ::TODO  make like +ap-pass if ever called with other than %kick
       (ap-move (ap-from-internal %give gift))
     ::  +ap-pass: request action as if the agent did it
     ::
@@ -2132,9 +2237,7 @@
     ::
     ++  ap-reinstall
       ~/  %ap-reinstall
-      ::  .zov: the kelvin of the agent being replaced, which its state is in
-      ::
-      |=  [=agent-any zov=@ud]
+      |=  =agent-any
       ^+  ap-core
       ::  sanity check, .inflating should only contain entries for the
       ::  duration of this arm
@@ -2144,14 +2247,10 @@
           ?>(=(~ inflating) .)
       ^+  ap-core
       ~>  %spin.[(crip "on-save/{<agent-name>}")]
-      =/  old-state=vase
+      =/  old-state=vase:h136
         ?:  ?=(%& -.agent.yoke)
           on-save:ap-agent-core
         state.p.agent.yoke
-      ::  the new agent takes the state in its own kelvin (see +vez)
-      ::
-      =?  old-state  !=(zov zuv.yoke)
-        (load:(vez zuv.yoke) (save:(vez zov) old-state))
       ::  allowed resources by granted permissions
       ::
       =/  perms  peg:(~(gut by perms.state) q.beak.yoke [peg=~ peq=~])
@@ -2376,12 +2475,9 @@
     ::
     ++  ap-poke
       ~/  %ap-poke
-      |=  =cage
+      |=  cage=cage:v1
       ^+  ap-core
       ~>  %spin.[(crip "on-poke/{<agent-name>}")]
-      ::  the poke is in the live kelvin; the agent takes its own (see +vez)
-      ::
-      =.  cage  (poke:(vez zuv.yoke) cage)
       =^  maybe-frag  ap-core
         %+  ap-ingest  %poke-ack  |.
         (on-poke:ap-agent-core cage)
@@ -2389,14 +2485,12 @@
     ::  +ap-error: pour error.
     ::
     ++  ap-error
-      |=  [=frag:agent =call:agent]
+      |=  [=frag:agent call=call-in]
       ^+  ap-core
       ~>  %spin.[(crip "on-fail/{<agent-name>}")]
       =/  form  |=(=tank [%rose [~ "! " ~] tank ~])
       =^  maybe-frag  ap-core
         %+  ap-ingest  ~  |.
-        ::  the call is in the live kelvin; the agent takes its own (see +vez)
-        ::
         %+  on-fail:ap-agent-core
           frag(tang (turn tang.frag form))
         (call:(vez zuv.yoke) call)
@@ -2480,7 +2574,7 @@
     ::  +ap-specific-take: specific take.
     ::
     ++  ap-specific-take
-      |=  [=wire =unto]
+      |=  [=wire unto=unto-v1]
       ^+  ap-core
       ~|  wire=wire
       ?>  ?=([%out @ @ *] wire)
@@ -2490,12 +2584,12 @@
       =/  agent-wire  t.t.t.wire
       =/  nonce=@  0
       ::
-      =^  =sign:agent  ap-core
+      =^  sign=sign:agent:gall:v1  ap-core
         ?.  ?=(%raw-fact -.unto)
           [unto ap-core]
         =/  =case  da+now
         ?:  ?=(%spider agent-name)
-          :-  [%fact mark.unto `vase`[%noun noun.unto]]
+          :-  [%fact mark.unto `vase:h136`[%noun noun.unto]]
           ap-core
         =/  sky  (rof [~ ~] /gall %cb [our q.beak.yoke case] /[mark.unto])
         ?.  ?=([~ ~ *] sky)
@@ -2505,7 +2599,7 @@
         =/  res  (mule |.((vale:dais noun.unto)))
         ?:  ?=(%| -.res)
           (mean leaf+"gall: ames vale fail {<mark.unto>}" p.res)
-        :-  [%fact mark.unto p.res]
+        :-  [%fact mark.unto (vase-down p.res)]
         ap-core
       |^  ^+  ap-core
           ::  %poke-ack has no nonce; ingest directly
@@ -2538,10 +2632,7 @@
       ++  sub-key  [agent-wire dock]
       ++  ingest
         ~>  %spin.[(crip "on-agent/{<agent-name>}")]
-        ::  the sign is in the live kelvin; the agent takes its own (see +vez)
-        ::
-        =/  sin=sign:agent  (sign:(vez zuv.yoke) sign)
-        (ap-ingest ~ |.((on-agent:ap-agent-core agent-wire sin)))
+        (ap-ingest ~ |.((on-agent:ap-agent-core agent-wire sign)))
       ++  error
         |=  [=frag:agent =tank]
         %+  ap-error
@@ -2625,7 +2716,7 @@
     ::  +ap-install: install wrapper.
     ::
     ++  ap-install
-      |=  old-agent-state=(unit vase)
+      |=  old-agent-state=(unit vase:h136)
       ^-  [(unit frag:agent) _ap-core]
       ::
       =^  maybe-frag  ap-core  (ap-upgrade-state old-agent-state)
@@ -2642,7 +2733,7 @@
     ::
     ++  ap-upgrade-state
       ~/  %ap-upgrade-state
-      |=  maybe-vase=(unit vase)
+      |=  maybe-vase=(unit vase:h136)
       ^-  [(unit frag:agent) _ap-core]
       ~>  %spin.[(crip "on-init/{<agent-name>}")]
       ::
@@ -2695,7 +2786,7 @@
       ^-  (list move)
       ::
       =/  =sack  [our our /gall/[agent-name]]
-      :~  [duct %slip %g %deal sack agent-name %leave ~]
+      :~  [duct %slip %g %deal-v1 sack agent-name %leave ~]
           [duct %give %unto %kick ~]
       ==
     ::  +ap-kill-down: 2-sided kill from subscriber side
@@ -2792,11 +2883,11 @@
     ::    safely.
     ::
     ++  ap-mule
-      |=  run=_^?(|.(*step:agent))
-      ^-  (each step:agent tang)
+      |=  run=_^?(|.(*step:agent:gall:v1))
+      ^-  (each step:agent:gall:v1 tang)
       =/  res  (mock [run %9 2 %0 1] (ap-look rof [~ ~] /gall/[agent-name]))
       ?-  -.res
-        %0  [%& !<(step:agent [-:!>(*step:agent) p.res])]
+        %0  [%& !<(step:agent:gall:v1 [-:!>(*step:agent:gall:v1) p.res])]
         %1  =+  p=((soft path) p.res)
             [%| ?~(p >p.res< (smyt u.p)) ~]
         %2  [%| p.res]
@@ -2804,17 +2895,12 @@
     ::  +ap-mule-peek: same as +ap-mule but for (unit (unit cage))
     ::
     ++  ap-mule-peek
-      |=  run=_^?(|.(*(unit (unit cage))))
+      |=  run=_^?(|.(*(unit (unit cage:v1))))
       ^-  (each (unit (unit cage)) tang)
       =/  res  (mock [run %9 2 %0 1] (ap-look rof [~ ~] /gall/[agent-name]))
       ?-    -.res
           %0
-        ::  (unit (unit cage)) has the same noun layout in every kelvin, so
-        ::  labeling it with the live type is enough.  for an agent of the
-        ::  previous kelvin, only the $type inside the cage's vase is in
-        ::  that kelvin, so convert that one to the live kelvin's.
-        ::
-        =/  out  !<((unit (unit cage)) [-:!>(*(unit (unit cage))) p.res])
+        =/  out  !<((unit (unit cage:v1)) [-:!>(*(unit (unit cage:v1))) p.res])
         [%& (peek:(vez zuv.yoke) out)]
       ::
         %1  =+  p=((soft path) p.res)
@@ -2883,20 +2969,21 @@
     ::    rest of the moves.
     ::
     ++  ap-ingest
-      |=  [ack=?(%poke-ack %watch-ack ~) run=_^?(|.(*step:agent))]
+      |=  [ack=?(%poke-ack %watch-ack ~) run=_^?(|.(*step:agent:gall:v1))]
       ^-  [(unit frag:agent) _ap-core]
       ::  if agent tried doing something without permission,
       ::  we must never persist the .run result
       ::
-      =/  result=(each step:agent frag:agent)
-        =/  res  (ap-mule run)
-        ::  the agent's cards, in the live kelvin (see +vez).  a card that
-        ::  can't be converted fails the agent, as a crash would.
+      =/  result=(each [(list card:agent:gall:v1) form:agent:gall:v1] frag:agent)
+        =/  ran  (ap-mule run)
+        ::  the agent's cards, converted (see +vez).  a card that can't be
+        ::  converted fails the agent, as a crash would.
         ::
-        =?  res  ?=(%& -.res)
-          =/  caz  (mule |.((cards:(vez zuv.yoke) -.p.res)))
+        =/  res=(each [(list card:agent:gall:v1) form:agent:gall:v1] tang)
+          ?:  ?=(%| -.ran)  ran
+          =/  caz  (mule |.((check:(vez zuv.yoke) -.p.ran)))
           ?:  ?=(%| -.caz)  caz
-          [%& p.caz +.p.res]
+          [%& p.caz +.p.ran]
         ?-  -.res
           %|  |+[%crash p.res]
         ::
@@ -2905,7 +2992,7 @@
             ?:  -.allowed  res
             |+[%perms p.allowed]
           ?:  =(%base q.beak.yoke)  [%& ~]
-          %^  cres-tang:guard  our
+          %^  (cres-tang-of:guard v1)  our
             peg:(~(gut by perms.state) q.beak.yoke [peg=~ peq=~])
           -.p.res
         ==
@@ -2933,7 +3020,7 @@
     ::
     ++  ap-handle-result
       ~/  %ap-handle-result
-      |=  result=step:agent
+      |=  result=[(list card:agent:gall:v1) form:agent:gall:v1]
       ^-  [(list move) _ap-core]
       =.  agent.yoke      &+[%agent-v1 +.result]
       ::TODO  if we filter out "duplicate resource creation" cards here,
@@ -2944,7 +3031,7 @@
       =^  caz  boat.yoke  (ap-handle-peers-tracking caz)
       =.  caz             (skip caz ap-redundant)
       =^  caz  ap-core    (ap-handle-peers-transforms caz)
-      =^  fex  ap-core    (ap-handle-sky caz)
+      =^  fex  ap-core    (ap-handle-sky (cards:(vez zuv.yoke) caz))
       ::NOTE  hacky, mb do +uni:by with og-deets
       =/  moves           (zing (turn fex ap-from-internal(resource-deets.yoke og-deets)))
       ::TODO  why +ap-handle-kicks here, on .moves? those only result from
@@ -2958,7 +3045,7 @@
     ::      resource's tracking, which will prevent it from being reinflated
     ::
     ++  ap-redundant
-      |=  =card:agent
+      |=  card=card:agent:gall:v1
       ^-  ?  ::  drop y/n
       ?:  =(~ inflating)  |
       =;  res=$@(~ (each arvo-resource [=wire =dock]))
@@ -2967,7 +3054,7 @@
       |-
       ?+  card  ~
           [%pass * %arvo *]
-        =+  res=(card-resource:track card)
+        =+  res=((card-resource-of:track v1) card)
         ?.  ?=([%| *] res)  ~
         &+[p.card res.res]
       ::
@@ -2981,9 +3068,9 @@
     ::  +ap-handle-resources: track resources created/used by the agent
     ::
     ++  ap-handle-resources
-      =|  out=(list card:agent)
+      =|  out=(list card:agent:gall:v1)
       =|  dol=(unit desk)
-      |=  caz=(list card:agent)
+      |=  caz=(list card:agent:gall:v1)
       ^+  [out yoke]  ::NOTE  just .resources and .resource-deets, should unify those
       ?~  caz  [(flop out) yoke]
       ?.  ?=([%pass *] i.caz)
@@ -3002,7 +3089,7 @@
         $(caz t.caz, out [cad out])
       ::
       =/  $@(~ [add=$@(? resource-deet) res=_+:*arvo-resource])
-        (card-resource:track i.caz)
+        ((card-resource-of:track v1) i.caz)
       ?~  -  $(caz t.caz, out [cad out])
       ?:  |(?=(^ add) add)
         ::  drop cards that would create duplicate resources
@@ -3052,7 +3139,7 @@
     ::
     ++  ap-handle-sky
       =|  fex=(list carp)
-      |=  caz=(list card:agent)
+      |=  caz=(list card-in)
       ^+  [fex ap-core]
       ?~  caz  [(flop fex) ap-core]
       ?-  i.caz
@@ -3096,12 +3183,12 @@
     ::  transformed, and nonces incremented)
     ::
     ++  ap-handle-peers-tracking
-      |=  cards=(list card:agent)
+      |=  cards=(list card:agent:gall:v1)
       ^+  [cards boat.yoke]
       =-  [(flop out) boat]
       %+  roll  cards
       =|  dol=(unit desk)
-      |=  [=card:agent out=(list card:agent) boat=_boat.yoke]
+      |=  [card=card:agent:gall:v1 out=(list card:agent:gall:v1) boat=_boat.yoke]
       ^+  [out boat]
       ?.  ?=([%pass *] card)  [[card out] boat]
       ?:  ?=([%dole *] q.card)
@@ -3120,7 +3207,7 @@
       ::
           [%agent * ?(%watch %watch-as) *]
         =/  =wire  p.card
-        =/  [=dock =task:agent:gall]  [[ship name] task]:q.card
+        =/  [=dock task=task:agent:gall:v1]  [[ship name] task]:q.card
         ?:  (~(has by boat) wire dock)
           %.  [out boat]
           %-  slog
@@ -3135,13 +3222,13 @@
     ::  +ap-handle-peers-transforms: add nonces to subs' wire and .boar
     ::
     ++  ap-handle-peers-transforms
-      |=  cards=(list card:agent)
-      ^-  [(list card:agent) _ap-core]
-      =|  new-cards=(list card:agent)
-      |-  ^-  [(list card:agent) _ap-core]
+      |=  cards=(list card:agent:gall:v1)
+      ^-  [(list card:agent:gall:v1) _ap-core]
+      =|  new-cards=(list card:agent:gall:v1)
+      |-  ^-  [(list card:agent:gall:v1) _ap-core]
       ?~  cards
         [(flop new-cards) ap-core]
-      =/  =card:agent
+      =/  card=card:agent:gall:v1
         ?.  ?=([%pass * %dole *] i.cards)  i.cards
         i.cards(q rote.q.i.cards)
       ?+  card  $(cards t.cards, new-cards [card new-cards])
@@ -3163,7 +3250,7 @@
       ::
           [%pass * %agent * ?(%watch %watch-as) *]
         =/  =wire  p.card
-        =/  [=dock =task:agent:gall]  [[ship name] task]:q.card
+        =/  [=dock task=task:agent:gall:v1]  [[ship name] task]:q.card
         ::TODO  should catch duplicate subs earlier
         ?<  (~(has by boar.yoke) wire dock)
         ::NOTE  0-check guards against pre-release bug
@@ -3191,7 +3278,7 @@
   ~|  [%gall-call-failed duct hic]
   =/  =task  ((harden task) hic)
   =/  prov=path
-    ?:  ?=(%deal -.task)
+    ?:  ?=(?(%deal %deal-v1) -.task)
       ?.(=(p.p.task our) *path r.p.task)
     ?.  ?&  ?=([^ *] duct)
             ?=  $?  %ames  %behn  %clay
@@ -3209,8 +3296,12 @@
     =+  ;;([dap=@tas =^duct] id.task)
     mo-abet:(mo-handle-sys-clog:mo-core duct dap)
       ::
-      %deal
-    =/  [=sack =term =deal]  [p q r]:task
+      ?(%deal %deal-v1)
+    =/  [=sack =term]  [p q]:task
+    ?:  &(?=([%deal * * %poke-as *] task) =(q.sack our))
+      =<  mo-abet
+      (mo-handle-local-cast:mo-core prov p.sack term [mark cage]:r.task)
+    =/  deal=deal-v1  ?:(?=(%deal-v1 -.task) r.task (deal-down r.task))
     ?.  =(q.sack our)
       ?>  =(p.sack our)
       mo-abet:(mo-send-foreign-request:mo-core q.sack term deal)
@@ -3275,13 +3366,14 @@
 ::  +load: recreate vane; note, only valid if called from pupa
 ::
 ++  load
-  |^  |=  old=$^([[%check =type] spore-any] spore-any)
+  |^  |=  old=$^([[%check type=type:h136] spore-any] spore-any)
       ~>  %spin.['load/gall']
       ?^  -.old
-        =/  t  -:!>(*agent)
+        =/  t  -:!>(*agent:gall:v1)
         ~|  %gall-api-change-protection
-        ?>  (~(nest ut t) & type.old)
-        ?>  (~(nest ut type.old) & t)
+        =/  o=type  (next-type:h136 type.old)
+        ?>  (~(nest ut t) & o)
+        ?>  (~(nest ut o) & t)
         $(old +.old)
       =?  old  ?=(%7 -.old)   (spore-7-to-8 +.old)
       =?  old  ?=(%8 -.old)   (spore-8-to-9 +.old)
@@ -3688,7 +3780,8 @@
       blocked-move
     ==
   ::
-  ::  +spore-19-to-20: type of type migration
+  ::  +spore-19-to-20: the state of 409's gall, whose agents and queued
+  ::  moves are in version 1's vases
   ::
   ++  spore-19-to-20
     |=  old=spore-19
@@ -3701,16 +3794,11 @@
       %-  ~(run by blocked.old)
       |=  q=(qeu blocked-move-18)
       ^-  (qeu blocked-move)
-      %-  ~(rep by q)
-      |=  [b=blocked-move-18 r=(qeu blocked-move)]
-      =;  n=blocked-move
-        (~(put to r) n)
-      :+  duct.b  routes.b
-      ?+  move.b  move.b
-        [%& %poke *]     move.b(cage.p (next-cage:a235 cage.p.move.b))
-        [%& %poke-as *]  move.b(cage.p (next-cage:a235 cage.p.move.b))
-        [%| %fact *]     move.b(cage.p (next-cage:a235 cage.p.move.b))
-      ==
+      %-  ~(gas to *(qeu blocked-move))
+      %+  turn  ~(tap to q)
+      |=  b=blocked-move-18
+      ^-  blocked-move
+      [duct.b routes.b move.b]
     ==
   ::  +spore-20-to-21: gall 2026 (resource tracking & userperms)
   ::
@@ -4000,9 +4088,10 @@
 ::  +stay: save without cache; temporarily suspend agents w/o resource cleanup
 ::
 ++  stay
-  ^-  [[%check type] spore-21]
-  :-  [%check -:!>(*agent)]
-  =;  eggs=(map term egg)  state(yokes eggs)
+  ^-  [[%check type:h136] spore-21]
+  :-  [%check (prev-type:h135 -:!>(*agent:gall:v1))]
+  =;  eggs=(map term egg)
+    state(yokes eggs)
   %-  ~(run by yokes.state)
   |=  =yoke
   ^-  egg

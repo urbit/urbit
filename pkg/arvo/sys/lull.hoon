@@ -3778,11 +3778,13 @@
         [%flub $@(~ [blocked=? dap=(unit term)])]       ::  refuse to take plea
         [%spur ~]                                       ::  ready to take plea
         [%unto p=unto]                                  ::
+        [%unto-v1 p=unto-v1]                            ::  from gall, to gall
     ==                                                  ::
   +$  task                                              ::  incoming request
     $~  [%vega ~]                                       ::
     $%  [%clog id=*]                                    ::  clog notification
         [%deal p=sack q=term r=deal]                    ::  full transmission
+        [%deal-v1 p=sack q=term r=deal-v1]              ::  from gall, to gall
         [%sear =ship]                                   ::  clear pending queues
         [%jolt =desk =dude]                             ::  deprecated
         [%idle =dude]                                   ::  suspend agent
@@ -3800,11 +3802,11 @@
         [%spew veb=(list verb)]                         ::  set verbosity
         [%sift dudes=(list dude)]                       ::  per agent
     ==                                                  ::
-  +$  bitt  bitt:gall:v1                                ::  incoming subs
-  +$  boat  boat:gall:v1                                ::  outgoing subs
+  +$  bitt  bitt:gall:v1-live                           ::  incoming subs
+  +$  boat  boat:gall:v1-live                           ::  outgoing subs
   +$  boar  (map [=wire =ship =term] nonce=@)           ::  and their nonces
   ::
-  +$  fans  fans:gall:v1
+  +$  fans  fans:gall:v1-live
   +$  plot
     $:  bob=(unit @ud)                                  ::  latest revision
         fan=fans
@@ -3823,14 +3825,16 @@
         [%plot p=(unit plot) q=(map @ta farm)]
     ==
   ::
-  +$  arvo-resource  arvo-resource:gall:v1
-  +$  resource-deet  resource-deet:gall:v1
+  +$  arvo-resource  arvo-resource:gall:v1-live
+  +$  resource-deet  resource-deet:gall:v1-live
   ::
   ++  track  ::  resource tracking utils
     |%
     +$  resource-deets  (map arvo-resource resource-deet)
-    ++  card-resource
-      |=  =card:agent
+    ++  card-resource  (card-resource-of v1-live)
+    ++  card-resource-of
+      |*  m=_v1
+      |=  card=card:agent:gall:m
       ^-  $@(~ [add=$@(? resource-deet) res=_+:*arvo-resource])
       ?.  ?=([%pass * %arvo *] card)  ~
       =*  task  +.q.card
@@ -3970,7 +3974,7 @@
             resources=(set arvo-resource)
             resource-deets=(map arvo-resource resource-deet)
             code=~
-            old-state=[%| clean=? state=vase]
+            old-state=[%| clean=? state=vase:h136]
             =beak
             zuv=@ud  ::  agent's zuse kelvin (=zuse for native agents)
             marks=(map duct mark)
@@ -4024,8 +4028,10 @@
             =bitt
             =boat
             =boar
+            resources=(set arvo-resource:gall:v1)
+            resource-deets=(map arvo-resource:gall:v1 resource-deet:gall:v1)
             code=~
-            old-state=[%| vase]
+            old-state=[%| vase:h136]
             =beak
             marks=(map duct mark)
             sky=farm
@@ -4034,16 +4040,16 @@
             gem=(jug coop [path page])
     ==  ==
   ::
-  +$  bowl  bowl:gall:v1                                ::  standard app state
-  +$  dude  dude:gall:v1                                ::  server identity
-  +$  gill  gill:gall:v1                                ::  general contact
+  +$  bowl  bowl:gall:v1-live                           ::  standard app state
+  +$  dude  dude:gall:v1-live                           ::  server identity
+  +$  gill  gill:gall:v1-live                           ::  general contact
   ::
-  +$  dash  dash:gall:v1
-  +$  cash  cash:gall:v1
+  +$  dash  dash:gall:v1-live
+  +$  cash  cash:gall:v1-live
   ::
-  +$  perm  perm:gall:v1
-  +$  perm-gall  perm-gall:gall:v1
-  +$  perm-arvo  perm-arvo:gall:v1
+  +$  perm  perm:gall:v1-live
+  +$  perm-gall  perm-gall:gall:v1-live
+  +$  perm-arvo  perm-arvo:gall:v1-live
   ::
   +$  load  (map desk pack)                             ::  loadout
   +$  pack                                              ::
@@ -4067,32 +4073,53 @@
     $%  [%raw-fact =mark =noun]
         sign:agent
     ==
+  ::  $deal-v1, $unto-v1: the same, in version 1's vases: what gall passes
+  ::  itself when one agent talks to another, so that nothing is converted
+  ::
+  +$  deal-v1
+    $%  [%raw-poke =mark =noun]
+        task:agent:gall:v1
+    ==
+  +$  unto-v1
+    $%  [%raw-fact =mark =noun]
+        sign:agent:gall:v1
+    ==
   ::  TODO: add more flags?
   ::
-  +$  verb  verb:gall:v1
-  +$  coop  coop:gall:v1
+  +$  verb  verb:gall:v1-live
+  +$  coop  coop:gall:v1-live
   ::
   ::  userspace api: version 1, frozen in +v1
   ::
-  +$  task-user-v1  task-user-v1:gall:v1
-  +$  task-namespace-v1  task-namespace-v1:gall:v1
-  +$  gift-user-v1  gift-user-v1:gall:v1
+  +$  task-user-v1  task-user-v1:gall:v1-live
+  +$  task-namespace-v1  task-namespace-v1:gall:v1-live
+  +$  gift-user-v1  gift-user-v1:gall:v1-live
   ::  +agent: app core
   ::
-  ++  agent  agent:gall:v1
+  ++  agent  agent:gall:v1-live
   ::
-  ::  +v1: version 1 of the agent API, frozen
+  ::  +v1: version 1 of the agent API, frozen, in hoon 136's vases
   ::
-  ::    every type an agent or thread of version 1 sees, defined against
-  ::    arvo only, so that a change elsewhere in lull fails gall's build
-  ::    instead of changing it.  gall's agent types and +rand's are aliases
-  ::    of these.
+  ::    gall runs every agent as this.  +v1-live is the same API with this
+  ::    kelvin's vases, which agents compiled here are written against;
+  ::    /lib/to-agent-v1 converts between them.  gall's agent types and
+  ::    +rand's are aliases of +v1-live.
   ::
-  ++  v1
-    =>  ..part
+  ++  v1  (model-v1 vase:h136)
+  ++  v1-live  (model-v1 vase)
+  ::  +model-v1: every type an agent or thread of version 1 sees, with
+  ::  vases of type .vase
+  ::
+  ::    defined against arvo only, so that a change elsewhere in lull fails
+  ::    gall's build instead of changing it.
+  ::
+  ++  model-v1
+    |*  vase=mold
+    =>  [vase=vase ..part]
     |%
     ::  shared
     ::
+    +$  cage  (cask vase)
     +$  deco  ?(~ %bl %br %un)                              ::  text decoration
     +$  life  @ud                                           ::  ship key revision
     +$  rift  @ud                                           ::  ship continuity
@@ -4950,7 +4977,7 @@
   ::  +agent-any: an agent of a version this gall runs, by its tag; only
   ::  version 1 (see +v1)
   ::
-  +$  agent-any  $%(agent)
+  +$  agent-any  $%(agent:gall:v1)
   ::
   ++  guard  ::  perm check utils
     |%
@@ -4965,20 +4992,29 @@
         [(end 3 view) `(rsh 3 view)]
       (have pes [%reads vane care `q.beam s.beam])
     ::
-    ++  cres
-      |=  [our=ship pes=(set perm) caz=(list card:agent)]
-      ^-  ?
-      (levy caz (cury (cury cred our) pes))
+    ::  +cres, +cres-tang, +cred, +must: for cards of version 1 with this
+    ::  kelvin's vases.  the -of arms take either instance of the model.
     ::
-    ++  cres-tang  ::  +cres with trace
-      |=  [our=ship pes=(set perm) caz=(list card:agent)]
+    ++  cres       (cres-of v1-live)
+    ++  cres-tang  (cres-tang-of v1-live)
+    ++  cred       (cred-of v1-live)
+    ++  must       (must-of v1-live)
+    ++  cres-of
+      |*  m=_v1
+      |=  [our=ship pes=(set perm) caz=(list card:agent:gall:m)]
+      ^-  ?
+      (levy caz (cury (cury (cred-of m) our) pes))
+    ::
+    ++  cres-tang-of  ::  +cres with trace
+      |*  m=_v1
+      |=  [our=ship pes=(set perm) caz=(list card:agent:gall:m)]
       ^-  (each ~ tang)
       =;  trace=tang
         ?~  trace  [%.y ~]
         [%.n trace]
       %+  roll  caz
-      |=  [=card:agent trace=tang]
-      =/  per=$^((each ~ tank) (lest perm))  (must our card)
+      |=  [card=card:agent:gall:m trace=tang]
+      =/  per=$^((each ~ tank) (lest perm))  ((must-of m) our card)
       ?@  -.per
         ?:  ?=([%.n %leaf *] per)  [p.per trace]
         trace
@@ -4988,10 +5024,11 @@
       ?:  (have pes perm)  ~
       `leaf+"guard: missing permission: {<perm>}"
     ::
-    ++  cred  ::  userspace permission check
-      |=  [our=ship pes=(set perm) =card:agent]
+    ++  cred-of  ::  userspace permission check
+      |*  m=_v1
+      |=  [our=ship pes=(set perm) card=card:agent:gall:m]
       ^-  ?
-      =/  per  (must our card)
+      =/  per  ((must-of m) our card)
       ?@  -.per  -.per
       (levy `(list perm)`per (cury have pes))
     ::
@@ -5073,12 +5110,13 @@
       ?.  =(i.req i.per)  |
       $(req t.req, per t.per)
     ::
-    ++  must  ::  perm required for card
-      |=  [our=ship =card:agent]
+    ++  must-of  ::  perm required for card
+      |*  m=_v1
+      |=  [our=ship card=card:agent:gall:m]
       ^-  $^((each ~ tank) (lest perm))  ::  always/never allowed with trace, or lest perm
       ::TODO  do not require any perms for resource cleanup tasks
       =/  trace
-        |=  [task=task-user-v1 =tape]
+        |=  [task=task-user-v1:gall:m =tape]
         :-  %leaf
         "guard: can't resolve {<-.task>} {<;;(@tas -.+.task)>} to permission {tape}"
       ::
@@ -5086,7 +5124,7 @@
           %give  [%.y ~]
           %slip  $(card [%pass / p.card])
           %pass
-        =/  =note:agent  q.card
+        =/  note=note:agent:gall:m  q.card
         ?-  -.note
             %agent
           ?.  =(our ship.note)  [%fling ~]~
@@ -5097,7 +5135,7 @@
             ?(%poke %poke-as)  [%write `name.note]~
           ==
             %arvo
-          =/  task=task-user-v1  +.note
+          =/  task=task-user-v1:gall:m  +.note
           ?-  -.task
               %ames
             ^-  $^((each ~ tank) (lest perm))
@@ -5361,6 +5399,12 @@
         (keen-to-resource ken.e &)
       =/  pen-res=[res=(set arvo-resource) dets=(map arvo-resource resource-deet)]
         (keen-to-resource pen.e |)
+      =/  dets=(map arvo-resource resource-deet)
+        %-  ~(run by resource-deets.e)
+        |=  d=resource-deet:gall:v1
+        ^-  resource-deet
+        ?.  ?=([%khan %thread %& *] d)  d
+        d(q.p.result (next-vase:h136 q.p.result.d))
       =,  e
       :*  %live
           control-duct
@@ -5370,12 +5414,12 @@
           bitt
           boat
           boar
-          resources=(~(uni in res.ken-res) res.pen-res)
-          resource-deets=(~(uni by dets.ken-res) dets.pen-res)
+          resources=(~(uni in (~(uni in resources) res.ken-res)) res.pen-res)
+          resource-deets=(~(uni by (~(uni by dets) dets.ken-res)) dets.pen-res)
           code
           [%| clean=| +.old-state]  ::REVIEW  clean
           beak
-          zuv=0  ::  agents migrated from develop are native (treated as =zuse)
+          zuv=0  ::  set when the agent is rebuilt
           marks
           sky
           gem
@@ -5385,7 +5429,26 @@
       |=  e=egg-16
       ^-  egg-20
       ?.  ?=(%live -.e)  e
-      e(+.old-state (next-vase:h136 +.old-state.e))
+      =,  e
+      :*  %live
+          control-duct
+          run-nonce
+          sub-nonce
+          stats
+          bitt
+          boat
+          boar
+          resources=~
+          resource-deets=~
+          code
+          old-state
+          beak
+          marks
+          sky
+          ken
+          pen
+          gem
+      ==
     ::
     ++  egg-15-to-16
       |=  e=egg-15
@@ -6046,16 +6109,16 @@
   |%
   ::  the types of threads are version 1's (see +v1:gall)
   ::
-  +$  card  card:rand:v1:gall
-  +$  task-user-v1  task-user-v1:rand:v1:gall
-  +$  note  note:rand:v1:gall
-  +$  input  input:rand:v1:gall
-  +$  error  error:rand:v1:gall
-  +$  strand-input  strand-input:rand:v1:gall
-  +$  tid  tid:rand:v1:gall
-  +$  bowl  bowl:rand:v1:gall
-  ++  strand-output-raw  strand-output-raw:rand:v1:gall
-  ++  strand-form-raw  strand-form-raw:rand:v1:gall
+  +$  card  card:rand:v1-live:gall
+  +$  task-user-v1  task-user-v1:rand:v1-live:gall
+  +$  note  note:rand:v1-live:gall
+  +$  input  input:rand:v1-live:gall
+  +$  error  error:rand:v1-live:gall
+  +$  strand-input  strand-input:rand:v1-live:gall
+  +$  tid  tid:rand:v1-live:gall
+  +$  bowl  bowl:rand:v1-live:gall
+  ++  strand-output-raw  strand-output-raw:rand:v1-live:gall
+  ++  strand-form-raw  strand-form-raw:rand:v1-live:gall
   ::
   ::  Abort strand computation with error message
   ::

@@ -1,5 +1,6 @@
 ::  gall nonce subscription tests
 ::
+/+  to-agent-v1
 /+  test
 /=  gall-raw   /sys/vane/gall
 =/  gall       (gall-raw ~dev)  ::  intentionally shadow for new types
@@ -127,7 +128,7 @@
       |=  [a=arm b=vase]
       ^-  (list card:agent:gall)
       (murn (~(get ja j) a) |=(f=fec (f b)))
-    :-  %agent-v1
+    %-  to-agent-v1
     ^-  form:agent:gall
     |_  =bowl:gall
     +*  this  .
@@ -188,7 +189,7 @@
   :: [%& moz state]
 ::
 ++  do-load
-  |=  agents=(list [dude:gall agent:gall])
+  |=  agents=(list [dude:gall agent-any:gall])
   =/  m  (mare (list move:gall))
   ^-  form:m
   |=  s=state
@@ -199,7 +200,7 @@
               :^  [our.g %desk da+now.g]  zuse  [[[%super ~] ~ ~] ~]
               %-  my
               %+  turn  agents
-              |=  [=dude:gall =agent:gall]
+              |=  [=dude:gall agent=agent-any:gall]
               ^-  (pair dude:gall vase)
               [dude !>(agent)]
             =/  =load:gall  (my [%desk pack]~)
@@ -371,7 +372,7 @@
 ++  gall-deal
   |=  [agent=dude:gall task-agent=task:agent:gall]
   ^-  task:gall
-  [%deal [~dev ~dev /gall/desk] agent task-agent]
+  [%deal-v1 [~dev ~dev /gall/desk] agent (task:agent-v1-live task-agent)]
 ::
 ::  tests
 ::
@@ -460,7 +461,7 @@
     ==
   ::
   ::  reload %mock with changes
-  =/  =agent:gall
+  =/  agent=agent-any:gall
     %-  make:mock
     [%on-fail |=(* ~)]~
   ;<  moz-load=(list move:gall)  bind:m  (do-load [[%agent-a easy:mock] [%mock agent] ~])

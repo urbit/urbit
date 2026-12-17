@@ -1,4 +1,5 @@
 /-  spider
+/+  to-agent-v1
 /+  libstrand=strand, default-agent, verb, server, dbug
 =,  strand=strand:libstrand
 ~%  %spider-top  ..part  ~
@@ -127,7 +128,7 @@
   ==
 --
 ::
-:-  %agent-v1
+%-  to-agent-v1
 %-  agent:dbug
 ^-  form:agent:gall
 =|  =state
@@ -566,10 +567,10 @@
     ::  +agent-v1 in zuse)
     ::
     =/  ted=*  q:!<(vase q.r.u.riot)
-    =/  v1  ~(. agent-v1 down.u.pre up.u.pre)
+    =/  w  (agent-v1 v1-live:gall v1:gall vase-down vase-up)
     :-  %&
     |=  arg=vase
-    (shed:v1 (slum ted (down.u.pre arg)))
+    (shed:w (slum ted (vase-down arg)))
   ?:  ?=(%| -.maybe-thread)
     (thread-fail-not-running tid %thread-not-thread ~)
   (slam-thread yarn p.maybe-thread)

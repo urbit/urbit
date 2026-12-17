@@ -1,5 +1,6 @@
 ::  gall 2026 resource tracking tests
 ::
+/+  to-agent-v1
 /+  test
 /=  gall-raw   /sys/vane/gall
 =/  gall       (gall-raw ~dev)  ::  intentionally shadow for new types
@@ -124,7 +125,7 @@
       |=  [a=arm b=vase]
       ^-  (list card:agent:gall)
       (murn (~(get ja j) a) |=(f=fec (f b)))
-    :-  %agent-v1
+    %-  to-agent-v1
     ^-  form:agent:gall
     |_  =bowl:gall
     +*  this  .
@@ -179,7 +180,7 @@
   :: [%& moz state]
 ::
 ++  do-load
-  |=  [=dude:gall =agent:gall super=(each ~ (set perm:gall))]
+  |=  [=dude:gall agent=agent-any:gall super=(each ~ (set perm:gall))]
   %-  do
   |=  g=_(g:*state)
   ::NOTE  %desk is a desk name, shows up provenance path of a2a %deals
@@ -310,11 +311,10 @@
     (expect-eq:test !>(-.move) !>(%pass))
   ?.  ?=([%use @ @ %out @ @ %echo ~] p.move)
     (expect-eq:test !>(p.move) !>(`wire`/use/some-dude/some-nonce/out/some-ship/some-name/echo))
-  ?.  ?=([%g %deal * * %poke *] q.move)
-    %+  expect-eq:test  !>(q.move)
-    !>([%g %deal *sack:gall %mock %poke `cage`[%noun vase]])
+  ?.  ?=([%g %deal-v1 * * %poke *] q.move)
+    (expect-eq:test !>(q.move) !>(%a-deal-v1-poke))
   ?>  ?=([%poke *] r.q.move)
-  (expect-eq:test q.cage.r.q.move vase)
+  (expect-eq:test (vase-up q.cage.r.q.move) vase)
 ::
 ++  ex-on-arvo
   |=  [=wire gift=gift-user-v1:gall]
@@ -1006,7 +1006,7 @@
         (ex-move ~[/sysduct] %pass gall-wire-e [%e %disconnect /x])
         (ex-move ~[/sysduct] %pass gall-wire-c [%c %warp ~zod %desk ~])
         (ex-move ~[/sysduct] %pass gall-wire-b [%b %rest ~2345.6.7])
-        (ex-move ~[/sysduct] %pass gall-wire-a [%g %deal [~dev ~fun /gall/desk] %bar %leave ~])  ::TODO  deal constructor
+        (ex-move ~[/sysduct] %pass gall-wire-a [%g %deal-v1 [~dev ~fun /gall/desk] %bar %leave ~])  ::TODO  deal constructor
     ==
   ::TODO  test that resources still tracked
   ;<  y=yoke:gall  bind:m  (get-yoke %mock)
@@ -1025,9 +1025,9 @@
         (ex-move ~[/sysduct] %pass gall-wire-e [%e %connect /x %dude])
         (ex-move ~[/sysduct] %pass gall-wire-c [%c %warp ~zod %desk ~ rave])
         (ex-move ~[/sysduct] %pass gall-wire-b [%b %wait ~2345.6.7])
+        (ex-on-agent /agent/wire %kick ~)
         (ex-on-arvo /agent/wire [%iris %http-response %cancel ~])
         (ex-on-arvo /agent/wire [%lick %soak /mysocket %disconnect ~])
-        (ex-on-agent /agent/wire %kick ~)
     ==
   (pure:m ~)
 ::
@@ -1391,7 +1391,7 @@
   ;<  ~  bind:m
     %+  ex-moves  moz
     :~  (ex-move default-duct %give %unto %poke-ack ~)
-        (ex-move ~[/sysduct] %pass gall-wire-a [%g %deal [~dev ~fun /gall/desk] %bar %watch /blah])  ::TODO  deal constructor
+        (ex-move ~[/sysduct] %pass gall-wire-a [%g %deal-v1 [~dev ~fun /gall/desk] %bar %watch /blah])  ::TODO  deal constructor
     ==
   ::  if the agent issues the same sub (identifier) again, gall must no-op
   ::
