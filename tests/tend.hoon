@@ -42,8 +42,8 @@
     =/  =path
       %+  welp  /g/x/(scot %ud case.action)
      path.action
-    [%pass /keen %keen & ?:(=(our.bowl ~met) ~hex ~met) path]~
-  [%pass /foo action]~
+    [%pass /keen %arvo %ames %keen & ?:(=(our.bowl ~met) ~hex ~met) path]~
+  [%pass /foo %arvo %ames action]~
 ++  on-peek
   |=  =path
   ^-  (unit (unit cage))
@@ -54,7 +54,7 @@
   ``noun+!>(&)
 ++  on-watch  on-watch:def
 ++  on-arvo
-  |=  [=wire syn=sign-arvo]
+  |=  [=wire syn=gift-user-v1:gall]
   ^-  (quip card _this)
   ~&  syn
   ?:  =(/keen wire)

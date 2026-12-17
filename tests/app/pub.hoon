@@ -53,8 +53,8 @@
       %flus  ~&(%flushing [%give %fact [/flus]~ atom+!>(data.action)]~)
       %flas  ~&(%flashing [%give %kick [/flus]~ `who.action]~)
       %null  ~&(%sending-to-aqua [%give %fact [/aqua]~ noun/!>(~)]~)
-      %germ  [%pass /my-wire %germ coop.action]~
-      %tend  [%pass /my-wire %tend coop.action path.action page.action]~
+      %germ  [%pass /my-wire %arvo %ames %germ coop.action]~
+      %tend  [%pass /my-wire %arvo %ames %tend coop.action path.action page.action]~
       ::
         %hola
       =/  tid         `@ta`(cat 3 'thread_' (scot %uv (sham eny.bowl)))

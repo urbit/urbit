@@ -42,8 +42,8 @@
     =/  =path
       %+  welp  /g/x/(scot %ud case.action)/[dap.bowl]//1
      path.action
-    [%pass /keen %keen & ship.action path]~
-  [%pass /foo action]~
+    [%pass /keen %arvo %ames %keen & ship.action path]~
+  [%pass /foo %arvo %ames action]~
 ++  on-peek
   |=  =path
   ^-  (unit (unit cage))
@@ -54,7 +54,7 @@
   ``noun+!>(&)
 ++  on-watch  on-watch:def
 ++  on-arvo
-  |=  [=wire syn=sign-arvo]
+  |=  [=wire syn=gift-user-v1:gall]
   ^-  (quip card _this)
   ?:  =(/keen wire)
     ?:  ?=([%ames %sage *] syn)
@@ -67,7 +67,7 @@
         path
       ==
       :_  this
-      [%pass /flog %arvo %d %flog %text (noah ;;(vale.dais q.q.sage.syn))]~
+      [%pass /flog %arvo %dill %text (noah ;;(vale.dais q.q.sage.syn))]~
     `this
   `this
 ::

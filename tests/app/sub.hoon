@@ -96,7 +96,7 @@
       ==
       ::
         %keen
-      [%pass /my/keen %keen secret.action ship.action path.action]~
+      [%pass /my/keen %arvo %ames %keen secret.action ship.action path.action]~
     ==
 ::
 ++  on-watch
@@ -195,21 +195,21 @@
   --
 ::
 ++  on-arvo
-  |=  [=wire =sign-arvo]
+  |=  [=wire gift=gift-user-v1:gall]
   ^-  (quip card _this)
-  ~&  wire-on-arvo/wire^sign-arvo
+  ~&  wire-on-arvo/wire^gift
   ?:  ?=([%poko ~] wire)
     (on-poke %noun !>([%sub ~fyr %pub]))
-  ?.  ?=([%ames %sage *] sign-arvo)  `this
-  ?~   q.sage.sign-arvo
-    ~&  no-item/sage.sign-arvo
+  ?.  ?=([%ames %sage *] gift)  `this
+  ?~   q.sage.gift
+    ~&  no-item/sage.gift
     `this
   =/  =path
-    /(scot %p our.bowl)/[q.byk.bowl]/(scot %da now.bowl)/[p.q.sage.sign-arvo]
+    /(scot %p our.bowl)/[q.byk.bowl]/(scot %da now.bowl)/[p.q.sage.gift]
   =+  .^  =dais:clay  %cb
     path
   ==
   :_  this
-  [%pass /flog %arvo %d %flog %text (noah ;;(vale.dais q.q.sage.sign-arvo))]~
+  [%pass /flog %arvo %dill %text (noah ;;(vale.dais q.q.sage.gift))]~
 ++  on-fail   on-fail:def
 --
