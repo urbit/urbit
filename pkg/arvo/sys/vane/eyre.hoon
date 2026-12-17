@@ -5396,7 +5396,7 @@
             log=?
             redirect=?
         ==
-      +$  binding-5  [site=(unit @t) path=(list @t)]
+      +$  binding-5  path=(list @t)
       +$  outstanding-connection-5
         $:  =action
             =inbound-request
