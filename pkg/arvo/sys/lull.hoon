@@ -5417,7 +5417,7 @@
           resources=(~(uni in (~(uni in resources) res.ken-res)) res.pen-res)
           resource-deets=(~(uni by (~(uni by dets) dets.ken-res)) dets.pen-res)
           code
-          [%| clean=| +.old-state]  ::REVIEW  clean
+          [%| clean=& +.old-state]  ::  409 always inflates on revive
           beak
           zuv=0  ::  set when the agent is rebuilt
           marks
