@@ -25,7 +25,7 @@
       scry=scry-provides-mark
       ^=  call-args
         :*  duct=~[//khan/1/0vsome.ductt]  ~
-            %fyrd  fyrd
+            %fyrd  %caller  fyrd
     ==  ==
   =/  results-1  (expect !>(=(1 (lent start-moves))))
   =/  mev  (head start-moves)
@@ -44,6 +44,7 @@
   ;:  weld
     results-0  results-1  results-2
     results-3  results-4
+    (expect-eq !>(%caller) !>(desk.note.q.mev))
     (expect-eq !>(%base) !>(bear.fad))
     (expect-eq !>(%nonexistent) !>(name.fad))
     (expect-eq !>(%noun) !>(p.args.fad))
@@ -66,7 +67,7 @@
       scry=scry-provides-mark
       ^=  call-args
         :*  duct=~[//khan/1/0vthat.ductt]  ~
-            %fard  fard
+            %fard  %caller  fard
     ==  ==
   =/  results-0  (expect !>(=(2 (lent start-moves))))
   ::  XX  overspecified
@@ -76,7 +77,7 @@
     %+  expect-eq
       !>  :*  ~[//khan/1/0vthat.ductt]
               %pass  //g  %g  %deal
-              [~nul ~nul /khan]  %spider  %watch
+              [~nul ~nul /khan/caller]  %spider  %watch
               /thread-result/[expected-tid]
           ==
       !>  (head start-moves)
@@ -87,7 +88,7 @@
   =*  not  note.q.mev
   =/  results-4  (expect-eq !>(%g) !>(-.not))
   ?>  ?=(%deal +<.not)
-  =/  results-5  (expect-eq !>([~nul ~nul /khan]) !>(p.not))
+  =/  results-5  (expect-eq !>([~nul ~nul /khan/caller]) !>(p.not))
   =/  results-6  (expect-eq !>(%spider) !>(q.not))
   ?>  ?=(%poke -.r.not)
   =*  cag  cage.r.not
@@ -126,7 +127,7 @@
       scry=scry-provides-mark
       ^=  call-args
         :*  duct=~[//khan/2/0v0]  ~
-            %fard  fard
+            %fard  %caller  fard
     ==  ==
   =^  take-moves  khan-gate
     %-  khan-take-all  :*
@@ -157,7 +158,7 @@
     now=(add ~1162.1.1 ~s1)
     scry=scry-provides-mark
     ^=  call-args  :*
-      duct=~[//khan/2/0va]  ~  %fard  fard
+      duct=~[//khan/2/0va]  ~  %fard  %caller  fard
     ==
   ==
   =^  start-1-moves  khan-gate
@@ -194,7 +195,7 @@
       scry=scry-provides-mark
       ^=  call-args
         duct=~[//khan/0v0/1/0v2]  ~
-        %fyrd  [%base %fake %noun %noun ~]
+        %fyrd  %caller  [%base %fake %noun %noun ~]
     ==
   =/  results-0  (expect !>(=(1 (lent fyrd-moves))))
   =/  fard-move  (head fyrd-moves)
@@ -231,7 +232,7 @@
     %-  khan-call-all  :*
       khan-gate  now=~1162.1.1  sep=~s1  scry=scry-provides-mark
       :~  [~[/a] ~ %born ~]
-          [~[//khan/0v0/1/0v0] ~ %fard %base %hi %noun %noun ~]
+          [~[//khan/0v0/1/0v0] ~ %fard %caller %base %hi %noun %noun ~]
       ==
     ==
   =^  watch-ack-moves  khan-gate
@@ -253,7 +254,7 @@
     %-  khan-call-all  :*
       khan-gate  now=~1162.1.1  sep=~s1  scry=scry-provides-mark
       :~  [~[/a] ~ %born ~]
-          [~[//khan/0v0/1/0v0] ~ %fard %base %hi %noun %noun ~]
+          [~[//khan/0v0/1/0v0] ~ %fard %caller %base %hi %noun %noun ~]
       ==
     ==
   =^  take-moves  khan-gate
@@ -278,7 +279,7 @@
     %-  khan-call-all  :*
       khan-gate  now=~1162.1.1  sep=~s1  scry=scry-provides-mark
       :~  [~[/a] ~ %born ~]
-          [~[//khan/0v0/1/0v0] ~ %fard %base %hi %noun %noun ~]
+          [~[//khan/0v0/1/0v0] ~ %fard %caller %base %hi %noun %noun ~]
       ==
     ==
   =^  take-moves  khan-gate
@@ -307,7 +308,7 @@
     %-  khan-call-all  :*
       khan-gate  now=~1162.1.1  sep=~s1  scry=scry-provides-mark
       :~  [~[/a] ~ %born ~]
-          [~[//khan/0v0/1/0v0] ~ %fyrd %base %a %noun %noun ~]
+          [~[//khan/0v0/1/0v0] ~ %fyrd %caller %base %a %noun %noun ~]
       ==
     ==
   =/  results-0  (expect !>(=(1 (lent call-moves))))
@@ -343,14 +344,14 @@
     (add ~1162.1.1 ~s1)
     scry-provides-mark
     ~[//khan/0v0/1/0v0]  ~
-    %fyrd  %base  %a  %noun  %bad-mark  ~
+    %fyrd  %caller  %base  %a  %noun  %bad-mark  ~
   ==
 ++  test-khan-fyrd-no-output-mark
   =^  call-moves  khan-gate
     %-  khan-call-all  :*
       khan-gate  ~1162.1.1  ~s1  scry-provides-mark
       :~  [~[/a] ~ %born ~]
-          [~[//khan/0v0/1/0v0] ~ %fyrd %base %a %bad-mark %noun ~]
+          [~[//khan/0v0/1/0v0] ~ %fyrd %caller %base %a %bad-mark %noun ~]
       ==
     ==
   %-  expect-fail
