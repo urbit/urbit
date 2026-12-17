@@ -1465,8 +1465,6 @@
       ::
         (easy %eyre %rule %turf %put /com/my-urbit)
         (easy %eyre %eauth-host `'https://my-urbit.com')
-        (easy %eyre %approve-origin 'some.origin')
-        (easy %eyre %reject-origin 'some.origin')
         (easy %eyre %spew 1)
         (easy %eyre %trim 1)
       ::
