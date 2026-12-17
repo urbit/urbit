@@ -13923,7 +13923,9 @@
     a(p (prev-type p.a))
   ::
   ++  prev-type
-    |=  a=type  ~+
+    |=  a=type
+    ~>  %memo./hoon/prev
+    ~+
     ^-  type:h136
     ?+  a  a
       [%cell *]  [%cell $(a p.a) $(a q.a)]
@@ -14456,7 +14458,9 @@
     a(p (next-type p.a))
   ::
   ++  next-type
-    |=  a=type  ~+
+    |=  a=type
+    ~>  %memo./hoon/next
+    ~+
     ^-  type:h135
     =;  b  =+(=(a b) b)
     ?+  a  a

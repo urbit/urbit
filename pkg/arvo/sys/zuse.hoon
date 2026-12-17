@@ -8,34 +8,8 @@
 ::  +vase-down: a vase of this kelvin, as one of hoon 136 (version 1's)
 ::  +vase-up: the inverse
 ::
-::    only the $type is converted.  that walks the whole type, so results
-::    are kept across events (%memo with a path); the hinted subject, the
-::    cache key, is only the type and the converter.  the runtime doesn't
-::    save results first computed inside an agent.
-::
-++  vase-down
-  |=  v=vase
-  ^-  vase:h136
-  [(type-down p.v) q.v]
-::
-++  vase-up
-  |=  v=vase:h136
-  ^-  vase
-  [(type-up p.v) q.v]
-::
-++  type-down
-  |=  t=type
-  ^-  type:h136
-  =>  [t=t down=prev-type:h135]
-  ~>  %memo./zuse/type-down
-  (down t)
-::
-++  type-up
-  |=  t=type:h136
-  ^-  type
-  =>  [t=t up=next-type:h136]
-  ~>  %memo./zuse/type-up
-  (up t)
+++  vase-down  prev-vase:h135
+++  vase-up    next-vase:h136
 ::  +zuse-prev: the previous kelvin, which the kernel can also run
 ::
 ::    kelvins count down, so the previous kelvin is +(zuse).  a desk that
