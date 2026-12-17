@@ -4,6 +4,7 @@
 ::    periodically (+write-interval) flushes them out to unix, under the
 ::    .urb/put/verb-logger/[agent] directory of the pier.
 ::
+/+  to-agent-v1
 /+  verb, dbug, verb-json
 ::
 |%
@@ -67,7 +68,7 @@
 =|  state-0
 =*  state  -
 ::
-:-  %agent-v1
+%-  to-agent-v1
 %+  verb  |
 %-  agent:dbug
 ^-  form:agent:gall

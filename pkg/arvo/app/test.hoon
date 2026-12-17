@@ -1,3 +1,4 @@
+/+  to-agent-v1
 /+  default-agent
 !:
 |%
@@ -15,7 +16,7 @@
       ted-ok=?
   ==
 --
-:-  %agent-v1
+%-  to-agent-v1
 ^-  form:agent:gall
 =|  =state
 |_  =bowl:gall

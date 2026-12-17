@@ -1,6 +1,7 @@
 ::  dbug: debug dashboard server
 ::
 /-  spider
+/+  to-agent-v1
 /+  server, default-agent, verb, dbug
 /=  gall-raw   /sys/vane/gall
 =/  gall-vane  (gall-raw)
@@ -13,7 +14,7 @@
 =|  state-0
 =*  state  -
 ::
-:-  %agent-v1
+%-  to-agent-v1
 %+  verb  |
 %-  agent:dbug
 ^-  form:agent:gall

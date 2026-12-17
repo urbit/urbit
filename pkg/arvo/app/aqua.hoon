@@ -21,6 +21,7 @@
 ::  We get ++unix-event from /-aquarium
 ::
 /-  aquarium
+/+  to-agent-v1
 /+  pill, azimuth, naive, default-agent, aqua-azimuth, dbug, verb
 =,  aquarium
 =>  $~  |%
@@ -59,7 +60,7 @@
 ::
 =|  state-0
 =*  state  -
-:-  %agent-v1
+%-  to-agent-v1
 =<
   %-  agent:dbug
   %+  verb  |

@@ -1,4 +1,5 @@
 /-  lsp-sur=language-server
+/+  to-agent-v1
 /+  *server,
     auto=language-server-complete,
     lsp-parser=language-server-parser,
@@ -43,7 +44,7 @@
     state-zero
   ==
 --
-:-  %agent-v1
+%-  to-agent-v1
 %-  agent:dbug
 %+  verb  |
 ^-  form:agent:gall

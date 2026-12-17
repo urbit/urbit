@@ -9,6 +9,7 @@
 ::  Note this issue manifests itself even for bootstrapping a planet to
 ::  talk to its own star.
 ::
+/+  to-agent-v1
 /+  default-agent, verb, dbug
 =*  point  point:kale
 ::
@@ -31,7 +32,7 @@
   ==
 --
 ::
-:-  %agent-v1
+%-  to-agent-v1
 %-  agent:dbug
 ::
 =|  state=state-3

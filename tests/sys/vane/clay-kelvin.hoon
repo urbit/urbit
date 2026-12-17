@@ -1,6 +1,7 @@
 /+  *test
 /=  clay-raw  /sys/vane/clay
 /*  lib-def   %hoon  /lib/default-agent/hoon
+/*  lib-v1    %hoon  /lib/to-agent-v1/hoon
 /*  lib-skel  %hoon  /lib/skeleton/hoon
 /*  mar-noun  %hoon  /mar/noun/hoon
 /*  mar-hoon  %hoon  /mar/hoon/hoon
@@ -257,6 +258,7 @@
           [/desk/bill [%& noun+:~(%bar)]]
           [/lib/skeleton/hoon [%& hoon+lib-skel]]
           [/lib/default-agent/hoon [%& hoon+lib-def]]
+          [/lib/to-agent-v1/hoon [%& hoon+lib-v1]]
           [/mar/bill/hoon [%& hoon+mar-bill]]
       ==
       :~  [/mar/noun/hoon [%& hoon+mar-noun]]
@@ -563,13 +565,13 @@
   ^-  page:clay
   :-  %hoon
   '''
-  /+  default-agent
+  /+  default-agent, to-agent-v1
   |%
   +$  state-0  [%0 val=@ud]
   --
   =|  state-0
   =*  state  -
-  :-  %agent-v1
+  %-  to-agent-v1
   ^-  form:agent:gall
   |_  =bowl:gall
   +*  this  .

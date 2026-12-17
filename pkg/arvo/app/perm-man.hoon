@@ -1,5 +1,6 @@
 ::  perm-man: 💇‍♂️
 ::
+/+  to-agent-v1
 |%
 +$  card   card:agent:gall
 +$  bond   bond:ward:clay
@@ -9,7 +10,7 @@
 ::
 ::NOTE  =, ward:clay here makes the below not be a proper $agent-gall ??????
 ::
-:-  %agent-v1
+%-  to-agent-v1
 ^-  form:agent:gall
 =<
   |_  =bowl:gall

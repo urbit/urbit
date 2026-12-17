@@ -1,4 +1,5 @@
 /-  asn1
+/+  to-agent-v1
 /+  der, primitive-rsa, *pkcs, *jose, default-agent, verb
 =,  eyre
 =*  rsa  primitive-rsa
@@ -338,7 +339,7 @@
 --
 =|  acme
 =*  state  -
-:-  %agent-v1
+%-  to-agent-v1
 ^-  form:agent:gall
 =<
   %+  verb  |

@@ -20,6 +20,7 @@
 ::  - it's a bit weird how we just assume the raw and tx in raw-tx to match...
 ::
 /-  *dice
+/+  to-agent-v1
 /+  azimuth,
     naive,
     dice,
@@ -218,7 +219,7 @@
 =|  app-state
 =*  state  -
 ::
-:-  %agent-v1
+%-  to-agent-v1
 %-  agent:dbug
 %+  verb  |
 ^-  form:agent:gall

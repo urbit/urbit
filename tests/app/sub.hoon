@@ -1,5 +1,6 @@
 ::  sub
 ::
+/+  to-agent-v1
 /+  *server, default-agent, verb, dbug
 =,  format
 ::
@@ -20,7 +21,7 @@
       [%give ~]
   ==
 --
-:-  %agent-v1
+%-  to-agent-v1
 %+  verb  |
 %-  agent:dbug
 =|  state-0

@@ -1,5 +1,6 @@
 ::  pub
 ::
+/+  to-agent-v1
 /+  *server, default-agent, verb, dbug
 =,  format
 ::
@@ -21,7 +22,7 @@
       [%tend =coop:gall =path =page]
   ==
 --
-:-  %agent-v1
+%-  to-agent-v1
 %+  verb  |
 %-  agent:dbug
 =|  state-0

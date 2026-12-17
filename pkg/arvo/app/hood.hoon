@@ -1,3 +1,4 @@
+/+  to-agent-v1
 /+  default-agent, dbug
 /+  drum=hood-drum, helm=hood-helm,
     kiln=hood-kiln, load=hood-load,
@@ -59,7 +60,7 @@
   ==
 ::
 --
-:-  %agent-v1
+%-  to-agent-v1
 %-  agent:dbug
 ^-  form:agent:gall
 =|  =state

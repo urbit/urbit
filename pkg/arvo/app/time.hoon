@@ -1,11 +1,12 @@
 ::
+/+  to-agent-v1
 /+  default-agent, verb
 ::
 |%
 ::
 +$  card  card:agent:gall
 --
-:-  %agent-v1
+%-  to-agent-v1
 ^-  form:agent:gall
 |_  =bowl:gall
 +*  this  .

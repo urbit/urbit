@@ -18,6 +18,7 @@
 ::    run task right now:
 ::      !latest-solid
 ::
+/+  to-agent-v1
 /+  libpill=pill, shoe, verb, dbug, default-agent
 ::
 =,  clay
@@ -62,7 +63,7 @@
 =|  state-0
 =*  state  -
 ::
-:-  %agent-v1
+%-  to-agent-v1
 %+  verb  |
 %-  agent:dbug
 ^-  form:agent:gall

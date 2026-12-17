@@ -1,4 +1,5 @@
 /-  eth-watcher
+/+  to-agent-v1
 /+  ethereum, azimuth, default-agent, verb
 =,  jael
 |%
@@ -102,7 +103,7 @@
 --
 ::
 =|  state=app-state
-:-  %agent-v1
+%-  to-agent-v1
 %+  verb  |
 ^-  form:agent:gall
 |_  =bowl:gall

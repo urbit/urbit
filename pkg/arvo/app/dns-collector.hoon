@@ -1,4 +1,5 @@
 /-  dns
+/+  to-agent-v1
 /+  default-agent, verb
 ::
 ::  app types and boilerplate
@@ -31,7 +32,7 @@
   [%give %fact ~[the-path] cage]
 --
 ::
-:-  %agent-v1
+%-  to-agent-v1
 ^-  form:agent:gall
 =|  state=app-state
 %+  verb  |

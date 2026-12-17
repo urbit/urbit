@@ -1,6 +1,7 @@
 ::  eth-watcher: ethereum event log collector
 ::
 /-  *eth-watcher, spider
+/+  to-agent-v1
 /+  ethereum, default-agent, verb, dbug
 =,  ethereum-types
 =,  jael
@@ -57,7 +58,7 @@
 ::
 ::  Main
 ::
-:-  %agent-v1
+%-  to-agent-v1
 %-  agent:dbug
 ^-  form:agent:gall
 =|  state=app-state

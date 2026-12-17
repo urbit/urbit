@@ -1,6 +1,7 @@
 ::  herm: stand-in for term.c with http interface
 ::
 /-  herm
+/+  to-agent-v1
 /+  default-agent, dbug, verb
 ::  keep relevant mark conversions in cache for performance
 ::
@@ -14,7 +15,7 @@
 ::
 =|  state-0
 =*  state  -
-:-  %agent-v1
+%-  to-agent-v1
 %+  verb  |
 %-  agent:dbug
 ^-  form:agent:gall

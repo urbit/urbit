@@ -1,4 +1,5 @@
 /-  eth-watcher, *dice, *hood
+/+  to-agent-v1
 /+  ethereum,
     azimuth,
     naive,
@@ -47,7 +48,7 @@
 --
 ::
 =|  state=app-state
-:-  %agent-v1
+%-  to-agent-v1
 %-  agent:dbug
 %+  verb  |
 ^-  form:agent:gall

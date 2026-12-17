@@ -3,6 +3,7 @@
   ::                                                    ::    ::
 /?  309                                                 ::  arvo kelvin
 /-  *sole, lens                                         ::  console structures
+/+  to-agent-v1
 /+  sole, pprint,                                       ::
     auto=language-server-complete,                      ::
     easy-print=language-server-easy-print               ::
@@ -1642,7 +1643,7 @@
     !>([our=our now=now eny=eny]:hid)
   --
 --
-:-  %agent-v1
+%-  to-agent-v1
 ^-  form:agent:gall
 |_  hid=bowl:gall
 ++  on-init

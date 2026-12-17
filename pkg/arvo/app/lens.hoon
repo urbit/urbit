@@ -1,4 +1,5 @@
 /-  lens, *sole
+/+  to-agent-v1
 /+  *server, default-agent, dbug
 /=  lens-mark  /mar/lens/command  ::  TODO: ask clay to build a $tube
 =,  format
@@ -33,7 +34,7 @@
 --
 ::
 =|  =state
-:-  %agent-v1
+%-  to-agent-v1
 %-  agent:dbug
 ^-  form:agent:gall
 |_  =bowl:gall

@@ -1,5 +1,6 @@
 ::  domains-manager: manage domains & subdomains
 ::
+/+  to-agent-v1
 /+  dbug, verb
 ::
 |%
@@ -44,7 +45,7 @@
 =|  state-0
 =*  state  -
 ::
-:-  %agent-v1
+%-  to-agent-v1
 %-  agent:dbug
 %+  verb  |
 ::

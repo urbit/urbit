@@ -1,7 +1,8 @@
+/+  to-agent-v1
 /+  default-agent, verb, dbug
 ::
 =|  state=~
-:-  %agent-v1
+%-  to-agent-v1
 %-  agent:dbug
 %+  verb  &
 ^-  form:agent:gall

@@ -1,6 +1,7 @@
 ::  Azimuth JSON-RPC API
 ::
 /-  rpc=json-rpc
+/+  to-agent-v1
 /+  naive,
     azimuth-roll-rpc,
     json-rpc,
@@ -16,7 +17,7 @@
 +$  state-0  [%0 ~]
 --
 ::
-:-  %agent-v1
+%-  to-agent-v1
 %+  verb  |
 %-  agent:dbug
 ::

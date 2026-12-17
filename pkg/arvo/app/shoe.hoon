@@ -3,6 +3,7 @@
 ::    the app supports one command: "demo".
 ::    running this command renders some text on all sole clients.
 ::
+/+  to-agent-v1
 /+  shoe, verb, dbug, default-agent
 |%
 +$  state-0  [%0 ~]
@@ -17,7 +18,7 @@
 =|  state-0
 =*  state  -
 ::
-:-  %agent-v1
+%-  to-agent-v1
 %+  verb  |
 %-  agent:dbug
 ^-  form:agent:gall
