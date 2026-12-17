@@ -485,7 +485,7 @@
   [[~ ~] / %n [[our dude da+now] [%$ (scot %p ship.sub) [term wire]:sub]]]
 ::
 ++  load-agent
-  |=  [=ship =gall-gate =dude:gall =agent:gall]
+  |=  [=ship =gall-gate =dude:gall agent=agent-any:gall]
   =/  =load:gall
     %-  my
     :~  :-  %base

@@ -75,6 +75,62 @@
   ?^  p.res  p.res
   ~['+eval-mare:test-agent didn\'t finish cleanly']
 ::
+::  +from-v1: an agent of version 1, as one written against +v1-live:
+::  the inverse of /lib/to-agent-v1
+::
+++  from-v1
+  |=  inner=form:agent:gall:v1:gall
+  ^-  agent
+  =/  w  (agent-v1 v1-live:gall v1:gall vase-down vase-up)
+  |_  =bowl:gall
+  +*  this  .
+      ag    ~(. inner (bowl:w bowl))
+  ++  on-init
+    =^  caz  inner  on-init:ag
+    [(turn caz card:w) this]
+  ::
+  ++  on-save  (vase-up on-save:ag)
+  ::
+  ++  on-load
+    |=  old=vase
+    =^  caz  inner  (on-load:ag (vase-down old))
+    [(turn caz card:w) this]
+  ::
+  ++  on-poke
+    |=  [=mark v=vase]
+    =^  caz  inner  (on-poke:ag mark (vase-down v))
+    [(turn caz card:w) this]
+  ::
+  ++  on-watch
+    |=  =path
+    =^  caz  inner  (on-watch:ag path)
+    [(turn caz card:w) this]
+  ::
+  ++  on-leave
+    |=  =path
+    =^  caz  inner  (on-leave:ag path)
+    [(turn caz card:w) this]
+  ::
+  ++  on-peek
+    |=  =path
+    (peek:w (on-peek:ag path))
+  ::
+  ++  on-agent
+    |=  [=wire =sign:agent:gall]
+    =^  caz  inner  (on-agent:ag wire (sign:w sign))
+    [(turn caz card:w) this]
+  ::
+  ++  on-arvo
+    |=  [=wire gift=gift-user-v1:gall]
+    =^  caz  inner  (on-arvo:ag wire (gift:w gift))
+    [(turn caz card:w) this]
+  ::
+  ++  on-fail
+    |=  [=frag:agent:gall cal=call:agent:gall]
+    =^  caz  inner  (on-fail:ag frag (call:w cal))
+    [(turn caz card:w) this]
+  --
+::
 ++  skeleton
   ^-  agent  !:
   |_  bowl:gall
@@ -202,8 +258,8 @@
 ::
 ++  do-init
   =+  scry-warn=&
-  |=  [dap=term new=agent:gall]
-  =/  =agent  fom.new
+  |=  [dap=term new=agent-any:gall]
+  =/  =agent  (from-v1 fom.new)
   =/  m  (mare ,(list card))
   ^-  form:m
   ;<  old-scry=scry  bind:m  |=(s=state &+[scry.s s])
@@ -220,8 +276,8 @@
 ::
 ++  do-load
   =+  scry-warn=&
-  |=  [new=agent:gall vase=(unit vase)]
-  =/  =agent  fom.new
+  |=  [new=agent-any:gall vase=(unit vase)]
+  =/  =agent  (from-v1 fom.new)
   =/  m  (mare ,(list card))
   ^-  form:m
   ;<  old-scry=scry  bind:m  |=(s=state &+[scry.s s])

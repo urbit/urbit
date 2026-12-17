@@ -25,7 +25,7 @@
       :~  :-  ~[/foo]  [%give %unto %poke-ack ~]
           :-  ~[/init]
           :*  %pass  /use/sub/0w1.d6Isf/out/~bud/pub/1/sub-foo/~bud
-              [%g %deal [~nec ~bud /gall/base] %pub %watch /foo]
+              [%g %deal-v1 [~nec ~bud /gall/base] %pub %watch /foo]
       ==  ==
     ==
   :-  t1  |.  :-  %|
@@ -89,7 +89,7 @@
       [%plea ~nec %g /ge/pub [%0 %s /foo]]
       :~  :-  ~[/init]  [%pass /sys/era %j %public-keys (sy ~nec ~)]
           :-  ~[/bone/~nec/0/1 //unix]
-          [%pass /sys/req/~nec/pub %g %deal [~nec ~bud /] %pub %watch /foo]
+          [%pass /sys/req/~nec/pub %g %deal-v1 [~nec ~bud /] %pub %watch /foo]
       ==
     ==
   :-  t5  |.  :-  %|
@@ -247,7 +247,7 @@
       [%gall %unto %kick ~]
       :~  :-  ~[/init]
           :*  %pass  /use/sub/0w1.d6Isf/out/~bud/pub/2/sub-foo/~bud
-              [%g %deal [~nec ~bud /gall/base] %pub %watch /foo]
+              [%g %deal-v1 [~nec ~bud /gall/base] %pub %watch /foo]
       ==  ==
     ==
   :-  t17  |.  :-  %|
@@ -338,7 +338,7 @@
       :-  ~[/bone/~nec/0/5 //unix]
       [%plea ~nec %g /ge/pub [%0 %s /foo]]
       :~  :-  ~[/bone/~nec/0/5 //unix]
-          [%pass /sys/req/~nec/pub %g %deal [~nec ~bud /] %pub %watch /foo]
+          [%pass /sys/req/~nec/pub %g %deal-v1 [~nec ~bud /] %pub %watch /foo]
       ==
     ==
   ::  publisher gall runs :pub's +on-watch, gives ack to self
