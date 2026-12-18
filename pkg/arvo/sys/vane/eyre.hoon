@@ -4679,19 +4679,28 @@
     ::  we do this (re)initialization exactly once
     ::
     =.  re-init.server-state.ax  |
-    ::  if there are no sessions after running the +call,
-    ::  we don't need a timer, so we don't need to set it
-    ::
     ::NOTE  hazard, must get state from .etc going forward
     =/  [moz=(list move) etc=_http-server-gate]  $
-    ::NOTE  we can set the timer unconditionally because it self-deduplicates
-    ::      eventually thanks to the synthetic duct and the new timer (at some
-    ::      point) coming from state
+    ::  (re)set the expiry timer, (re)setup the permissions subscription,
+    ::  and (re)inform vere about the possibly-post-migration state of things.
+    ::  we can set the timer unconditionally because it self-deduplicates
+    ::  eventually thanks to the synthetic duct and the new timer (at some
+    ::  point) coming from state
+    ::
     :_  etc
+    =*  s  server-state.ax.etc
     ^-  (list move)
     :*  [[/eyre/session-expiry/synthetic]~ %pass /sessions/expire %b %wait now]
         [[/eyre/permissions/synthetic]~ %pass /permissions %c %ward ~]
-        moz
+      ::
+        =+  (make-vere-config [domains risk http-config]:s)
+        [outgoing-duct.s %give %set-config -]
+      ::
+        =-  (weld - moz)
+      ::
+        %+  turn  ~(tap by cache.server-state.ax)
+        |=  [url=@t cache-val=[aeon=@ud val=*]]
+        [duct %give %grow /cache/(scot %u aeon.cache-val)/(scot %t url)]
     ==
   ::  %init: tells us what our ship name is
   ::
