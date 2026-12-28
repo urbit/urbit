@@ -1490,6 +1490,51 @@
     ?>  ?=([[* %give %response %start * * %.y] ~] mos)
     (pure:m (slav %p q:(need data.http-event.p.card.i.mos)))
   (try (expect-eq !>(~nul) !>(name)))
+::  +test-logout-needs-post: a get, like one for an image that has the logout
+::  url, must not log the user out.
+::
+++  test-logout-needs-post
+  %-  eval-mare
+  =/  m  (mare ,~)
+  ^-  form:m
+  ;<  ~  bind:m  perform-init-wo-timer
+  ;<  ~  bind:m  perform-born
+  ;<  ~  bind:m  perform-authentication-2
+  ;<  before=@t  bind:m  get-token
+  ::  other methods get a page, and leave the session alone
+  ::
+  =/  headers  ['content-type' 'text/html']~
+  ;<  ex-get=$-(move tang)  bind:m
+    (make-ex-resp 200 headers `logout-page:eyre-gate)
+  ;<  mos=(list move)  bind:m  (get '/~/logout' ~)
+  ;<  ~  bind:m  (expect-moves mos ex-get ~)
+  ;<  ex-put=$-(move tang)  bind:m
+    (make-ex-resp 405 headers `logout-page:eyre-gate)
+  ;<  mos=(list move)  bind:m  (put '/~/logout' ~ 'all')
+  ;<  ~  bind:m  (expect-moves mos ex-put ~)
+  ;<  name=@p  bind:m  request-name
+  ;<  ~  bind:m  (try (expect-eq !>(~nul) !>(name)))
+  ;<  after=@t  bind:m  get-token
+  (try (expect-eq !>(before) !>(after)))
+::
+++  test-logout-post
+  %-  eval-mare
+  =/  m  (mare ,~)
+  ^-  form:m
+  ;<  ~  bind:m  perform-init-wo-timer
+  ;<  ~  bind:m  perform-born
+  ;<  ~  bind:m  perform-authentication-2
+  ;<  cookie=@t  bind:m  get-cookie
+  ;<  dead=@t  bind:m  (expected-cookie |)
+  ;<  mos=(list move)  bind:m  (post '/~/logout?redirect=/bye' ~ '')
+  ;<  ~  bind:m
+    =/  headers  ~[['location' '/bye'] ['set-cookie' dead]]
+    (expect-moves mos (ex-sessions ~) (ex-response 303 headers ~) ~)
+  ::  the old cookie no longer works
+  ::
+  ;<  mos=(list move)  bind:m  (get '/~/name' ['cookie' cookie]~)
+  =/  body  `(as-octs:mimes:html 'bad session auth')
+  (expect-moves mos (ex-response 401 ['set-cookie' dead]~ body) ~)
 ::  +perform-authentication: goes through the authentication flow
 ::
 ++  perform-authentication-2

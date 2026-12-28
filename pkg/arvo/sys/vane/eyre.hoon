@@ -552,6 +552,30 @@
             }
             '''
   ==
+::  +logout-page: internal page to confirm logging out of an Urbit
+::
+::    the form has no action, so it posts to the url it was loaded from,
+::    which preserves any redirect parameter.
+::
+++  logout-page
+  ^-  octs
+  %-  as-octs:mimes:html
+  %-  crip
+  %-  en-xml:html
+  ;html
+    ;head
+      ;meta(charset "utf-8");
+      ;meta(name "viewport", content "width=device-width, initial-scale=1, shrink-to-fit=no");
+      ;title:"Urbit"
+      ;style:"{(trip auth-styling)}"
+    ==
+    ;body
+      ;form(method "post")
+        ;p:"Log out of this Urbit?"
+        ;button(type "submit"):"Log out"
+      ==
+    ==
+  ==
 ::  +eauth-error-page: render an eauth error reporting page
 ::
 ::    optionally redirects the user back to either the login page if we're
@@ -1483,6 +1507,14 @@
     ++  handle-logout
       |=  [[session-id=@uv =identity] =request:http]
       ^-  [(list move) server-state]
+      ::  only a post may log out. a browser sends a get without the user
+      ::  asking for it, for example to load an image that has this url.
+      ::
+      ?.  =('POST' method.request)
+        %^    return-static-data-on-duct
+            ?:(=('GET' method.request) 200 405)
+          'text/html'
+        logout-page
       ::  whatever we end up doing, we always respond with a redirect
       ::
       =/  response=$>(%start http-event:http)
