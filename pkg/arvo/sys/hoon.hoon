@@ -5721,7 +5721,7 @@
   ~%  %so  +  ~
   |%
   ++  bisk
-    ~>  %memo.%core
+    ~+
     ;~  pose
       ;~  pfix  (just '0')
         ;~  pose
@@ -5736,7 +5736,7 @@
       (stag %ud dem:ag)
     ==
   ++  crub
-    ~>  %memo.%core
+    ~+
     ;~  pose
       (cook |=(det=date `dime`[%da (year det)]) when)
     ::
@@ -5770,7 +5770,7 @@
       ;~(pfix hep (stag %c (cook taft urx:ab)))
     ==
   ++  nuck
-    %+  knee  *coin  |.  ~>  %memo.%core
+    %+  knee  *coin  |.  ~+
     %-  stew
     ^.  stet  ^.  limo
     :~  :-  ['a' 'z']  (cook |=(a=@ta [%$ %tas a]) sym)
@@ -5780,16 +5780,16 @@
         :-  '~'        ;~(pfix sig ;~(pose twid (easy [%$ %n 0])))
     ==
   ++  nusk
-    ~>  %memo.%core
+    ~+
     :(sear |=(a=@ta (rush a nuck)) wick urt:ab)
   ++  perd
-    ~>  %memo.%core
+    ~+
     ;~  pose
       (stag %$ zust)
       (stag %many (ifix [cab ;~(plug cab cab)] (more cab nusk)))
     ==
   ++  royl
-    ~>  %memo.%core
+    ~+
     ;~  pose
       (stag %rh royl-rh)
       (stag %rq royl-rq)
@@ -5849,7 +5849,7 @@
     [%d a h (add (mul c.b (pow 10 d.b)) e.b)]
   ::
   ++  tash
-    ~>  %memo.%core
+    ~+
     =+  ^=  neg
         |=  [syn=? mol=dime]  ^-  dime
         ?>  =('u' (end 3 p.mol))
@@ -5862,7 +5862,7 @@
     ==
   ::
   ++  twid
-    ~>  %memo.%core
+    ~+
     ;~  pose
       %+  stag  %blob
       %+  sear  |=(a=@ (mole |.((cue a))))
@@ -5872,7 +5872,7 @@
     ==
   ::
   ++  when
-    ~>  %memo.%core
+    ~+
     ;~  plug
       %+  cook
         |=([a=@ b=?] [b a])
@@ -5894,7 +5894,7 @@
     ==
   ::
   ++  zust
-    ~>  %memo.%core
+    ~+
     ;~  pose
       (stag %is bip:ag)
       (stag %if lip:ag)
@@ -11633,7 +11633,7 @@
               ==
               (cook |=(a=(list) (turn a |=(b=* ~))) (plus tis))
             ==
-  ++  glam  ~>(%memo.%core (glue ace))
+  ++  glam  ~+((glue ace))
   ++  hasp  ;~  pose                                    ::  path element
               (ifix [sel ser] wide)
               (stag %cncl (ifix [pal par] (most ace wide)))
@@ -11735,7 +11735,7 @@
     ==
   ::
   ++  stem
-    %+  knee  *hoon  |.  ~>  %memo.%core
+    %+  knee  *hoon  |.  ~+
     %+  cook
       |=  iota=$%([%hoon =hoon] iota)
       ?@  iota  [%rock %tas iota]
@@ -11837,7 +11837,7 @@
       ==
     ::
     ++  wide-top                                        ::  wide outer top
-      %+  knee  *(each manx:hoot marl:hoot)  |.  ~>  %memo.%core
+      %+  knee  *(each manx:hoot marl:hoot)  |.  ~+
       ;~  pose
         (stag %| wide-quote)
         (stag %| wide-paren-elems)
@@ -11845,7 +11845,7 @@
       ==
     ::
     ++  wide-inner-top                                  ::  wide inner top
-      %+  knee  *(each tuna:hoot marl:hoot)  |.  ~>  %memo.%core
+      %+  knee  *(each tuna:hoot marl:hoot)  |.  ~+
       ;~  pose
         wide-top
         (stag %& ;~(plug tuna-mode wide))
@@ -11968,7 +11968,7 @@
       ==
     ::
     ++  tall-top                                        ::  tall top
-      %+  knee  *(each manx:hoot marl:hoot)  |.  ~>  %memo.%core
+      %+  knee  *(each manx:hoot marl:hoot)  |.  ~+
       ;~  pose
         (stag %| ;~(pfix (plus ace) (cook collapse-chars quote-innards)))
         (stag %& ;~(plug script-or-style script-style-tail))
@@ -12528,7 +12528,7 @@
       ::
       ::
       ++  word                                          ::  tarp parser
-        %+  knee  *(list graf)  |.  ~>  %memo.%core
+        %+  knee  *(list graf)  |.  ~+
         %+  cook
           |=  a=$%(graf [%list (list graf)])
           ^-  (list graf)
@@ -12636,7 +12636,7 @@
       ++  werk  (cook zing (star word))                 ::  indefinite tarp
       ::
       ++  down                                          ::  parse inline tarp
-        %+  knee  *tarp  |.  ~>  %memo.%core
+        %+  knee  *tarp  |.  ~+
         =-  (cook - werk)
         ::
         ::  collect raw tarp into xml tags
@@ -12688,7 +12688,7 @@
         ;~(plug tic tic tic (just '\0a'))
       ::
       ++  fens
-        |=  col=@u  ~>  %memo.%core
+        |=  col=@u  ~+
         =/  ind  (stun [(dec col) (dec col)] ace)
         =/  ind-tics  ;~(plug ind tics)
         %+  cook  |=(txt=tape `tarp`[[%pre ~] ;/(txt) ~]~)
@@ -12757,7 +12757,7 @@
     --
   ::
   ++  scad
-    %+  knee  *spec  |.  ~>  %memo.%core
+    %+  knee  *spec  |.  ~+
     %-  stew
     ^.  stet  ^.  limo
     :~
@@ -12833,7 +12833,7 @@
     ==
   ::
   ++  scat
-    %+  knee  *hoon  |.  ~>  %memo.%core
+    %+  knee  *hoon  |.  ~+
     %-  stew
     ^.  stet  ^.  limo
     :~
@@ -13356,9 +13356,9 @@
     ::
     ++  boog  !:
       %+  knee  [q=*term s=*hoon]
-      |.(~>(%memo.%core ;~(pose bola boba)))
+      |.(~+(;~(pose bola boba)))
     ++  bola                                           ::  ++  arms
-      %+  knee  [q=*term s=*hoon]  |.  ~>  %memo.%core
+      %+  knee  [q=*term s=*hoon]  |.  ~+
       ;~  pfix  (jest '++')
         ;~  plug
           ;~(pfix gap ;~(pose (cold %$ buc) sym))
@@ -13367,7 +13367,7 @@
       ==
     ::TODO consider special casing $%
     ++  boba                                           ::  +$  arms
-      %+  knee  [q=*term s=*hoon]  |.  ~>  %memo.%core
+      %+  knee  [q=*term s=*hoon]  |.  ~+
       %+  cook
         |=  [q=term s=spec]
         [q [%ktcl %name q s]]
@@ -13482,8 +13482,8 @@
               ?:(tol ;~(sfix zor ;~(plug gap duz)) zor)
     ++  ulva  |*  zor=rule                              ::  closing -- and tall
               ?.(tol fail ;~(sfix zor ;~(plug gap dun)))
-    ++  glop  ~>(%memo.%core (glue mash))                ::  separated by space
-    ++  gunk  ~>(%memo.%core (glue muck))                ::  separated list
+    ++  glop  ~+((glue mash))                           ::  separated by space
+    ++  gunk  ~+((glue muck))                           ::  separated list
     ++  hank  (most muck loaf)                          ::  gapped hoons
     ++  hunk  (most muck loan)                          ::  gapped specs
     ++  loaf  ?:(tol tall wide)                         ::  hoon
@@ -13492,7 +13492,7 @@
     ++  lomp  ;~(plug sym (punt ;~(pfix tis wyde)))     ::  typeable name
     ++  mash  ?:(tol gap ;~(plug com ace))              ::  list separator
     ++  muck  ?:(tol gap ace)                           ::  general separator
-    ++  teak  %+  knee  *tiki  |.  ~>  %memo.%core      ::  wing or hoon
+    ++  teak  %+  knee  *tiki  |.  ~+                   ::  wing or hoon
               =+  ^=  gub
                   |=  [a=term b=$%([%& p=wing] [%| p=hoon])]
                   ^-  tiki
@@ -13656,7 +13656,7 @@
     ==
   ::
   ++  lung
-    ~>  %memo.%core
+    ~+
     %-  bend
     |:  $:lang
     ^-  (unit hoon)
@@ -13669,7 +13669,7 @@
     ==
   ::
   ++  long
-    %+  knee  *hoon  |.  ~>  %memo.%core
+    %+  knee  *hoon  |.  ~+
     ;~  lung
       scat
       ;~  pose
@@ -13686,7 +13686,7 @@
   ++  lobo  (most ;~(plug com ace) ;~(glam rope wide))
   ++  loon  (most ;~(plug com ace) ;~(glam wide wide))
   ++  lute                                              ::  tall [] noun
-    ~>  %memo.%core
+    ~+
     %+  cook  |=(hoon +<)
     %+  stag  %cltr
     %+  ifix
@@ -13696,7 +13696,7 @@
   ++  ropa  (most col rope)
   ++  rope                                              ::  wing form
     %+  knee  *wing
-    |.  ~>  %memo.%core
+    |.  ~+
     %+  (slug |=([a=limb b=wing] [a b]))
       dot
     %-  stew
@@ -13750,11 +13750,11 @@
   ::
   ++  tall                                              ::  full tall form
     %+  knee  *hoon
-    |.  ~>  %memo.%core
+    |.  ~+
     (wart ;~(pose expression:(norm &) long lute apex:(sail &)))
   ++  till                                              ::  mold tall form
     %+  knee  *spec
-    |.  ~>  %memo.%core
+    |.  ~+
     (wert ;~(pose structure:(norm &) scad))
   ++  wede                                              ::  wide bulb
     ::  XX: lus deprecated
@@ -13762,11 +13762,11 @@
     ;~(pfix ;~(pose lus fas) wide)
   ++  wide                                              ::  full wide form
     %+  knee  *hoon
-    |.  ~>  %memo.%core
+    |.  ~+
     (wart ;~(pose expression:(norm |) long apex:(sail |)))
   ++  wyde                                              ::  mold wide form
     %+  knee  *spec
-    |.  ~>  %memo.%core
+    |.  ~+
     (wert ;~(pose structure:(norm |) scad))
   ++  wart
     |*  zor=rule
