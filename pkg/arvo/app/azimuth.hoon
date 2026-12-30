@@ -15,7 +15,7 @@
 =,  jael
 |%
 +$  app-state
-  $:  %7
+  $:  %8
       url=@ta
       =net
       refresh=_~m5
@@ -158,11 +158,26 @@
       (state-5-to-6 old-state)
     =?  old-state  ?=(%6 -.old-state)
       (state-6-to-7 old-state)
-    ?>  ?=(%7 -.old-state)
+    =?  old-state  ?=(%7 -.old-state)
+      ~&  >  '%azimuth: rebuilding sponsor index'
+      (state-7-to-8 old-state)
+    ?>  ?=(%8 -.old-state)
     [cards-4 this(state old-state)]
     ::
-    ++  app-states  $%(state-0 state-1-2-3-4-5 state-6 app-state)
+    ++  app-states  $%(state-0 state-1-2-3-4-5 state-6 state-7 app-state)
     ::
+    +$  state-7
+      $:  %7
+          url=@ta
+          =net
+          refresh=_~m5
+          whos=(set ship)
+          nas=^state:naive
+          own=owners
+          spo=sponsors
+          logs=(list =event-log:rpc:ethereum)
+          sap=snap-state
+      ==
     +$  state-6
       $:  %6
           url=@ta
@@ -201,8 +216,19 @@
     ::
     ++  state-6-to-7
       |=  state-6
-      ^-  app-state
+      ^-  state-7
       [%7 url net refresh whos nas own spo logs *snap-state]
+    ::  +state-7-to-8: rebuild sponsor indices from point state
+    ::
+    ::    /lib/dice used to drop a ship from its sponsor's residents if it
+    ::    was accepted by the sponsor it already had.
+    ::
+    ++  state-7-to-8
+      |=  old=state-7
+      ^-  app-state
+      =.  spo.old           (index-sponsors:do nas.old)
+      =.  sponsors.sap.old  (index-sponsors:do nas.sap.old)
+      old(- %8)
     --
   ::
   ++  on-poke
@@ -240,6 +266,10 @@
     |-
     ?-    -.poke
         %load
+      ::  don't trust the snapshot's sponsor index, it can predate fixes
+      ::  to the code that maintains it
+      ::
+      =.  sponsors.snap.poke  (index-sponsors:do nas.snap.poke)
       =/  points=@ud  ~(wyt by points.nas.snap.poke)
       %-  %-  slog
           [leaf+"ship: loading azimuth snapshot ({<points>} points)"]~
@@ -429,6 +459,11 @@
     %|  ~
     %&  `p.result
   ==
+::
+++  index-sponsors
+  |=  nas=^state:naive
+  ^-  sponsors
+  -:(create-indices:dice nas)
 ::
 ++  topics
   |=  ships=(set ship)
