@@ -153,6 +153,14 @@
       (~(del in requests.u.receiver) ship)
     ::  normal escape
     ::
+    ::  a new request replaces the open one, without a cancel event
+    ::
+    =?  sponsors  ?=(^ escape)
+      ?~  previous=(~(get by sponsors) u.escape)
+        sponsors
+      %+  ~(put by sponsors)  u.escape
+      :-  residents.u.previous
+      (~(del in requests.u.previous) ship)
     :-  (proxy-updates diff ship new old)
     ::
     %+  ~(put by sponsors)  u.to
@@ -179,15 +187,19 @@
       (~(del in residents.u.previous) ship)
     ::  accepted
     ::
-    =/  receiver  (~(get by sponsors) u.to)
-    =?  sponsors  ?=(^ receiver)
-      %+  ~(put by sponsors)  u.to
-      :-  (~(put in residents.u.receiver) ship)
-      (~(del in requests.u.receiver) ship)
+    ::  .from and .u.to can be the same ship, so remove it from the old
+    ::  sponsor before looking up the new one
+    ::
     =?  sponsors  ?=(^ previous)
       %+  ~(put by sponsors)  from
       :_  requests.u.previous
       (~(del in residents.u.previous) ship)
+    =/  receiver
+      (~(gut by sponsors) u.to [residents=*(set @p) requests=*(set @p)])
+    =.  sponsors
+      %+  ~(put by sponsors)  u.to
+      :-  (~(put in residents.receiver) ship)
+      (~(del in requests.receiver) ship)
     :_  sponsors
     (proxy-updates diff ship new old)
   ==
