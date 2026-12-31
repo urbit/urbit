@@ -7210,7 +7210,27 @@
     ?-  -.tyn
       %lazy  $(tyn -:(complete tyn ~))
       %full  blocks.tyn
-      %half  (~(uni in $(tyn left.tyn)) $(tyn rite.tyn))
+      %half
+        =/  got  (squash-pure tyn)
+        ?^  got  u.got
+        (~(uni in $(tyn left.tyn)) $(tyn rite.tyn))
+    ==
+  ::
+  ++  squash-pure
+    ::    block set of a stencil, or ~ if a resolver is needed
+    ::
+    |=  tyn=stencil
+    ^-  (unit (set block))
+    ?-  -.tyn
+      %lazy  ~
+      %full  [~ blocks.tyn]
+      %half
+        ~+
+        =/  a  $(tyn left.tyn)
+        ?~  a  ~
+        =/  b  $(tyn rite.tyn)
+        ?~  b  ~
+        [~ (~(uni in u.a) u.b)]
     ==
   --
 ::
