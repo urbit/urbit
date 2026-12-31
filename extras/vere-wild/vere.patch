@@ -1,0 +1,1396 @@
+diff --git a/build.zig b/build.zig
+index db9c8d2..12bc164 100644
+--- a/build.zig
++++ b/build.zig
+@@ -165,6 +165,7 @@ const BuildCfg = struct {
+     ubsan: bool = false,
+     asan: bool = false,
+     vere64: bool = false,
++    wild_only: bool = false,
+     tracy_enable: bool = false,
+     tracy_callstack: bool = false,
+     tracy_no_exit: bool = false,
+@@ -307,6 +308,7 @@ pub fn build(b: *std.Build) !void {
+         .asan = asan,
+         .ubsan = ubsan,
+         .vere64 = vere64,
++        .wild_only = b.option(bool, "wild-only", "Use only scoped %wild jets (requires new pills)") orelse false,
+         .tracy_enable = tracy_enable,
+         .tracy_callstack = tracy_callstack,
+         .tracy_no_exit = tracy_no_exit,
+@@ -439,6 +441,9 @@ fn buildBinary(
+     if (cfg.snapshot_validation)
+         try urbit_flags.appendSlice(&.{"-DU3_SNAPSHOT_VALIDATION"});
+
++    if (cfg.wild_only)
++        try urbit_flags.appendSlice(&.{"-DU3_WILD_ONLY=1"});
++
+     if (cfg.vere64)
+         try urbit_flags.appendSlice(&.{"-DVERE64"});
+
+@@ -825,6 +830,11 @@ fn buildBinary(
+                 .file = "pkg/noun/jets_tests.c",
+                 .deps = noun_test_deps,
+             },
++            .{
++                .name = "wild-test",
++                .file = "pkg/noun/wild_tests.c",
++                .deps = noun_test_deps,
++            },
+             .{
+                 .name = "nock-test",
+                 .file = "pkg/noun/nock_tests.c",
+diff --git a/pkg/noun/allocate.h b/pkg/noun/allocate.h
+index 09844eb..92cd42a 100644
+--- a/pkg/noun/allocate.h
++++ b/pkg/noun/allocate.h
+@@ -290,7 +290,8 @@ STATIC_ASSERT( u3a_vits <= u3a_min_log,
+   U3_W(S) san_p;                                /*  next word of the sand zone (inner roads)  */ \
+   U3_W(S) bas_p;                                /*  rut before the sand zone (inner roads)    */ \
+   U3_W(S) big_w;                                /*  words counted beside sand (inner roads)   */ \
+-  U3_W(S) fut_w[22];                            /*  futureproof buffer                        */ \
++  U3_N(S) wil;                                  /*  active %wild scope, 0 outside             */ \
++  U3_W(S) fut_w[21];                            /*  futureproof buffer                        */ \
+                                                                                                  \
+   U3_PASTE(u3a_road_esc, S) esc;                /*  escape buffer                             */ \
+                                                                                                  \
+diff --git a/pkg/noun/jets.c b/pkg/noun/jets.c
+index 637d321..3d3e09e 100644
+--- a/pkg/noun/jets.c
++++ b/pkg/noun/jets.c
+@@ -309,7 +309,8 @@ _cj_warm_hump(c3_l jax_l, u3_noun huc)
+ /* _cj_install(): install dashboard entries.
+ */
+ static c3_w
+-_cj_install(u3j_core* ray_u, c3_w jax_l, u3_noun pel, u3_noun lab, u3j_core* dev_u)
++_cj_install(u3j_core* ray_u, c3_w jax_l, u3_noun pel, u3_noun lab,
++            u3_noun pax, u3j_core* dev_u)
+ {
+   c3_w i_w;
+   u3_assert(u3R == &(u3H->rod_u));
+@@ -323,27 +324,45 @@ _cj_install(u3j_core* ray_u, c3_w jax_l, u3_noun pel, u3_noun lab, u3j_core* dev
+       kid_u->jax_l   = jax_l;
+       ray_u[jax_l] = *kid_u;
+
+-      if ( kid_u->bas_u ) {
++      //  Hot keys are disjoint: atom hashes, paths with atom heads,
++      //  and locations with cell heads. Hoon spells k135 as %k.135.
++      //
++      u3_noun nam = u3h(bal);
++      if ( (u3_nul == pax) && ('k' == kid_u->cos_c[0]) ) {
++        c3_c buf_c[32];
++        snprintf(buf_c, sizeof(buf_c), "k.%s", kid_u->cos_c + 1);
++        nam = u3i_string(buf_c);
++      }
++      else nam = u3k(nam);
++      u3_noun pat = u3m_sole_home(u3nc(nam, u3k(pax)));
++      u3_noun hap = _cj_warm_hump(jax_l, u3t(u3t(loc)));
++      u3_noun act = u3nq(jax_l, hap, u3k(pat), u3_nul);
++      loc = u3m_sole_home(loc);
++      u3h_put(u3R->jed.hot_p, pat, u3k(loc));
++      act = u3m_sole_home(act);
++      hap = u3h(u3t(act));
++      u3h_put(u3R->jed.hot_p, loc, act);
++
++      if ( !U3_WILD_ONLY && kid_u->bas_u ) {
+         c3_w j_w;
+         for ( j_w = 0; 0 != kid_u->bas_u[j_w]; j_w++ ) {
+           u3_noun key = u3m_sole_home(_cj_hash(kid_u->bas_u[j_w])),
+                   hot = u3h_git(u3R->jed.hot_p, key),
+                   old = ( u3_none == hot ) ? u3_none : u3k(u3h(hot)),
+                   reg = _cj_gust(old, kid_u->axe_l, u3k(pel), u3k(loc)),
+-                  huc = u3t(u3t(loc)),
+-                  hap = _cj_warm_hump(jax_l, huc),
+-                  toh = u3nq(reg, jax_l, hap, u3k(bal));
++                  toh = u3nq(reg, jax_l, u3k(hap), u3k(bal));
+
+           u3h_put(u3R->jed.hot_p, key, u3m_sole_home(toh));
+           u3z(key);
+         }
+       }
+
+-      jax_l = _cj_install(ray_u, ++jax_l, loc, bal, kid_u->dev_u);
++      jax_l = _cj_install(ray_u, ++jax_l, loc, bal, pat, kid_u->dev_u);
+     }
+   }
+   u3z(pel);
+   u3z(lab);
++  u3z(pax);
+   return jax_l;
+ }
+
+@@ -483,16 +502,15 @@ _cj_find_cold(u3_noun bat)
+   }
+ }
+
+-/* _cj_find_warm(): search warm state for `loc`s activation.
+- *                  RETAIN.
+- */
++/* _cj_warm_get(): search this road and its ancestors. RETAIN.
++*/
+ static u3_weak
+-_cj_find_warm(u3_noun loc)
++_cj_warm_get(u3_noun key)
+ {
+   u3a_road* rod_u = u3R;
+
+   while ( 1 ) {
+-    u3_weak ank = u3h_get(rod_u->jed.war_p, loc);
++    u3_weak ank = u3h_get(rod_u->jed.war_p, key);
+
+     if ( u3_none != ank ) {
+       return ank;
+@@ -505,6 +523,138 @@ _cj_find_warm(u3_noun loc)
+   }
+ }
+
++/* _cj_find_warm(): %wild locations belong to the installed dashboard.
++** Cold-derived activations, even for the same location, are out of scope.
++*/
++static u3_weak
++_cj_find_warm(u3_noun loc)
++{
++  return (u3_nul == u3R->wil) ? _cj_warm_get(loc)
++                              : u3h_get(u3H->rod_u.jed.hot_p, loc);
++}
++
++/* _cj_sock(): match a masked noun on the road stack. When checking a
++** battery at index construction, require every leaf to be known. This
++** also accepts unnormalized masks like [& &]. RETAIN.
++*/
++static c3_o
++_cj_sock(u3_noun cap, u3_noun dat, u3_noun val, c3_o fix_o)
++{
++  typedef struct { u3_noun cap, dat, val; } frame;
++  u3a_pile pil_u;
++  u3a_pile_prep(&pil_u, sizeof(frame), __alignof__(frame));
++
++  for (;;) {
++    if ( c3y == u3du(cap) ) {
++      if ( (c3n == u3du(dat)) || (c3n == u3du(val)) ) break;
++      frame* nex_u = u3a_push(&pil_u);
++      *nex_u = (frame){u3t(cap), u3t(dat), u3t(val)};
++      cap = u3h(cap);
++      dat = u3h(dat);
++      val = u3h(val);
++      continue;
++    }
++    if ( c3y == cap ) {
++      if ( c3n == u3r_sing(dat, val) ) break;
++    }
++    else if ( (c3n != cap) || (c3y == fix_o) ) break;
++    if ( c3y == u3a_pile_done(&pil_u) ) return c3y;
++    frame* nex_u = u3a_peek(&pil_u);
++    cap = nex_u->cap;
++    dat = nex_u->dat;
++    val = nex_u->val;
++    u3a_drop(&pil_u);
++  }
++  u3R->cap_p = pil_u.beg_p;
++  return c3n;
++}
++
++/* _cj_wild_index(): battery -> list of [payload-mask payload location].
++** Resolve known labels once. The battery itself must be fixed, as it is
++** in +collect:wild. A wildcard must never authorize arbitrary code.
++*/
++static u3_noun
++_cj_wild_index(u3_noun clu)
++{
++  u3_noun rev = u3_nul, tab = u3_nul;
++  while ( c3y == u3du(clu) ) {
++    rev = u3nc(u3k(u3h(clu)), rev);
++    clu = u3t(clu);
++  }
++  if ( u3_nul != clu ) {
++    u3z(rev);
++    return u3_nul;
++  }
++
++  //  Prepend in reverse so overlapping sockets retain clue order.
++  //
++  for ( u3_noun i = rev; u3_nul != i; i = u3t(i) ) {
++    u3_noun pax, cap, dat, bat, pay;
++    if ( (c3n == u3r_trel(u3h(i), &pax, &cap, &dat)) ||
++         (c3n == u3r_cell(dat, &bat, &pay)) ||
++         (c3n == u3du(pax)) || (c3n == u3ud(u3h(pax))) ) continue;
++
++    if ( c3y == u3du(cap) ) {
++      if ( c3n == _cj_sock(u3h(cap), bat, bat, c3y) ) continue;
++      cap = u3t(cap);
++    }
++    else if ( c3y != cap ) continue;
++
++    u3_weak loc = u3h_get(u3H->rod_u.jed.hot_p, pax);
++    if ( u3_none == loc ) continue;
++    u3_weak old = u3kdb_get(u3k(tab), u3k(bat));
++    u3_noun ent = u3nt(u3k(cap), u3k(pay), loc);
++    tab = u3kdb_put(tab, u3k(bat), u3nc(ent, u3_none == old ? u3_nul : old));
++  }
++  u3z(rev);
++  return tab;
++}
++
++/* u3j_wild(): a disposable, direct-mapped cache in warm state. Location
++** keys have cell heads. A mug only selects a slot, never proves identity.
++** Keep [generation clue index] alive across nested slot replacements.
++** A new generation invalidates sites without pinning the entire index.
++** Site entries are cleared on restore before numbers can be reused.
++*/
++u3_noun
++u3j_wild(u3_noun clu)
++{
++  u3D.wil_d++;
++  u3_noun key = u3nc(c3__wild, u3r_mug(clu) % 64);
++  u3_weak wil = _cj_warm_get(key);
++  if ( (u3_none == wil) || (c3n == u3r_sing(clu, u3h(u3t(wil)))) ) {
++    u3_assert(UINT64_MAX != u3D.bld_d);
++    u3D.bld_d++;
++    u3z(wil);
++    wil = u3m_sole_home(u3nt(u3i_chub(u3D.bld_d), u3k(clu),
++                              _cj_wild_index(clu)));
++    key = u3m_sole_home(key);
++    u3h_put(u3h_need(&u3R->jed.war_p, 0), key, u3k(wil));
++  }
++  u3z(key);
++  return wil;
++}
++
++/* _cj_wild_spot(): the map lookup checks the entire battery. RETAIN.
++*/
++static u3_weak
++_cj_wild_spot(u3_noun cor)
++{
++  u3_weak lis = u3kdb_get(u3k(u3t(u3t(u3R->wil))), u3k(u3h(cor)));
++  if ( u3_none == lis ) return u3_none;
++  u3_weak loc = u3_none;
++  for ( u3_noun i = lis; u3_nul != i; i = u3t(i) ) {
++    u3_noun cap, pay, can;
++    u3x_trel(u3h(i), &cap, &pay, &can);
++    if ( c3y == _cj_sock(cap, pay, u3t(cor), c3n) ) {
++      loc = u3k(can);
++      break;
++    }
++  }
++  u3z(lis);
++  return loc;
++}
++
+ static u3_weak _cj_spot(u3_noun cor, u3_weak* bas);
+
+ /* _cj_reg_find(): locate core within registry. RETAIN.
+@@ -622,6 +772,9 @@ _cj_spot(u3_noun cor, u3_weak* bas)
+ {
+   if ( c3y == u3ud(cor) ) return u3_none;
+
++  if ( u3_nul != u3R->wil ) return _cj_wild_spot(cor);
++  if ( U3_WILD_ONLY ) return u3_none;
++
+   u3_weak bak = u3_none,
+           bar = u3_none,
+           reg = u3_none,
+@@ -836,7 +989,7 @@ u3j_boot(c3_o nuu_o)
+
+   return _cj_install(u3D.ray_u, 1,
+                      (c3_l) (long long) u3D.dev_u[0].par_u,
+-                     u3_nul,
++                     u3_nul, u3_nul,
+                      u3D.dev_u);
+ }
+
+@@ -1021,7 +1174,7 @@ _cj_hook_in(u3_noun     cor,
+     else {
+       u3_noun sat = u3t(pat);
+       if ( c3y == u3h(sat) ) {
+-        u3l_log("_cj_hook_in failure: c3y == u3h(sat)");
++        u3l_log("_cj_hook_in failure: missing %s", tam_c);
+         return u3m_bail(c3__fail);
+       }
+       else {
+@@ -1429,6 +1582,25 @@ u3j_rite_take(u3j_rite* dst_u, u3j_rite* src_u)
+   }
+ }
+
++//  A site uses bas for either a legacy battery hash (always an atom)
++//  or a scoped resolution. Both use the same mark and lose paths.
++//
++static inline c3_t
++_cj_scoped(u3_weak bas)
++{
++  return (u3_none != bas) && (c3y == u3du(bas));
++}
++
++static inline void
++_cj_unbind(u3j_site* sit_u)
++{
++  if ( _cj_scoped(sit_u->bas) ) {
++    u3_noun old = sit_u->bas;
++    sit_u->bas = u3_none;
++    u3z(old);
++  }
++}
++
+ /* u3j_site_take(): copy junior site references. [dst_u] is uninitialized
+ */
+ void
+@@ -1436,7 +1608,7 @@ u3j_site_take(u3j_site* dst_u, u3j_site* src_u)
+ {
+   dst_u->axe   = u3a_take(src_u->axe);
+   dst_u->bat   = u3_none;
+-  dst_u->bas   = u3_none;
++  dst_u->bas   = _cj_scoped(src_u->bas) ? u3a_take(src_u->bas) : u3_none;
+   dst_u->pog_p = 0;
+
+   if ( u3_none == src_u->loc ) {
+@@ -1541,6 +1713,12 @@ u3j_site_reap(u3j_site* dst_u, u3j_site* src_u)
+     dst_u->axe = axe;
+   }
+
++  if ( (dst_u->bas != src_u->bas) && _cj_scoped(src_u->bas) ) {
++    u3_noun bas = u3a_take(src_u->bas);
++    if ( u3_none != dst_u->bas ) u3a_lose_later(dst_u->bas);
++    dst_u->bas = bas;
++  }
++
+   if ( u3_none == src_u->loc ) {
+     return;
+   }
+@@ -1588,6 +1766,8 @@ u3j_site_reap(u3j_site* dst_u, u3j_site* src_u)
+ void
+ u3j_site_ream(u3j_site* sit_u)
+ {
++  _cj_unbind(sit_u);
++  if ( U3_WILD_ONLY ) return;
+   if ( u3_none != sit_u->loc ) {
+     u3z(sit_u->lab);
+     sit_u->jet_o = _cj_nail(sit_u->loc, sit_u->axe,
+@@ -1760,13 +1940,88 @@ _cj_site_kick(u3_noun cor, u3j_site* sit_u)
+   return pro;
+ }
+
++/* _cj_wild_bind(): resolve one battery at this site's fixed axis.
++** Cache [generation battery target]. A null target means no jet at
++** this axis for any payload. A positive target retains just the socket
++** and dashboard offsets. Multiple candidates use ordered lookup.
++*/
++static u3_weak
++_cj_wild_bind(u3j_site* sit_u, u3_noun bat)
++{
++  u3D.mis_d++;
++  u3_noun wil = u3R->wil;
++  u3_weak lis = u3kdb_get(u3k(u3t(u3t(wil))), u3k(bat));
++  u3_noun tar = u3_nul;
++  if ( u3_none != lis ) {
++    if ( u3_nul != u3t(lis) ) {
++      u3z(lis);
++      return u3_none;
++    }
++    u3_noun cap, pay, loc;
++    u3x_trel(u3h(lis), &cap, &pay, &loc);
++    u3_noun act = u3h_git(u3H->rod_u.jed.hot_p, loc);
++    u3_noun jax = u3h(act), hap = u3h(u3t(act));
++    u3_weak inx = u3kdb_get(u3k(hap), u3k(sit_u->axe));
++    if ( u3_none != inx ) {
++      tar = u3nq(u3k(cap), u3k(pay), jax, inx);
++    }
++    u3z(lis);
++  }
++  u3_weak old = sit_u->bas;
++  sit_u->bas = u3nt(u3k(u3h(wil)), u3k(bat), tar);
++  u3z(old);
++  return tar;
++}
++
++/* _cj_wild_kick(): shared by Nock 9 and prepared gates. On a punt the
++** caller still owns the core and uses its normal bytecode fallback.
++*/
++static inline u3_weak
++_cj_wild_kick(u3_noun cor, u3j_site* sit_u)
++{
++  if ( (u3_nul == u3R->wil) || (c3n == u3du(cor)) ) return u3_none;
++  if ( u3C.wag_h & (u3o_debug_cpu | u3o_trace) ) {
++    return u3j_kick(cor, sit_u->axe);
++  }
++
++  u3_noun bas = sit_u->bas, bat = u3h(cor), tar;
++  if ( _cj_scoped(bas) && (u3h(bas) == u3h(u3R->wil))
++       && (c3y == u3r_sing(u3h(u3t(bas)), bat)) ) {
++    tar = u3t(u3t(bas));
++  }
++  else {
++    tar = _cj_wild_bind(sit_u, bat);
++    if ( u3_none == tar ) return u3j_kick(cor, sit_u->axe);
++  }
++  if ( u3_nul == tar ) return u3_none;
++
++  u3_noun cap = u3h(tar), pay = u3h(u3t(tar)), val = u3t(cor);
++  if ( c3n == _cj_sock(cap, pay, val, c3n) ) return u3_none;
++
++  u3_noun arm = u3t(u3t(tar));
++  u3j_core* cop_u = &u3D.ray_u[u3h(arm)];
++  return _cj_kick_z(cor, cop_u, &cop_u->arm_u[u3t(arm)], sit_u->axe);
++}
++
+ /* u3j_site_kick(): kick a core with a u3j_site cache.
+  */
+ u3_weak
+ u3j_site_kick(u3_noun cor, u3j_site* sit_u)
+ {
++  //  Share bytecode across scopes, never the site's legacy jet/fink.
++  //
++  if ( U3_WILD_ONLY || (u3_nul != u3R->wil) ) {
++    u3_weak pro = _cj_wild_kick(cor, sit_u);
++    if ( u3_none == pro ) {
++      u3t_on(glu_o);
++      _cj_site_lock(u3_none, cor, sit_u);
++      u3t_off(glu_o);
++    }
++    return pro;
++  }
+   u3_weak pro;
+   u3t_on(glu_o);
++  _cj_unbind(sit_u);
+   pro = _cj_site_kick(cor, sit_u);
+   u3t_off(glu_o);
+   return pro;
+@@ -1779,6 +2034,8 @@ u3j_cook(const c3_c* key_c,
+          u3_noun     cor,
+          const c3_c* tam_c)
+ {
++  if ( U3_WILD_ONLY || (u3_nul != u3R->wil) ) return u3j_hook(cor, tam_c);
++
+   u3_noun pro, key, tam, inn;
+   u3j_hank* han_u;
+
+@@ -1832,7 +2089,10 @@ u3j_gate_prep(u3j_site* sit_u, u3_noun cor)
+   sit_u->bas   = u3_none;
+   sit_u->axe   = 2;
+   sit_u->bat   = cor; // a lie, this isn't really the battery!
+-  sit_u->loc   = loc = _cj_spot(cor, &(sit_u->bas));
++  //  A socket may constrain the sample. Match after each slam.
++  //
++  sit_u->loc   = loc = (u3_nul != u3R->wil) ? u3_none
++                                             : _cj_spot(cor, &(sit_u->bas));
+   sit_u->pog_p = _cj_prog(loc, u3h(cor));
+   if ( u3_none != loc ) {
+     u3_noun pax = _cj_loc_axe(loc),
+@@ -1870,7 +2130,12 @@ u3j_gate_slam(u3j_site* sit_u, u3_noun sam)
+   cor = u3nt(u3k(u3h(sit_u->bat)),
+              sam,
+              u3k(u3t(u3t(sit_u->bat))));
+-  if ( u3_none != sit_u->loc ) {
++  if ( U3_WILD_ONLY || (u3_nul != u3R->wil) ) {
++    u3t_off(glu_o);
++    pro = _cj_wild_kick(cor, sit_u);
++    u3t_on(glu_o);
++  }
++  else if ( u3_none != sit_u->loc ) {
+     pro = _cj_site_kick_hot(sit_u->loc, cor, sit_u, c3n);
+   }
+   if ( u3_none == pro ) {
+@@ -2089,6 +2354,11 @@ _cj_mile(u3_noun clu, u3_noun cor)
+ void
+ u3j_mine(u3_noun clu, u3_noun cor)
+ {
++  if ( U3_WILD_ONLY || (u3_nul != u3R->wil) ) {
++    u3z(clu);
++    u3z(cor);
++    return;
++  }
+   u3_weak loc;
+   u3t_on(glu_o);
+   loc = _cj_mile(clu, cor);
+@@ -2101,6 +2371,11 @@ u3j_mine(u3_noun clu, u3_noun cor)
+ void
+ u3j_rite_mine(u3j_rite* rit_u, u3_noun clu, u3_noun cor)
+ {
++  if ( U3_WILD_ONLY || (u3_nul != u3R->wil) ) {
++    u3z(clu);
++    u3z(cor);
++    return;
++  }
+   c3_t non_t;
+   u3t_on(glu_o);
+
+@@ -2335,7 +2610,8 @@ _cj_warm_tap(u3_noun kev, void* wit)
+ static void
+ _cj_ream_hank(u3_noun kev)
+ {
+-  u3j_site_ream(&(_cj_to_hank(u3t(kev))->sit_u));
++  u3j_hank* han_u = _cj_to_hank(u3t(kev));
++  if ( u3_none != han_u->hax ) u3j_site_ream(&han_u->sit_u);
+ }
+
+ /* u3j_ream(): rebuild warm state
+@@ -2347,6 +2623,13 @@ u3j_ream(void)
+   u3_assert(u3R == &(u3H->rod_u));
+   u3h_free(u3R->jed.war_p);
+   u3R->jed.war_p = u3h_new();
++  if ( U3_WILD_ONLY ) {
++    //  A restored image may have come from a legacy runtime.
++    //
++    u3h_free(u3R->jed.cod_p);
++    u3R->jed.cod_p = 0;
++    return;
++  }
+   u3h_walk_with(u3R->jed.cod_p, _cj_warm_tap, &rel);
+   _cj_ream(rel);
+   u3z(rel);
+@@ -2546,6 +2829,10 @@ u3j_stay(void)
+ void
+ u3j_load(u3_noun rel)
+ {
++  if ( U3_WILD_ONLY ) {
++    u3z(rel);
++    return;
++  }
+   u3_noun ler = rel;
+   u3_noun lor;
+
+@@ -2794,18 +3081,22 @@ u3j_free(void)
+   }
+ }
+
++static c3_o
++_cj_drop_wild(u3_noun kev, void* ptr_v)
++{
++  return u3r_p(u3h(kev), c3__wild, NULL);
++}
++
+ /* u3j_reclaim(): clear ad-hoc persistent caches to reclaim memory.
+ */
+ void
+ u3j_reclaim(void)
+ {
+-  //  re-establish the warm jet state
+-  //
+-  //    XX might this reduce fragmentation?
++  //  Clues can retain whole libraries. Drop the derived indexes
++  //  with bytecode, preserving legacy activations.
+   //
+-  // if ( &(u3H->rod_u) == u3R ) {
+-  //   u3j_ream();
+-  // }
++  u3h_prune_with(u3R->jed.war_p, _cj_drop_wild, NULL);
++
+   //  clear the jet hank cache
+   //
+   u3h_walk(u3R->jed.han_p, u3j_free_hank);
+diff --git a/pkg/noun/jets.h b/pkg/noun/jets.h
+index c480c57..af1fbb3 100644
+--- a/pkg/noun/jets.h
++++ b/pkg/noun/jets.h
+@@ -7,6 +7,10 @@
+ #include "c3/c3.h"
+ #include "types.h"
+
++#ifndef U3_WILD_ONLY
++# define U3_WILD_ONLY 0
++#endif
++
+   /** Noun semantics.
+   **/
+ #if 0
+@@ -33,9 +37,10 @@
+                 ==
+ +=  bash        @  :: battery hash (sha-256 based)
+ ::
+-+=  hot         (map bash hot-info)
+++=  scope       [clue=* index=(map battery=^ (list [mask=* payload=* loc=location]))]
+++=  hot         (map ?(@ path location) ?(hot-info location activation))
+ +=  cold        (map battery=^ (pair bash registry))
+-+=  warm        (map location activation)
+++=  warm        (map ?(location [%wild slot=@]) ?(activation scope))
+ #endif
+
+   /** Data structures.
+@@ -84,6 +89,9 @@
+         c3_l          len_l;            //  dynamic array length
+         c3_l          all_l;            //  allocated length
+         u3j_core*     ray_u;            //  dynamic array by axis
++        c3_d          wil_d;            //  %wild scope entries
++        c3_d          bld_d;            //  %wild index builds and generation
++        c3_d          mis_d;            //  %wild site resolutions
+       } u3j_dash;
+
+     /* u3j_fist: a single step in a fine check.
+@@ -116,7 +124,7 @@
+         u3p(struct _u3n_prog) pog_p;  //  program for formula
+         u3_noun       axe;            //  axis
+         u3_weak       bat;            //  battery (for verification)
+-        u3_weak       bas;            //  hash of battery (for hot find)
++        u3_weak       bas;            //  battery hash (atom) or %wild cache (cell)
+         u3_weak       loc;            //  location (for reaming)
+         c3_o          jet_o;          //  have jet driver?
+         c3_o          fon_o;          //  site owns fink?
+@@ -198,6 +206,11 @@
+         u3j_kink(u3_noun cor,
+                    u3_noun axe);
+
++      /* u3j_wild(): get the scope for a constant %wild clue. RETAIN.
++      */
++        u3_noun
++        u3j_wild(u3_noun clu);
++
+       /* u3j_mine(): register core for jets.
+       */
+         void
+diff --git a/pkg/noun/jets/135/tree.c b/pkg/noun/jets/135/tree.c
+index 99e0b2d..f602fe6 100644
+--- a/pkg/noun/jets/135/tree.c
++++ b/pkg/noun/jets/135/tree.c
+@@ -1050,6 +1050,15 @@ static u3j_core _135_pen_d[] =
+     {}
+   };
+
++//  +vi supplies these hooks via %fast in legacy kernels. A %wild
++//  registration carries a path and socket, so declare the axes here.
++//
++static u3j_hood _135_qua__vi_ho[] = {
++  { "mure", 4 },
++  { "mute", 23 },
++  {},
++};
++
+ static u3j_core _135_qua__vi_d[] =
+   {
+     { "mole", 7, _135_qua_mole_a, 0, no_hashes },
+@@ -1084,7 +1093,7 @@ static u3j_core _135_qua_d[] =
+     { "sfix", 7, _135_qua_sfix_a, 0, no_hashes },
+
+     { "mink", 7, _135_qua_mink_a, 0, no_hashes },
+-    { "vi", 7, 0, _135_qua__vi_d, no_hashes    },
++    { "vi", 7, 0, _135_qua__vi_d, no_hashes, _135_qua__vi_ho },
+
+     { "scot", 7, _135_qua_scot_a, 0, no_hashes },
+     { "scow", 7, _135_qua_scow_a, 0, no_hashes },
+diff --git a/pkg/noun/manage.c b/pkg/noun/manage.c
+index bfdffe4..e07f182 100644
+--- a/pkg/noun/manage.c
++++ b/pkg/noun/manage.c
+@@ -365,6 +365,7 @@ _cm_signal_reset(void)
+   u3R = &u3H->rod_u;
+   u3R->cap_p = u3R->mat_p;
+   u3R->ear_p = 0;
++  u3R->wil = u3_nul;
+   u3R->kid_p = 0;
+   u3m_Hold_w = 0;
+   u3m_Held_m = 0;
+@@ -733,7 +734,7 @@ _pave_parts(void)
+   u3R->cax.per_p = u3h_new_cache(u3C.per_w);  //  persistent
+   u3R->cax.for_p = u3h_new_cache(u3C.per_w);  //  ford
+   u3R->jed.war_p = u3h_new();
+-  u3R->jed.cod_p = u3h_new();
++  u3R->jed.cod_p = U3_WILD_ONLY ? 0 : u3h_new();
+   u3R->jed.han_p = u3h_new();
+   u3R->jed.bas_p = u3h_new();
+   if ( c3_unlikely(0 != u3m_Pave_f) ) u3m_Pave_f();
+@@ -1489,6 +1490,9 @@ u3m_leap(c3_w pad_w)
+   */
+   {
+     u3_assert(0 == u3R->kid_p);
++    //  Borrow the active scope from the parent. Returning or bailing
++    //  discards this road's binding, even if hint cleanup never ran.
++    rod_u->wil = u3R->wil;
+     rod_u->par_p = u3of(u3_road, u3R);
+     u3R->kid_p = u3of(u3_road, rod_u);
+   }
+@@ -2665,7 +2669,7 @@ u3m_soft_with(c3_w    mil_w,
+     //  render the trace in an inner road: +mook is assumed correct
+     //
+     else {
+-      u3_noun mok = u3m_soft_slam(u3v_wish("mook"), u3nc(2, u3k(tax)));
++      u3_noun mok = u3m_soft_slam(u3v_wish_gate("mook"), u3nc(2, u3k(tax)));
+       pro = u3nc(u3k(cod), u3k(u3t(mok)));
+       u3z(mok);
+     }
+diff --git a/pkg/noun/migrate.c b/pkg/noun/migrate.c
+index 03cd0d4..3a31001 100644
+--- a/pkg/noun/migrate.c
++++ b/pkg/noun/migrate.c
+@@ -87,8 +87,10 @@ u3_migrate_d(c3_d eve_d)
+   u3A->eve_d = u3A_h->eve_d;
+   u3A->roc   = _copy_32_noun(&cop_u, u3A_h->roc);
+
+-  cop_u.ham_p = u3R->jed.cod_p;
+-  u3h_walk_with_h(u3R_h->jed.cod_p, _copy_32_hamt, &cop_u);
++  if ( !U3_WILD_ONLY ) {
++    cop_u.ham_p = u3R->jed.cod_p;
++    u3h_walk_with_h(u3R_h->jed.cod_p, _copy_32_hamt, &cop_u);
++  }
+   cop_u.ham_p = u3R->cax.per_p;
+   u3h_walk_with_h(u3R_h->cax.per_p, _copy_32_hamt, &cop_u);
+   //  NB: for_p was introduced after v5; a snapshot that predates it holds 0
+@@ -186,8 +188,10 @@ u3_migrate_h(c3_d eve_d)
+   u3A->eve_d = u3A_d->eve_d;
+   u3A->roc   = _copy_64_noun(&cop_u, u3A_d->roc);
+
+-  cop_u.ham_p = u3R->jed.cod_p;
+-  u3h_walk_with_d(u3R_d->jed.cod_p, _copy_64_hamt, &cop_u);
++  if ( !U3_WILD_ONLY ) {
++    cop_u.ham_p = u3R->jed.cod_p;
++    u3h_walk_with_d(u3R_d->jed.cod_p, _copy_64_hamt, &cop_u);
++  }
+   cop_u.ham_p = u3R->cax.per_p;
+   u3h_walk_with_d(u3R_d->cax.per_p, _copy_64_hamt, &cop_u);
+   if ( u3R_d->cax.for_p ) {
+diff --git a/pkg/noun/nock.c b/pkg/noun/nock.c
+index cbf5b5c..251cd26 100644
+--- a/pkg/noun/nock.c
++++ b/pkg/noun/nock.c
+@@ -1070,11 +1070,21 @@ _n_bint(u3_noun* ops, u3_noun hif, u3_noun nef, c3_o los_o, c3_o tel_o)
+     u3_noun zep, hod;
+     u3x_cell(hif, &zep, &hod);
+
++    //  In a wild-only runtime, evaluate and discard %fast clues like
++    //  any unknown dynamic hint. No registration sites in bytecode.
++    //
++    if ( U3_WILD_ONLY && (c3__fast == zep) ) zep = u3_nul;
+     switch ( zep ) {
+       default: {
+         //  compile whitelisted dynamic hints to dispatch protocol;
+         //  compute and drop all others;
+         //
++        //  Only literal %wild clues introduce a scope. Evaluate other
++        //  clue formulas normally, including any effects or crashes.
++        //
++        if ( (c3__wild == zep) && (c3n == u3r_p(hod, 1, NULL)) ) {
++          zep = u3_nul;
++        }
+         switch ( zep ) {
+           default: {
+             tot_w += _n_comp(ops, hod, c3n, c3n);
+@@ -1088,6 +1098,7 @@ _n_bint(u3_noun* ops, u3_noun hif, u3_noun nef, c3_o los_o, c3_o tel_o)
+           case c3__spin:
+           case c3__loop:
+           case c3__jinx:
++          case c3__wild:
+           case c3__bout: {
+             u3_noun fen = u3_nul;
+             c3_w  nef_w = _n_comp(&fen, nef, los_o, c3n);
+@@ -2083,6 +2094,13 @@ _n_hint_fore(u3_cell hin, u3_noun bus, u3_noun* clu)
+   u3x_cell(hin, &tag, &fol);
+
+   switch ( tag ) {
++    case c3__wild: {
++      u3_noun wil = u3j_wild(*clu);
++      u3z(*clu);
++      *clu = u3nc(c3__wild, u3R->wil);
++      u3R->wil = wil;
++    } break;
++
+     case c3__jinx: {
+       if ( c3n == u3ud(*clu) || u3_nul == *clu ) {
+         u3z(*clu);
+@@ -2181,6 +2199,10 @@ _n_hint_hind(u3_noun tok, u3_noun pro)
+   else if ( c3__spin == tok ) {
+     u3t_sstack_pop();
+   }
++  else if ( c3y == u3r_p(tok, c3__wild, &q_tok) ) {
++    u3z(u3R->wil);
++    u3R->wil = u3k(q_tok);
++  }
+   else if ( (c3y == u3r_cell(tok, &p_tok, &q_tok)) && (c3__loop == p_tok) ) {
+     u3h_del(u3R->lop_p, q_tok);
+   }
+diff --git a/pkg/noun/urth.c b/pkg/noun/urth.c
+index 7055356..280d31c 100644
+--- a/pkg/noun/urth.c
++++ b/pkg/noun/urth.c
+@@ -238,6 +238,10 @@ static ur_nref
+ _cu_all_from_loom(ur_root_t* rot_u, ur_nvec_t* cod_u)
+ {
+   ur_nref   ken = _cu_from_loom(rot_u, u3A->roc);
++  if ( U3_WILD_ONLY ) {
++    *cod_u = (ur_nvec_t){0};
++    return ken;
++  }
+   c3_w    cod_w = u3h_wyt(u3R->jed.cod_p);
+   _cu_vec dat_u = { .vec_u = cod_u, .rot_u = rot_u };
+
+@@ -564,7 +568,7 @@ u3u_melt(void)
+   u3R->cax.for_p = u3h_new_cache(u3C.per_w);
+
+   u3h_free(u3R->jed.cod_p);
+-  u3R->jed.cod_p = u3h_new();
++  u3R->jed.cod_p = U3_WILD_ONLY ? 0 : u3h_new();
+
+   {
+     u3p(u3h_root) set_p = u3h_new(); // temp hashtable
+diff --git a/pkg/noun/version.h b/pkg/noun/version.h
+index 6960410..1e7e72e 100644
+--- a/pkg/noun/version.h
++++ b/pkg/noun/version.h
+@@ -18,7 +18,13 @@ typedef c3_h       u3n_version;
+
+ #define U3N_VER1   (u3n_version)0  // zero-indexedfor backcompat
+ #define U3N_VER2   (u3n_version)1
+-#define U3N_VERLAT U3N_VER2
++#define U3N_VER3   (u3n_version)2  // compile constant %wild scopes
++#define U3N_VER4   (u3n_version)3  // no %fast registration sites
++#if U3_WILD_ONLY
++# define U3N_VERLAT U3N_VER4
++#else
++# define U3N_VERLAT U3N_VER3
++#endif
+
+ /*  snapshot patch format
+  */
+diff --git a/pkg/noun/vortex.c b/pkg/noun/vortex.c
+index 6f89b54..2777e71 100644
+--- a/pkg/noun/vortex.c
++++ b/pkg/noun/vortex.c
+@@ -200,12 +200,38 @@ u3v_wish(const c3_c* str_c)
+   return exp;
+ }
+
++/* u3v_wish_gate(): keep a later slam inside the kernel's +wish scope.
++**  Leave the value cached by +wish untouched. The adapter copies only
++**  the leading literal hint, and transfers its sample to the real gate.
++*/
++u3_noun
++u3v_wish_gate(const c3_c* txt_c)
++{
++  u3_noun gat = u3v_wish(txt_c);
++  if ( !U3_WILD_ONLY ) return gat;
++
++  u3_noun wis = u3n_nock_on(u3k(u3A->roc), u3k(u3x_at(_CVX_WISH, u3A->roc)));
++  u3_noun fol = u3h(wis), tag, op;
++  while ( c3y == u3r_pq(fol, 11, &tag, &fol) ) {
++    if ( (c3y == u3r_pq(tag, c3__wild, &op, NULL)) && (1 == op) ) {
++      //  [11 tag 9 2 10 [6 0 6] 0 7]
++      //
++      u3_noun sam = u3nt(10, u3nt(6, 0, 6), u3nc(0, 7));
++      u3_noun bat = u3nt(11, u3k(tag), u3nt(9, 2, sam));
++      u3z(wis);
++      return u3nt(bat, 0, gat);
++    }
++  }
++  u3z(wis);
++  return gat;
++}
++
+ /* u3v_do(): use a kernel gate.
+ */
+ u3_noun
+ u3v_do(const c3_c* txt_c, u3_noun sam)
+ {
+-  u3_noun gat = u3v_wish(txt_c);
++  u3_noun gat = u3v_wish_gate(txt_c);
+   u3_noun pro;
+
+ #if 0
+diff --git a/pkg/noun/vortex.h b/pkg/noun/vortex.h
+index f346f67..c0b133f 100644
+--- a/pkg/noun/vortex.h
++++ b/pkg/noun/vortex.h
+@@ -80,6 +80,11 @@
+       u3_noun
+       u3v_wish_w(const u3_noun txt);
+
++    /* u3v_wish_gate(): get a gate to slam outside +wish.
++    */
++      u3_noun
++      u3v_wish_gate(const c3_c* txt_c);
++
+     /* u3v_do(): use a kernel function.
+     */
+       u3_noun
+diff --git a/pkg/noun/wild_tests.c b/pkg/noun/wild_tests.c
+new file mode 100644
+index 0000000..c3fbe08
+--- /dev/null
++++ b/pkg/noun/wild_tests.c
+@@ -0,0 +1,450 @@
++/// @file
++#include "noun.h"
++#include "jets/w.h"
++
++static c3_d add_d, luck_d, slar_d;
++static c3_t punt_t;
++
++static u3_noun
++_count_add(u3_noun cor)
++{
++  if ( punt_t ) return u3_none;
++  add_d++;
++  return u3wa_add(cor);
++}
++
++static u3_noun
++_count_luck(u3_noun cor)
++{
++  u3_noun pro = u3wee_luck(cor);
++  if ( u3_none != pro ) luck_d++;
++  return pro;
++}
++
++static u3_noun
++_count_slar(u3_noun cor)
++{
++  u3_noun pro = u3wee_slar(cor);
++  if ( u3_none != pro ) slar_d++;
++  return pro;
++}
++
++//  Use the real drivers. Count dispatch independently of the product.
++//
++static void
++_count_jets(void)
++{
++  for ( c3_l i = 1; i < u3D.len_l; i++ ) {
++    u3j_harm* arm_u = u3D.ray_u[i].arm_u;
++    if ( arm_u && arm_u->fun_f == u3wa_add ) arm_u->fun_f = _count_add;
++    if ( arm_u && arm_u->fun_f == u3wee_luck ) arm_u->fun_f = _count_luck;
++    if ( arm_u && arm_u->fun_f == u3wee_slar ) arm_u->fun_f = _count_slar;
++  }
++}
++
++static u3_noun
++_hint(u3_noun clu, u3_noun fol)
++{
++  return u3nt(11, u3nt(c3__wild, 1, clu), fol);
++}
++
++//  Deliberately distinguish interpreted [0 12] from native addition.
++//
++static u3_noun
++_gate(u3_noun a, u3_noun ctx)
++{
++  return u3nt(u3nc(0, 12), u3nc(a, 22), ctx);
++}
++
++static u3_noun
++_clue(u3_noun ctx)
++{
++  u3_noun pax = u3nq(c3__add, c3__one, u3i_string("k.135"), 0);
++  return u3nc(u3nt(pax, u3nt(0, 1, 0), _gate(0, ctx)), 0);
++}
++
++//  Enter the very same bytecode program via Nock 2 in every scope.
++//
++static u3_noun
++_call(void)
++{
++  return u3nt(2, u3nc(0, 1), u3nc(1, u3nq(9, 2, 0, 1)));
++}
++
++static void
++_repeat(u3_noun bus, u3_noun fol)
++{
++  for ( c3_w i = 0; i < 100; i++ ) {
++    u3_noun pro = u3m_soft_nock(u3k(bus), u3k(fol));
++    u3_assert(42 == pro);
++    u3_assert(u3_nul == u3R->wil);
++  }
++  fprintf(stderr, "wild: entries=%" PRIu64 " builds=%" PRIu64
++                  " add=%" PRIu64 "\r\n", u3D.wil_d, u3D.bld_d, add_d);
++  u3_assert(100 == u3D.wil_d && 1 == u3D.bld_d && 100 == add_d);
++  u3_assert(u3_nul == u3j_stay());
++
++  //  Discard all warm state while retaining the bytecode.
++  //
++  u3j_ream();
++  u3_assert(42 == u3m_soft_nock(u3k(bus), u3k(fol)));
++  u3_assert(2 == u3D.bld_d && 101 == add_d);
++  u3m_reclaim();
++  u3_assert(42 == u3m_soft_nock(bus, fol));
++  u3_assert(3 == u3D.bld_d && 102 == add_d);
++  u3_assert(u3_nul == u3j_stay());
++}
++
++static u3_noun
++_nock(u3_noun fol)
++{
++  return u3n_nock_on(0, fol);
++}
++
++//  A native jet can call a prepared gate with several different samples.
++//  Match the whole gate each time, including the sample for exact sockets.
++//
++static void
++_test_gate(void)
++{
++  u3_noun pax = u3nq(c3__add, c3__one, u3i_string("k.135"), 0);
++  u3_noun clu = u3nc(u3nt(pax, 0, _gate(20, 7)), 0);
++  u3j_site sit_u;
++  u3R->wil = u3j_wild(clu);
++  u3j_gate_prep(&sit_u, _gate(20, 7));
++  c3_d mis_d = u3D.mis_d;
++  u3_assert(42 == u3j_gate_slam(&sit_u, u3nc(20, 22)));
++  u3_assert(21 == u3j_gate_slam(&sit_u, u3nc(21, 22)));
++  u3_assert(42 == u3j_gate_slam(&sit_u, u3nc(20, 22)));
++  u3_assert(mis_d + 1 == u3D.mis_d);
++  u3j_gate_lose(&sit_u);
++
++  //  A child inherits its parent's scope. Bailing in a different scope
++  //  discards only the child's binding.
++  //
++  u3_assert(42 == u3m_soft_nock(_gate(20, 7), _call()));
++  u3_noun err = u3m_soft(0, _nock, _hint(0, u3nc(0, 0)));
++  u3_assert(c3__exit == u3h(err));
++  u3z(err);
++  u3_assert(42 == u3n_nock_on(_gate(20, 7), _call()));
++  u3z(u3R->wil);
++  u3R->wil = u3_nul;
++  u3z(clu);
++}
++
++//  Exercise the same program across roads, batteries and bindings.
++//  Interpretation returns the first argument instead of their sum.
++//
++static void
++_test_site(void)
++{
++  u3_noun fol = _hint(_clue(7), _call());
++  u3_noun alt = u3nt(u3nc(1, 19), u3nc(20, 22), 7);
++  u3j_ream();
++  c3_d mis_d = u3D.mis_d;
++  for ( c3_w i = 0; i < 10; i++ ) {
++    u3_assert(42 == u3m_soft_nock(_gate(20, 7), u3k(fol)));
++    u3_assert(21 == u3m_soft_nock(_gate(21, 8), u3k(fol)));
++  }
++  u3_assert(mis_d + 1 == u3D.mis_d);
++  u3_assert(19 == u3m_soft_nock(u3k(alt), u3k(fol)));
++  u3_assert(19 == u3m_soft_nock(alt, u3k(fol)));
++  u3_assert(mis_d + 2 == u3D.mis_d);
++  u3_assert(43 == u3m_soft_nock(_gate(21, 7), u3k(fol)));
++  //  A punt at a warm site runs bytecode without poisoning the cache.
++  //
++  punt_t = 1;
++  u3_assert(21 == u3m_soft_nock(_gate(21, 7), u3k(fol)));
++  punt_t = 0;
++  u3_assert(43 == u3m_soft_nock(_gate(21, 7), u3k(fol)));
++  u3_assert(mis_d + 3 == u3D.mis_d);
++
++  //  Restoring bytecode must forget process-local generation numbers.
++  //
++  u3n_ream();
++  u3_assert(42 == u3m_soft_nock(_gate(20, 7), u3k(fol)));
++  u3_assert(mis_d + 4 == u3D.mis_d);
++  u3j_ream();
++  u3_assert(42 == u3m_soft_nock(_gate(20, 7), fol));
++  u3_assert(mis_d + 5 == u3D.mis_d);
++
++  //  An earlier exact socket must win even after a later broad match.
++  //
++  u3_noun pax = u3nq(c3__mul, c3__one, u3i_string("k.135"), 0);
++  u3_noun clu = u3nc(u3nt(pax, 0, _gate(20, 7)), _clue(7));
++  fol = _hint(clu, _call());
++  u3_assert(43 == u3m_soft_nock(_gate(21, 7), u3k(fol)));
++  u3_assert(440 == u3m_soft_nock(_gate(20, 7), fol));
++}
++
++static void
++_test_legacy(void)
++{
++  u3_noun rut = u3nc(u3nc(1, 99), 135);
++  u3_noun one = u3nc(u3nc(1, 98), u3k(rut));
++  u3_noun gat = _gate(20, u3k(one));
++  u3_noun reg = u3nt(u3nc('k', 135), u3nc(1, 0), 0);
++  u3_noun fas = u3nt(11, u3nt(c3__fast, 1, u3k(reg)), u3nc(1, u3k(rut)));
++
++  //  A %fast in the scope must not write even an unrelated registration.
++  //
++  u3z(u3m_soft_nock(0, _hint(0, fas)));
++  u3_assert(u3_nul == u3j_stay());
++
++  //  Populate a legacy site. Hide it in an empty scope, then use it again.
++  //
++  u3C.wag_h |= u3o_hashless;
++  u3j_mine(reg, rut);
++  u3j_mine(u3nt(c3__one, u3nc(0, 3), 0), one);
++  u3j_mine(u3nt(c3__add, u3nc(0, 7), 0), u3k(gat));
++  if ( U3_WILD_ONLY ) {
++    u3j_load(u3nc(u3nc(u3k(u3h(gat)), 0), 0));
++    u3_assert(20 == u3n_nock_on(gat, _call()));
++    u3_assert(0 == u3R->jed.cod_p);
++    return;
++  }
++  u3_assert(42 == u3n_nock_on(u3k(gat), _call()));
++  u3_assert(20 == u3n_nock_on(u3k(gat), _hint(0, _call())));
++  u3_assert(42 == u3n_nock_on(gat, _call()));
++}
++
++static void
++_test_scopes(void)
++{
++  _repeat(_gate(20, 7), _hint(_clue(7), _call()));
++
++  //  A newly allocated equal clue at a different hint site also hits.
++  //
++  u3_noun alt = _hint(_clue(7), u3nq(9, 2, 0, 1));
++  u3_assert(43 == u3n_nock_on(_gate(21, 7), alt));
++  u3_assert(3 == u3D.bld_d);
++  u3_assert(21 == u3n_nock_on(_gate(21, 8), _hint(_clue(7), _call())));
++  u3_assert(21 == u3n_nock_on(_gate(21, 7), _call()));
++
++  //  An empty inner scope must hide the outer one, then restore it.
++  //
++  u3_noun pair = u3nc(_hint(0, _call()), _call());
++  u3_noun got = u3n_nock_on(_gate(20, 7), _hint(_clue(7), pair));
++  u3_assert(c3y == u3r_p(got, 20, NULL) && 42 == u3t(got));
++  u3z(got);
++
++  //  A computed clue is evaluated but cannot authorize a jet.
++  //
++  u3_noun dyn = u3nc(c3__wild, u3nc(0, 1));
++  u3_assert(20 == u3n_nock_on(_gate(20, 7), u3nt(11, dyn, _call())));
++  dyn = u3nc(c3__wild, u3nc(0, 0));
++  got = u3m_soft(0, _nock, u3nt(11, dyn, u3nc(1, 42)));
++  u3_assert(c3__exit == u3h(got));
++  u3z(got);
++
++  u3_noun bad = _clue(7);
++  u3_noun pax = u3h(u3h(bad));
++  u3_noun ent = u3nt(u3k(pax), u3nt(0, 1, u3nc(0, 0)), _gate(0, 7));
++  u3_assert(20 == u3n_nock_on(_gate(20, 7), _hint(u3nc(ent, 0), _call())));
++  u3_assert(20 == u3n_nock_on(_gate(20, 7), _hint(u3nc(u3k(u3h(bad)), 1), _call())));
++  ent = u3nt(u3k(pax), u3nc(1, 1), _gate(0, 7));
++  u3_assert(20 == u3n_nock_on(_gate(20, 7), _hint(u3nc(ent, 0), _call())));
++  u3z(bad);
++
++  //  Two distinct clues forced into the same slot. Keep the outer
++  //  index alive even when the inner one replaces its cache entry.
++  //
++  u3_noun one = _clue(7), two;
++  for ( c3_w i = 8; ; i++ ) {
++    two = _clue(i);
++    if ( (u3r_mug(one) % 64) == (u3r_mug(two) % 64) ) break;
++    u3z(two);
++  }
++  pair = u3nc(_hint(two, _call()), _call());
++  got = u3n_nock_on(_gate(20, 7), _hint(one, pair));
++  u3_assert(20 == u3h(got) && 42 == u3t(got));
++  u3z(got);
++
++  //  A bail skips the after-hint instruction, but leaves no binding.
++  //
++  got = u3m_soft(0, _nock, _hint(_clue(7), u3nc(0, 0)));
++  u3_assert(0 != u3h(got));
++  u3z(got);
++  u3_assert(20 == u3m_soft_nock(_gate(20, 7), _call()));
++  u3_assert(u3_nul == u3j_stay());
++}
++
++static void
++_poke_on(u3_noun now, u3_noun wire, u3_noun card)
++{
++  u3_noun eff;
++  if ( c3n == u3v_poke_sure(0, u3nt(now, wire, card), &eff) ) {
++    u3m_p("poke failed", eff);
++    exit(1);
++  }
++  u3z(eff);
++  u3a_defer_close();
++  u3A->eve_d++;
++  u3_assert(0 == u3R->jed.cod_p && u3_nul == u3R->wil);
++}
++
++static void
++_poke(u3_noun card)
++{
++  _poke_on(0, 0, card);
++}
++
++//  Fake boot exercises Zuse drivers absent from the outer ..part clue.
++//  Check dispatch directly so a slow interpreted success fails this test.
++//
++static void
++_fake_boot(void)
++{
++  struct timeval tim_u = { .tv_sec = 1735689600 };
++  c3_d pre_luck_d = luck_d, pre_slar_d = slar_d;
++  _poke_on(u3m_time_in_tv(&tim_u), u3nq(c3__d, c3__term, '1', 0),
++           u3nt(c3__boot, c3n, u3nc(c3__fake, 0)));
++  fprintf(stderr, "fake boot: luck=%" PRIu64 " slar=%" PRIu64 "\r\n",
++          luck_d - pre_luck_d, slar_d - pre_slar_d);
++  u3_assert(luck_d > pre_luck_d && slar_d > pre_slar_d);
++}
++
++//  Load the kernel files through the larval +poke and force metamorphosis.
++//
++static void
++_settle(const c3_c* sys_c)
++{
++  const c3_c* names[] = {
++    "hoon", "arvo", "lull", "zuse", "ames", "behn", "clay", "dill",
++    "eyre", "gall", "iris", "jael", "khan", "lick"
++  };
++  u3_noun fil = u3_nul;
++  for ( size_t i = 0; i < sizeof(names) / sizeof(*names); i++ ) {
++    c3_c buf_c[4096];
++    int len = snprintf(buf_c, sizeof(buf_c), "%s/%s%s.hoon", sys_c,
++                       i < 4 ? "" : "vane/", names[i]);
++    u3_assert(len > 0 && (size_t)len < sizeof(buf_c));
++    u3_noun pax = u3nc(u3i_string(names[i]), 0);
++    if ( i >= 4 ) pax = u3nc(c3__vane, pax);
++    pax = u3nc(c3__sys, pax);
++    fil = u3nc(u3nt(pax, c3__hoon, u3m_file(buf_c)), fil);
++    if ( i == 1 ) {
++      _poke(u3nc(c3__what, fil));
++      fprintf(stderr, "arvo: source loaded\r\n");
++      fil = 0;
++    }
++  }
++  fprintf(stderr, "arvo: loading kernel and vanes\r\n");
++  _poke(u3nc(c3__what, fil));
++  _poke(u3nc(c3__whom, 0));
++  u3_noun kel = u3nq(u3nc(c3__zuse, 408), u3nc(c3__lull, 320),
++                     u3nc(c3__arvo, 234), u3nc(u3nc(c3__hoon, 135), 0));
++  _poke(u3nt(c3__wyrd, u3nc(c3__vere, 0), kel));
++  u3_assert(234 == u3x_at(12, u3A->roc));
++  u3_noun ver = u3v_wish("[hoon-version arvo lull zuse]");
++  u3_noun old = u3nq(135, 234, 320, 408);
++  u3_assert(c3y == u3r_sing(ver, old));
++  u3z(ver);
++  u3z(old);
++  c3_d pre_d = u3D.wil_d;
++  u3_assert(u3_nul == u3v_peek(u3nt(0, c3y, 0)));
++  u3_assert(u3D.wil_d > pre_d);
++}
++
++static void
++_test_arvo(u3_noun pil, const c3_c* sys_c)
++{
++  u3_assert(U3_WILD_ONLY);
++  //  The fixture wraps boot ovums in %ivory for use with eval -J.
++  //
++  u3_assert(c3y == u3r_sing_c("ivory", u3h(pil)));
++  u3_assert(u3_none == u3v_boot(u3k(u3t(pil))));
++  u3z(pil);
++  u3_assert(0 == u3R->jed.cod_p);
++  //  Check the version-specific hook axes against the loaded kernel.
++  //
++  u3_noun vi = u3v_wish("=>  vi  [!=(mure) !=(mute)]");
++  u3_assert(4 == u3x_at(10, vi) && 23 == u3x_at(14, vi));
++  u3z(vi);
++  _poke(u3nc(c3__wack, 1));
++  c3_d bld_d = u3D.bld_d;
++  u3_assert(2 == bld_d);
++  if ( sys_c ) {
++    _settle(sys_c);
++    //  All ten vanes share one additional ..zuse index.
++    u3_assert(bld_d + 1 == u3D.bld_d);
++    bld_d = u3D.bld_d;
++    _fake_boot();
++    u3_assert(bld_d == u3D.bld_d);
++  }
++  for ( c3_w i = 0; i < 3; i++ ) {
++    c3_d pre_d = add_d;
++    u3_noun res = u3m_soft(0, u3v_wish_w, u3i_string("(add 20 22)"));
++    u3_assert(0 == u3h(res) && 42 == u3t(res));
++    u3z(res);
++    u3_assert(add_d > pre_d && bld_d == u3D.bld_d);
++  }
++  u3_noun gat = u3v_wish_gate("add");
++  c3_d pre_d = add_d;
++  u3_assert(42 == u3m_soft_slam(gat, u3nc(20, 22)));
++  u3_assert(add_d == pre_d + 1 && bld_d == u3D.bld_d);
++  u3_assert(0 == u3R->jed.cod_p && u3_nul == u3j_stay());
++  fprintf(stderr, "arvo: entries=%" PRIu64 " builds=%" PRIu64
++                  " add=%" PRIu64 "\r\n", u3D.wil_d, u3D.bld_d, add_d);
++}
++
++//  A rock retains the kernel and no derived index. Re-enter on fresh
++//  roads after restoring and check the first call pays for both.
++//
++static void
++_test_rock(c3_c* dir_c)
++{
++  c3_d eve_d = u3A->eve_d;
++  c3_w mug_w = u3r_mug(u3A->roc);
++  u3_assert(c3y == u3u_cram(dir_c, eve_d));
++  u3_assert(c3y == u3u_uncram(dir_c, eve_d));
++  u3_assert(mug_w == u3r_mug(u3A->roc) && 0 == u3R->jed.cod_p);
++  c3_d pre_d = u3D.bld_d;
++  for ( c3_w i = 0; i < 2; i++ ) {
++    c3_d ago_d = add_d;
++    u3_noun res = u3m_soft(0, u3v_wish_w, u3i_string("(add 20 22)"));
++    u3_assert(0 == u3h(res) && 42 == u3t(res));
++    u3z(res);
++    u3_assert(add_d > ago_d && pre_d + 1 == u3D.bld_d);
++  }
++  fprintf(stderr, "rock: two wishes, one rebuild\r\n");
++}
++
++int
++main(int argc, char** argv)
++{
++  c3_t arv_t = argc >= 2 && !strcmp("--arvo", argv[1]);
++  u3m_boot_lite(arv_t ? (1u << 31) : (1 << 26));
++  _count_jets();
++  if ( argc > 1 ) {
++    static c3_y buf_y[1 << 22];
++    size_t len_i = fread(buf_y, 1, sizeof(buf_y), stdin);
++    u3_assert(len_i && feof(stdin));
++    u3_noun arg = u3s_cue_bytes(len_i, buf_y);
++    if ( arv_t ) {
++      _test_arvo(arg, argv[2]);
++      if ( 4 == argc ) _test_rock(argv[3]);
++    }
++    else {
++      u3_assert(!strcmp("--jam", argv[1]));
++      u3_noun bus = u3h(arg), fol = u3t(arg);
++      _repeat(u3k(bus), u3k(fol));
++      //  Interpret the very same body under an empty scope as a control.
++      //
++      u3_assert(42 == u3m_soft_nock(u3k(bus), _hint(0, u3k(u3t(u3t(fol))))));
++      u3_assert(102 == add_d && u3_nul == u3j_stay());
++      u3z(arg);
++    }
++  }
++  else {
++    _test_scopes();
++    _test_gate();
++    _test_site();
++    _test_legacy();
++  }
++
++  u3C.wag_h |= u3o_leak_crash;
++  u3m_grab();
++  fprintf(stderr, "wild: ok\r\n");
++  return 0;
++}
+diff --git a/pkg/vere/io/unix.c b/pkg/vere/io/unix.c
+index 861c86e..57fc7e5 100644
+--- a/pkg/vere/io/unix.c
++++ b/pkg/vere/io/unix.c
+@@ -1621,7 +1621,7 @@ u3_unix_io_init(u3_pier* pir_u)
+   unx_u->pax_c = strdup(pir_u->pax_c);
+   unx_u->alm = c3n;
+   unx_u->dyr = c3n;
+-  unx_u->sat = u3do("sane", c3__ta);
++  unx_u->sat = u3v_wish_gate("(sane %ta)");
+
+   u3_auto* car_u = &unx_u->car_u;
+   car_u->nam_m = c3__unix;
+diff --git a/pkg/vere/king.c b/pkg/vere/king.c
+index 2a128b1..2e6698c 100644
+--- a/pkg/vere/king.c
++++ b/pkg/vere/king.c
+@@ -1009,6 +1009,11 @@ _king_loop_init()
+ u3_noun
+ u3_king_ivory(c3_c* pax_c)
+ {
++  if ( U3_WILD_ONLY && !pax_c ) {
++    u3l_log("lite: wild-only requires -J with a scoped ivory pill");
++    exit(1);
++  }
++
+   u3_cue_xeno* sil_u = u3s_cue_xeno_init_with(ur_fib27, ur_fib28);
+   u3_weak        pil;
+
+diff --git a/pkg/vere/main.c b/pkg/vere/main.c
+index 4abefb4..b1d70ae 100644
+--- a/pkg/vere/main.c
++++ b/pkg/vere/main.c
+@@ -1590,7 +1590,7 @@ _cw_eval(c3_i argc, c3_c* argv[])
+   else {
+     c3_c*   evl_c = _cw_eval_get_string(stdin, 10);
+     //  +wish for an eval gate (virtualized twice for pretty-printing)
+-    u3_noun gat = u3v_wish("|=(a=@t (sell (slap !>(+>.$) (rain /eval a))))");
++    u3_noun gat = u3v_wish_gate("|=(a=@t (sell (slap !>(+>.$) (rain /eval a))))");
+     u3_noun res;
+     {
+       u3_noun sam = u3i_string(evl_c);

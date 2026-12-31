@@ -4,6 +4,7 @@
 ::
 =,  behn
 |=  our=ship
+~.  ..zuse
 =>  |%
     +$  move  [p=duct q=(wite note gift)]
     +$  note                                            ::  out request $->
@@ -205,6 +206,7 @@
 =|  behn-state
 =*  state  -
 |=  [now=@da eny=@uvJ rof=roof]
+~.  ..zuse
 ~>  %spin.[%behn]
 =*  behn-gate  .
 ^?
@@ -218,6 +220,7 @@
           wrapped-task=(hobo task)
       ==
   ^-  [(list move) _behn-gate]
+  ~.  ..zuse
   ~>  %spin.[%call]
   =/  =task  ((harden task) wrapped-task)
   =/  event-core  (per-event [now hen] state)
@@ -229,6 +232,7 @@
 ++  load
   |^  |=  old=$%(state-2 state-3)
       ^+  behn-gate
+      ~.  ..zuse
       ~>  %spin.['load/behn']
       ?-  -.old
         %2  behn-gate(state (state-2-to-3 old))
@@ -288,6 +292,7 @@
   ~>  %spin.[%scry]
   |=  [lyc=gang pov=path car=term bem=beam]
   ^-  (unit (unit cage))
+  ~.  ..zuse
   =*  ren  car
   =*  why=shop  &/p.bem
   =*  syd  q.bem
@@ -353,10 +358,13 @@
     $(tiz t.tiz)
   ==
 ::
-++  stay  state
+++  stay
+  ~.  ..zuse
+  state
 ++  take
   |=  [tea=wire hen=duct dud=(unit goof) hin=sign]
   ^-  [(list move) _behn-gate]
+  ~.  ..zuse
   ~>  %spin.[%take]
   ?^  dud
     ~|(%behn-take-dud (mean tang.u.dud))

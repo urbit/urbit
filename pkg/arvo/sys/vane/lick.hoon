@@ -4,6 +4,7 @@
 ::
 =,  lick
 |=  our=ship
+~.  ..zuse
 =>  |%
     +$  move  [p=duct q=(wite note gift)]
     +$  note  ~                                         ::  out request $->
@@ -23,6 +24,7 @@
 =|  lick-state
 =*  state  -
 |=  [now=@da eny=@uvJ rof=roof]
+~.  ..zuse
 =*  lick-gate  .
 ^?
 |%
@@ -47,6 +49,7 @@
           wrapped-task=(hobo task)
       ==
   ^-  [(list move) _lick-gate]
+  ~.  ..zuse
   ~>  %spin.['call/lick']
   ::
   =/  =task  ((harden task) wrapped-task)
@@ -79,6 +82,7 @@
 ++  load
   |=  old=lick-state
   ^+  lick-gate
+  ~.  ..zuse
   ~>  %spin.['load/lick']
   lick-gate(state old)
 ::  +scry: view state
@@ -89,6 +93,7 @@
   ^-  roon
   |=  [lyc=gang pov=path car=term bem=beam]
   ^-  (unit (unit cage))
+  ~.  ..zuse
   ~>  %spin.['scry/lick']
   |^
   ::  only respond for the local identity, current timestamp, root gang
@@ -125,11 +130,13 @@
   :: 
   --    
 ::
-++  stay  
-   state 
+++  stay
+  ~.  ..zuse
+  state
 ++  take
   |=  [tea=wire hen=duct dud=(unit goof) hin=sign]
   ^-  [(list move) _lick-gate]
+  ~.  ..zuse
   ~>  %spin.['take/lick']
   ?^  dud
     ~|(%lick-take-dud (mean tang.u.dud))

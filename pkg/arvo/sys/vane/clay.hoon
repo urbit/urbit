@@ -112,6 +112,7 @@
   ==
 ::
 |=  our=ship
+~.  ..zuse
 =,  clay
 =>  |%
 +$  aeon  @ud                                           ::  version number
@@ -4733,6 +4734,7 @@
         ruf=raft                                      ::  revision tree
     ==                                                ::
 |=  [now=@da eny=@uvJ rof=roof]                       ::  current invocation
+~.  ..zuse
 ~%  %clay-top  ..part  ~
 |%                                                    ::
 ++  call                                              ::  handle request
@@ -4742,6 +4744,7 @@
           wrapped-task=(hobo task)
       ==
   ^-  [(list move) _..^$]
+  ~.  ..zuse
   ~>  %spin.['call/clay']
   ::
   =/  req=task  ((harden task) wrapped-task)
@@ -5596,6 +5599,7 @@
         ==
       --
   |=  old=raft-any
+  ~.  ..zuse
   |^
   ~>  %spin.['load/clay']
   =?  old  ?=(%6 -.old)   7+(raft-6-to-7 +.old)
@@ -6016,6 +6020,7 @@
   ^-  roon
   |=  [lyc=gang pov=path car=term bem=beam]
   ^-  (unit (unit cage))
+  ~.  ..zuse
   ~>  %spin.['scry/clay']
   =*  scry-loop  $
   |^
@@ -6148,6 +6153,7 @@
 ::
 ++  stay
   ^-  raft-any:load
+  ~.  ..zuse
   :-  ver
   ^-  raft-17:load
   ruf
@@ -6156,6 +6162,7 @@
   ~/  %clay-take
   |=  [tea=wire hen=duct dud=(unit goof) hin=sign]
   ^+  [*(list move) ..^$]
+  ~.  ..zuse
   ~>  %spin.['take/clay']
   ?^  dud
     ?+    tea

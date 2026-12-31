@@ -4,6 +4,7 @@
 ::
 ::::
 |=  our=ship
+~.  ..zuse
 ::  veb: verbosity flags
 ::
 =/  veb-all-off
@@ -215,6 +216,7 @@
 ::
 =|  state=state-20
 |=  [now=@da eny=@uvJ rof=roof]
+~.  ..zuse
 =*  gall-payload  .
 ~%  %gall-top  ..part  ~
 |%
@@ -2387,6 +2389,7 @@
   ~%  %gall-call  +>   ~
   |=  [=duct dud=(unit goof) hic=(hobo task)]
   ^-  [(list move) _gall-payload]
+  ~.  ..zuse
   ~>  %spin.['call/gall']
   ?^  dud
     ~|(%gall-call-dud (mean tang.u.dud))
@@ -2478,6 +2481,7 @@
 ::
 ++  load
   |^  |=  old=spore-any
+      ~.  ..zuse
       ~>  %spin.['load/gall']
       =?  old  ?=(%7 -.old)   (spore-7-to-8 +.old)
       =?  old  ?=(%8 -.old)   (spore-8-to-9 +.old)
@@ -2899,6 +2903,7 @@
   ^-  roon
   |=  [lyc=gang pov=path care=term bem=beam]
   ^-  (unit (unit cage))
+  ~.  ..zuse
   ~>  %spin.['scry/gall']
   =*  ship  p.bem
   =*  dap  q.bem
@@ -3170,6 +3175,7 @@
 ::
 ++  stay
   ^-  spore-20
+  ~.  ..zuse
   =;  eggs=(map term egg)  state(yokes eggs)
   %-  ~(run by yokes.state)
   |=  =yoke
@@ -3189,6 +3195,7 @@
   ~/  %gall-take
   |=  [=wire =duct dud=(unit goof) syn=sign-arvo]
   ^-  [(list move) _gall-payload]
+  ~.  ..zuse
   ~>  %spin.['take/gall']
   ?^  dud
     ~&(%gall-take-dud ((slog tang.u.dud) [~ gall-payload]))

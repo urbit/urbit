@@ -2570,6 +2570,7 @@
 ::  external vane interface
 ::
 |=  our=ship
+~.  ..zuse
 =|  ames-state=axle
 =*  unix-duct  unix-duct.ames-state
 =*  our-rift   rift.ames-state
@@ -4567,6 +4568,7 @@
 ::  %adult core
 ::
 |=  [now=@da eny=@uvJ rof=roof]
+~.  ..zuse
 =*  vane-gate  .
 =>  ::  core helpers
     ::
@@ -14383,6 +14385,7 @@
 ++  call
   |=  [hen=duct dud=(unit goof) wrapped-task=(hobo task)]
   ^-  [(list move) _vane-gate]
+  ~.  ..zuse
   ~>  %spin.['call/ames']
   =*  sample  +<
   =+  me-core=mesa
@@ -14439,6 +14442,7 @@
 ++  take
   |=  [=wire =duct dud=(unit goof) =sign]
   ^-  [(list move) _vane-gate]
+  ~.  ..zuse
   ~>  %spin.['take/ames']
   =*  sample  +<
   =+  me-core=mesa
@@ -14481,11 +14485,14 @@
   take:am-core
 ::  +stay: extract state before reload
 ::
-++  stay  [%37 adult/ames-state]
+++  stay
+  ~.  ..zuse
+  [%37 adult/ames-state]
 ::  +load: load in old state after reload
 ::
 ++  load
   |=  state=axle
+  ~.  ..zuse
   ~>  %spin.['load/ames']
   vane-gate(ames-state state)
 ::  +scry: dereference namespace
@@ -14494,6 +14501,7 @@
   ^-  roon
   ~>  %spin.['scry/ames']
   |=  [lyc=gang pov=path car=term bem=beam]
+  ~.  ..zuse
   =*  sample  +<
   =+  me-core=mesa
   =+  am-core=(ames now eny rof)

@@ -66,7 +66,7 @@
       %-  as-octs:mimes:html
       %-  en:json:html
       %+  request-to-json
-        ~.
+        ''
       :-  'getPoint'
       (~(put by *(map @t json)) 'ship' s+(scot %p who))
     ::  +turf:give:dawn: Eth RPC for network domains
@@ -345,6 +345,7 @@
     ++  poke  _[~ ..poke]                                   ::  +23
     ++  wish                                                ::  +10
       |=  txt=*
+      ~.  ..part
       q:(slap pit (ream ;;(@t txt)))
     --
 ::

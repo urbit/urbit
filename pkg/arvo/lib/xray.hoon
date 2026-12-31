@@ -348,6 +348,7 @@
     |=  [st=xtable [subject-of-note=type =note] x=xray]
     ^-  [xray xtable]
     ?-  -.note
+      %wilt  [x st]                                     ::  jet registration
       %know  :_  st  x(studs (~(put in studs.x) p.note))
       %made  =^  recipe  st
                ?~  q.note  [[%direct p.note] st]

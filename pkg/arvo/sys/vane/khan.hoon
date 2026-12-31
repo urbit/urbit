@@ -40,6 +40,7 @@
 ::
 =,  khan
 |=  our=ship
+~.  ..zuse
 =>  |%                                                  ::  %khan types
     +$  move  [p=duct q=(wite note gift)]               ::
     +$  note                                            ::    out request $->
@@ -115,6 +116,7 @@
 =|  khan-state
 =*  state  -
 |=  [now=@da eny=@uvJ rof=roof]
+~.  ..zuse
 =*  khan-gate  .
 ^?
 |%
@@ -126,6 +128,7 @@
           wrapped-task=(hobo task)
       ==
   ^-  [(list move) _khan-gate]
+  ~.  ..zuse
   ~>  %spin.['call/khan']
   ::
   =/  =task  ((harden task) wrapped-task)
@@ -169,6 +172,7 @@
 ++  load
   |=  old=khan-state
   ^+  khan-gate
+  ~.  ..zuse
   ~>  %spin.['load/khan']
   khan-gate(state old)
 ::  +scry: nothing to see as yet
@@ -177,14 +181,18 @@
   ^-  roon
   |=  [lyc=gang pov=path car=term bem=beam]
   ^-  (unit (unit cage))
+  ~.  ..zuse
   ~>  %spin.['scry/khan']
   ~
-++  stay  state
+++  stay
+  ~.  ..zuse
+  state
 ::  +take: handle responses.
 ::
 ++  take
   |=  [tea=wire hen=duct dud=(unit goof) hin=sign]
   ^-  [(list move) _khan-gate]
+  ~.  ..zuse
   ?^  dud
   ~>  %spin.['take/khan']
     ~|(%khan-take-dud (mean tang.u.dud))

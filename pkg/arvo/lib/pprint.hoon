@@ -384,6 +384,7 @@
       [%sgbr *]  (rune '~|' ~ ~ (hoons ~[p q]:x))
       [%sgcb *]  (rune '~_' ~ ~ (hoons ~[p q]:x))
       [%sgcn *]  (rune '~%' ~ ~ (chum p.x) (hn q.x) (tyre r.x) (hn s.x) ~)
+      [%sgdt *]  (rune '~.' ~ ~ (hoons ~[p q]:x))
       [%sgfs *]  (rune '~/' ~ ~ (chum p.x) (hn q.x) ~)
       [%sggl *]  (rune '~<' ~ ~ (hint p.x) (hn q.x) ~)
       [%sggr *]  (rune '~>' ~ ~ (hint p.x) (hn q.x) ~)

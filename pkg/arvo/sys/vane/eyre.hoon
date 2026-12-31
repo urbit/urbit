@@ -2,6 +2,7 @@
 ::  lighter than eyre
 ::
 |=  our=ship
+~.  ..zuse
 =,  eyre
 ::  internal data structures
 ::
@@ -3550,6 +3551,7 @@
 ::  a vane is activated with current date, entropy, and a namespace function
 ::
 |=  [now=@da eny=@uvJ rof=roof]
+~.  ..zuse
 ::  allow jets to be registered within this core
 ::
 ~%  %http-server  ..part  ~
@@ -3558,6 +3560,7 @@
   ~/  %eyre-call
   |=  [=duct dud=(unit goof) wrapped-task=(hobo task)]
   ^-  [(list move) _http-server-gate]
+  ~.  ..zuse
   ~>  %spin.['call/eyre']
   ::
   =/  task=task  ((harden task) wrapped-task)
@@ -3862,6 +3865,7 @@
   ~/  %eyre-take
   |=  [=wire =duct dud=(unit goof) =sign]
   ^-  [(list move) _http-server-gate]
+  ~.  ..zuse
   ~>  %spin.['take/eyre']
   =>  %=    .
           sign
@@ -4253,6 +4257,7 @@
       --
   |=  old=axle-any
   ^+  http-server-gate
+  ~.  ..zuse
   ~>  %spin.['load/eyre']
   ?-    -.old
   ::
@@ -4376,7 +4381,9 @@
   ==
 ::  +stay: produce current state
 ::
-++  stay  `axle`ax
+++  stay
+  ~.  ..zuse
+  `axle`ax
 ::  +scry: request a path in the urbit namespace
 ::
 ++  scry
@@ -4384,6 +4391,7 @@
   ^-  roon
   |=  [lyc=gang pov=path car=term bem=beam]
   ^-  (unit (unit cage))
+  ~.  ..zuse
   ~>  %spin.['scry/eyre']
   =*  ren  car
   =*  why=shop  &/p.bem

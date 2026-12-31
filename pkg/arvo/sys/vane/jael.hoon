@@ -16,6 +16,7 @@
 ::      - task for converting invites to tickets
 ::
 |=  our=ship
+~.  ..zuse
 =,  pki:jael
 =,  jael
 =,  crypto
@@ -1122,6 +1123,7 @@
         eny=@uvJ
         rof=roof
     ==
+~.  ..zuse
 ^?
 |%
 ::                                                      ::  ++call
@@ -1134,6 +1136,7 @@
           hic=(hobo task)
       ==
   ^-  [(list move) _..^$]
+  ~.  ..zuse
   ?^  dud
     ~|(%jael-call-dud (mean tang.u.dud))
   ::
@@ -1187,6 +1190,7 @@
       --
   |=  old=any-state
   ^+  ..^$
+  ~.  ..zuse
   =?  old  ?=(%1 -.old)
     %=  old
       -        %2
@@ -1205,6 +1209,7 @@
   ^-  roon
   |=  [lyc=gang pov=path car=term bem=beam]
   ^-  (unit (unit cage))
+  ~.  ..zuse
   =*  ren  car
   =*  why=shop  &/p.bem
   =*  syd  q.bem
@@ -1515,6 +1520,7 @@
   ==
 ::                                                      ::  ++stay
 ++  stay                                                ::  preserve
+  ~.  ..zuse
   lex
 ::                                                      ::  ++take
 ++  take                                                ::  accept
@@ -1528,6 +1534,7 @@
           hin=sign
       ==
   ^-  [(list move) _..^$]
+  ~.  ..zuse
   ?^  dud
     ~|(%jael-take-dud (mean tang.u.dud))
   ::
