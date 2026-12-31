@@ -1,4 +1,6 @@
-=>  ..ride  =>
+=>  ..ride
+~.  ..ride
+=>
 !:
 |%
 +|  %global
@@ -816,6 +818,12 @@
       ::  event 2 is the startup formula, which verifies the compiler
       ::  and starts the main lifecycle.
       ::
+      ::  The log becomes the entire subject below. Capture the compiler
+      ::  scope here, and put the hint on the emitted startup formula.
+      ::
+      =/  scoped  !.  !=  ~.  ..ride  0
+      ?>  ?=([%11 [%wild %1 *] *] scoped)
+      :+  %11  +<.scoped
       =>  ::  fate: event 3: a nock formula producing the hoon bootstrap compiler
           ::  hoon: event 4: compiler source
           ::  arvo: event 5: kernel source
@@ -824,13 +832,7 @@
           *log=[fate=* hoon=@ arvo=@ epic=*]
       !=
       ::
-      ::  activate the compiler gate.  the product of this formula
-      ::  is smaller than the formula.  so you might think we should
-      ::  save the gate itself rather than the formula producing it.
-      ::  but we have to run the formula at runtime, to register jets.
-      ::
-      ::  as always, we have to use raw nock as we have no type.
-      ::  the gate is in fact ++ride.
+      ::  Activate +ride. The surrounding %wild covers both generations.
       ::
       ~>  %slog.[0 leaf+"1-b"]
       =/  compiler-gate  .*(0 fate.log)
@@ -1168,8 +1170,8 @@
       ::  +peek:plow:va: read from a local namespace
       ::
       ++  peek
-        ~/  %peek
         ^-  rook
+        ~/  %peek
         |=  [lyc=gang pov=path omen]
         ^-  (unit (unit (cask meta)))
         ::  namespace reads receive no entropy
@@ -1829,6 +1831,7 @@
 ++  load                                                ::   +4
   |=  hir=$<(%grub heir)
   ^-  ^
+  ~.  ..part
   ~|  %load
   ~>  %spin.['load/arvo']
   ::  store persistent state
@@ -1869,6 +1872,7 @@
           ==
       ==
   ^-  (unit (cask))
+  ~.  ..part
   ~>  %spin.['peek/arvo']
   =/  hap=(unit [pat=? omen])
     ?-  nom
@@ -1889,6 +1893,7 @@
 ++  poke                                                ::  +23
   |=  [now=@da ovo=ovum]
   ^-  ^
+  ~.  ..part
   ~>  %spin.['poke/arvo']
   ::  this assertion is not yet viable, as vere's timestamps
   ::  are too unreliable. sad!
@@ -1913,6 +1918,7 @@
 ::
 ++  wish                                                ::  +10
   |=  txt=@
+  ~.  ..part
   ~>  %spin.['wish/arvo']
   q:(slap zus.mod (ream txt))
 --  =>
@@ -2008,6 +2014,7 @@
 |%
 ++  load                                                ::   +4
   |=  hir=heir
+  ~.  ..part
   ?:  ?=(%grub -.hir)
     ~>(%mean.'arvo: larval reboot' !!)    :: XX support
   (^load hir)
@@ -2016,6 +2023,7 @@
 ++  poke                                                ::  +23
   |=  [now=@da ovo=ovum]
   ^-  ^
+  ~.  ..part
   ~|  poke/p.card.ovo
   =/  wip
     ~>  %mean.'arvo: bad wisp'
@@ -2051,6 +2059,7 @@
 ::
 ++  wish                                                ::  +10
   |=  txt=*
+  ~.  ..part
   q:(slap ?~(zus pit $:u.zus) (ream ;;(@t txt)))
 --
 ::
@@ -2063,4 +2072,5 @@
 ::
 |=  [now=@da ovo=ovum]
 ^-  *
+~.  ..part
 .(+> +:(poke now ovo))

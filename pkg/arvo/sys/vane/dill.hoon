@@ -2,6 +2,7 @@
 ::  dill (4d), terminal handling
 ::
 |=  our=ship
+~.  ..zuse
 =,  dill
 =>  |%                                                  ::  interface tiles
 +$  gill  (pair ship term)                              ::  general contact
@@ -81,6 +82,7 @@
 --
 =|  all=axle
 |=  [now=@da eny=@uvJ rof=roof]                         ::  current invocation
+~.  ..zuse
 =>  ~%  %dill  ..part  ~
     |%
     ++  as                                              ::  per cause
@@ -256,6 +258,7 @@
           wrapped-task=(hobo task)
       ==
   ^+  [*(list move) ..^$]
+  ~.  ..zuse
   ~>  %spin.['call/dill']
   =/  task=task
     ~|  wrapped-task
@@ -418,6 +421,7 @@
 ::
 ++  load                                                ::  import old state
   =<  |=  old=any-axle
+      ~.  ..zuse
       ~>  %spin.['load/dill']
       ?-  -.old
         %8  ..^$(all old)
@@ -528,6 +532,7 @@
   ^-  roon
   |=  [lyc=gang pov=path car=term bem=beam]
   ^-  (unit (unit cage))
+  ~.  ..zuse
   ~>  %spin.['scry/dill']
   =*  ren  car
   =*  why=shop  &/p.bem
@@ -558,11 +563,14 @@
     [%u %sessions @ ~]  ``noun+!>((~(has by dug.all) (snag 1 tyl)))
   ==
 ::
-++  stay  all
+++  stay
+  ~.  ..zuse
+  all
 ::
 ++  take                                                ::  process move
   |=  [tea=wire hen=duct dud=(unit goof) hin=sign]
   ^+  [*(list move) ..^$]
+  ~.  ..zuse
   ~>  %spin.['take/dill']
   ?^  dud
     ~|(%dill-take-dud (mean tang.u.dud))

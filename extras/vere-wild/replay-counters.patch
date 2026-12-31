@@ -1,0 +1,21 @@
+--- a/pkg/vere/mars.c
++++ b/pkg/vere/mars.c
+@@ -1663,6 +1663,9 @@
+     u3m_save();
+   }
+
++  fprintf(stderr, "after %llu entries=%llu builds=%llu cold=%u mug=%08x\n",
++          (unsigned long long)u3A->eve_d, (unsigned long long)u3D.wil_d,
++          (unsigned long long)u3D.bld_d, !!u3R->jed.cod_p, u3r_mug(u3A->roc));
+   u3l_log("---------------- playback starting ----------------");
+
+   if ( (1ULL + eve_d) == log_u->dun_d ) {
+@@ -1778,5 +1781,8 @@
+     }
+   }
+
++  fprintf(stderr, "after %llu entries=%llu builds=%llu cold=%u mug=%08x\n",
++          (unsigned long long)u3A->eve_d, (unsigned long long)u3D.wil_d,
++          (unsigned long long)u3D.bld_d, !!u3R->jed.cod_p, u3r_mug(u3A->roc));
+   u3l_log("---------------- playback complete ----------------");
+   u3m_save();

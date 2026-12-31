@@ -6534,6 +6534,7 @@
     [%sgbr p=hoon q=hoon]                               ::  ~|  sell on trace
     [%sgcb p=hoon q=hoon]                               ::  ~_  tank on trace
     [%sgcn p=chum q=hoon r=tyre s=hoon]                 ::  ~%  general jet hint
+    [%sgdt p=hoon q=hoon]                               ::  ~.  scoped jets
     [%sgfs p=chum q=hoon]                               ::  ~/  function j-hint
     [%sggl p=$@(term [p=term q=hoon]) q=hoon]           ::  ~<  backward hint
     [%sggr p=$@(term [p=term q=hoon]) q=hoon]           ::  ~>  forward hint
@@ -6610,6 +6611,7 @@
           ==                                            ::
 +$  note                                                ::  type annotation
           $%  [%know p=stud]                            ::  global standard
+              [%wilt $@(~ [p=knot q=hoon])]             ::  group, or label and parent
               [%made p=term q=(unit (list wing))]       ::  structure
           ==                                            ::
 +$  type  $+  type
@@ -9071,23 +9073,58 @@
   ::
   ++  bran
     ~+
-    =+  gil=*(set type)
-    |-  ~+  ^-  seminoun:musk
-    ?-    sut
-      %noun      [full/[~ ~ ~] ~]
-      %void      [full/[~ ~ ~] ~]
-      [%atom *]  ?~(q.sut [full/[~ ~ ~] ~] [full/~ u.q.sut])
-      [%cell *]  (combine:musk $(sut p.sut) $(sut q.sut))
-      [%core *]  %+  combine:musk
-                   p.r.q.sut
-                 $(sut p.sut)
-      [%face *]  $(sut repo)
-      [%fork *]  [full/[~ ~ ~] ~]
-      [%hint *]  $(sut repo)
-      [%hold *]  ?:  (~(has in gil) sut)
-                   [full/[~ ~ ~] ~]
-                 $(sut repo, gil (~(put in gil) sut))
-    ==
+    ^-  seminoun:musk
+    =>  |%
+        +$  branch  [val=seminoun:musk cuts=(set type) used=(set type)]
+        +$  cache  (map type branch)
+        --
+    =|  gil=(set type)
+    =|  done=cache
+    =^  out  done
+      |-  ~+  ^-  [branch cache]
+      ::  Share repeated subtrees below holds.  A cached seminoun needs
+      ::  exactly the same cycle cuts.  All external cuts must remain
+      ::  active and no expanded hold may now be cut earlier.
+      =/  save  &(?=(^ gil) |(?=([%cell *] sut) ?=([%hold *] sut)))
+      =/  hit  ?:(save (~(get by done) sut) ~)
+      =/  valid
+        ?~  hit  |
+        ?&  (~(all in cuts.u.hit) |=(t=type (~(has in gil) t)))
+            !(~(any in used.u.hit) |=(t=type (~(has in gil) t)))
+        ==
+      ?:  &(?=(^ hit) valid)  [u.hit done]
+      =^  res  done
+        ?-  sut
+          %noun      [[[full/[~ ~ ~] ~] ~ ~] done]
+          %void      [[[full/[~ ~ ~] ~] ~ ~] done]
+          [%atom *]  [[?~(q.sut [full/[~ ~ ~] ~] [full/~ u.q.sut]) ~ ~] done]
+          [%cell *]
+            ::  Visit the shared context before the sample can put
+            ::  unrelated holds into the memo key for that context.
+            =^  b  done  $(sut q.sut)
+            =^  a  done  $(sut p.sut)
+            :-  :+  (combine:musk val.a val.b)
+                  (~(uni in cuts.a) cuts.b)
+                (~(uni in used.a) used.b)
+            done
+          [%core *]
+            =^  a  done  $(sut p.sut)
+            [a(val (combine:musk p.r.q.sut val.a)) done]
+          [%face *]  $(sut repo)
+          [%fork *]  [[[full/[~ ~ ~] ~] ~ ~] done]
+          [%hint *]  $(sut repo)
+          [%hold *]
+            ?:  (~(has in gil) sut)
+              [[[full/[~ ~ ~] ~] (~(put in *(set type)) sut) ~] done]
+            =^  sub  done  $(sut repo, gil (~(put in gil) sut))
+            ::  A subtree without cuts cannot reach a new active
+            ::  ancestor.  That would imply a cycle in the subtree.
+            ?:  &(?=(~ cuts.sub) ?=(~ used.sub))  [sub done]
+            =.  cuts.sub  (~(del in cuts.sub) sut)
+            [sub(used (~(put in used.sub) sut)) done]
+        ==
+      [res ?:(save (~(put by done) sut res) done)]
+    val.out
   ::
   ++  burp
     ::    expel undigested seminouns
@@ -9186,7 +9223,7 @@
     ?-  -.fid
       %|  sut
       %&  =<  q
-          %+  take  p.p.fid
+          %^  take  |  p.p.fid
           |=(a=type ?:(pol (fuse(sut a) ref) (crop(sut a) ref)))
     ==
   ::
@@ -9398,9 +9435,12 @@
       ?:  ?=(%& -.heg)
         [%& [`p.heg lon] %& (peek way p.heg)]
       =|  gil=(set type)
+      ::  Retain all registrations on this axis across arm lookup.
+      =/  jet=[at=@ tags=pending:wild]  [0 ~]
       =<  $
-      |%  ++  here  ?:  =(0 p.heg)
-                      [%& [~ `axe lon] %& sut]
+      |%  ++  sub   ?:(=(axe at.jet) (retag:wild tags.jet sut) sut)
+          ++  here  ?:  =(0 p.heg)
+                      [%& [~ `axe lon] %& sub]
                     [%| %& (dec p.heg)]
           ++  lose  [%| %& p.heg]
           ++  stop  ?~(q.heg here lose)
@@ -9457,14 +9497,16 @@
                            %wet  [%wet q.u.zem]
                            %dry  [%dry q.u.zem]
                          ==
-                [%| (peg 2 p.u.zem) [[sut zut] ~ ~]]
+                [%| (peg 2 p.u.zem) [[sub zut] ~ ~]]
               =+  pec=(peel way r.p.q.sut)
               ?.  sam.pec  lose
               ?:  con.pec  $(sut p.sut, axe (peg axe 3))
               $(sut (peek(sut p.sut) way 2), axe (peg axe 6))
             ::
                 [%hint *]
-              $(sut repo)
+              ?.  ?=(%wilt -.q.p.sut)  $(sut repo)
+              =/  prev  ?:(=(axe at.jet) tags.jet ~)
+              $(sut repo, jet [axe [p.sut prev]])
             ::
                 [%face *]
               ?:  ?=(~ q.heg)  here(sut q.sut)
@@ -9492,7 +9534,7 @@
                 ?~  q.zot
                   ^$(sut q.sut, lon [~ lon])
                 =+  tiv=(mint(sut q.sut) %noun i.q.zot)
-                =+  fid=^$(sut p.tiv, lon ~, axe 1, gil ~)
+                =+  fid=^$(sut p.tiv, lon ~, axe 1, gil ~, jet [0 ~])
                 ?~  fid  ~
                 ?:  ?=([%| %& *] fid)
                   $(q.zot t.q.zot, p.heg p.p.fid)
@@ -9505,7 +9547,11 @@
               --
             ::
                 [%fork *]
-              =+  wiz=(turn ~(tap in p.sut) |=(a=type ^$(sut a)))
+              =/  kids
+                %^  subjects:wild  sut  gil
+                :-  ?:(=(0 p.heg) q.heg ~)
+                |=(t=type repo(sut t))
+              =+  wiz=(turn kids |=(a=type ^$(sut a)))
               ?~  wiz  ~
               |-  ^-  pony
               ?~  t.wiz  i.wiz
@@ -9571,12 +9617,17 @@
     %+  turn
       hag.$
     |=  [p=type q=foot]
+    =/  parts=(pair pending:wild type)
+      ?:(?=([%hint *] p) (unpack:wild p) [~ p])
+    =.  p  q.parts
     ?.  ?=([%core *] p)
       ~_  (dunk %fire-type)
       ~_  leaf+"expected-fork-to-be-core"
       ~_  (dunk(sut p) %fork-type)
       ~>(%mean.'fire-core' !!)
     :-  %hold
+    =-  ?~(p.parts result [(retag:wild p.parts -.result) +.result])
+    ^=  result
     =+  dox=[%core q.q.p q.p(r.p %gold)]
     ?:  ?=(%dry -.q)
       ::  ~_  (dunk(sut [%cell q.q.p p.p]) %fire-dry)
@@ -9763,7 +9814,7 @@
       ?-  -.fid
         %|  sut
         %&  =<  q
-            %+  take  p.p.fid
+            %^  take  |  p.p.fid
             |=(a=type ?:(how ~(gain ar a p.gen) ~(lose ar a p.gen)))
       ==
     ?:  ?&(how ?=([%wtpm *] gen))
@@ -10021,6 +10072,16 @@
       =+  hum=$(gen q.gen)
       [(hint [sut p.gen] p.hum) q.hum]
     ::
+        [%sgcn *]
+      =+  hum=$(gen ~(open ap gen))
+      ::  Ordinary %fast must not force a suspended product.  Check
+      ::  the core only when a registration is actually requested.
+      [(mark:wild p.gen q.gen p.hum) q.hum]
+    ::
+        [%sgdt *]
+      =+  hum=$(gen q.gen)
+      [p.hum %11 [%wild %1 (collect:wild (play p.gen))] q.hum]
+    ::
         [%sgzp *]  ~_(duck(sut (play p.gen)) $(gen q.gen))
         [%sggr *]
       =+  hum=$(gen q.gen)
@@ -10211,6 +10272,11 @@
     ::
         [%ktsg *]  $(gen p.gen)
         [%sgzp *]  ~_(duck(sut (play p.gen)) $(gen q.gen))
+        [%sgcn *]
+      =+  hum=$(gen s.gen)
+      [(mark:wild p.gen q.gen p.hum) (mark:wild p.gen q.gen q.hum)]
+    ::
+        [%sgdt *]  $(gen q.gen)
         [%sggr *]  $(gen q.gen)
         [%tsgr *]
       =+  lem=$(gen p.gen, gol %noun)
@@ -10568,6 +10634,8 @@
       [%ktsg *]  $(gen p.gen)
       [%ktwt *]  (wrap(sut $(gen p.gen)) %lead)
       [%note *]  (hint [sut p.gen] $(gen q.gen))
+      [%sgcn *]  (mark:wild p.gen q.gen $(gen s.gen))
+      [%sgdt *]  $(gen q.gen)
       [%sgzp *]  ~_(duck(sut ^$(gen p.gen)) $(gen q.gen))
       [%sggr *]  $(gen q.gen)
       [%tsgr *]  $(gen q.gen, sut $(gen p.gen))
@@ -10868,8 +10936,12 @@
     ++  mup  |=(* (scot %p (mug +<)))
     --
   ::
+  ::  +cool and +chip refine a value.  Only +tack replaces it.  A
+  ::  replacement inherits enclosing registrations, but never the
+  ::  registration of the value it replaces at the end of the vein.
+  ::
   ++  take
-    |=  [vit=vein duz=$-(type type)]
+    |=  [replace=? vit=vein duz=$-(type type)]
     ^-  (pair axis type)
     :-  (tend vit)
     =.  vit  (flop vit)
@@ -10879,7 +10951,10 @@
       |-  ^-  type
       ?+  sut      ^$(vit t.vit)
         [%face *]  (face p.sut ^$(vit t.vit, sut q.sut))
-        [%hint *]  (hint p.sut ^$(sut q.sut))
+        [%hint *]
+          =/  res  ^$(sut q.sut)
+          ?:  &(replace ?=(%wilt -.q.p.sut) =(1 (tend vit)))  res
+          (hint p.sut res)
         [%fork *]  (fork (turn ~(tap in p.sut) |=(type ^$(sut +<))))
         [%hold *]  $(sut repo)
       ==
@@ -10911,7 +10986,7 @@
     ~_  (show [%c %tack] %l hyp)
     =+  fid=(find %rite hyp)
     ?>  ?=(%& -.fid)
-    (take p.p.fid |=(type mur))
+    (take & p.p.fid |=(type mur))
   ::
   ++  tend
     |=  vit=vein
@@ -10945,6 +11020,925 @@
       [%hold *]  $(sut repo)
     ==
   --
+::  UIP-0122.  Keep the collector separate from the +ut battery.
+::  Local molds match SKA's /sur/sock without importing it or shadowing
+::  the prettyprinter's cape and Lull's sock.
+::
+::  Static discovery follows specialized selector products and payloads,
+::  then arms at their declared samples.  Declarations can include unused
+::  descendants.  Skip local orphans, but require selected registrations
+::  to have static parent axes and a fully known root payload.
+::  Selector paths allow 512 holds and 64 successive specializations of
+::  one wet arm without progress.  Finite programs can hit these limits.
+::  They bound this walk only, not the underlying type checker or +repo.
+::  Keep +index in sync with the subject changes in +open and +mint.
+::
+++  wild
+  |%
+  +$  cape  $~(| $@(? [cape cape]))
+  +$  sock  $~(|+~ [=cape data=*])
+  +$  entry  [l=path s=sock]
+  +$  wilt  (list entry)
+  +$  pending  (list (pair type note))
+  ::
+  ::  Keep the selector as Hoon.  Playing or mulling a registration
+  ::  must not mint its parent, or force the product through a hold.
+  ::
+  ++  mark
+    |=  [nam=chum par=hoon typ=type]
+    ^-  type
+    =/  lab=knot
+      ?@  nam  nam
+      =/  pre  ?@(+.nam -.nam (rap 3 -.nam ':' +<.nam ~))
+      =/  ver  ?@(+.nam +.nam +>.nam)
+      ?@  ver  (rap 3 pre '.' (scot %ud ver) ~)
+      (rap 3 pre '.' (scot %ud -.ver) '.' (scot %ud +.ver) ~)
+    ?:  =(%void typ)  %void
+    ::  %fast compiles its selector against the whole product here.
+    ::  Preserve that scope in the note, even if +fond or +select later
+    ::  removes a face, distributes a fork, or rebuilds this core.
+    ::  Literal axes and the root marker need no subject for lookup.
+    =/  scope
+      ?:  ?=([%$ *] par)  %noun
+      ?:  ?=([%bust %null] par)  %noun
+      ?:  ?=([%cnts [[%& *] ~] ~] par)  %noun
+      typ
+    [%hint [scope %wilt lab par] typ]
+  ::
+  ::  Carry the innermost label first.  Rebuild in the original order.
+  ::
+  ++  retag
+    |=  [tags=pending typ=type]
+    ^-  type
+    ?~  tags  typ
+    $(tags t.tags, typ (hint i.tags typ))
+  ::
+  ::  Ordinary arm lookup removes wrappers without forcing holds.
+  ::
+  ++  unpack
+    |=  typ=type
+    ^-  (pair pending type)
+    =|  tags=pending
+    |-  ^-  (pair pending type)
+    ?+  typ  [tags typ]
+      [%face *]  $(typ q.typ)
+      [%hint *]
+        =?  tags  ?=(%wilt -.q.p.typ)  [p.typ tags]
+        $(typ q.typ)
+    ==
+  ::
+  ::  For arm lookup, factor the outer %wilt and %fork wrappers by
+  ::  their common subject.  Only +fond can request hold expansion.
+  ::  Neither mode mints a selector or crosses a face.
+  ::  A bare atom marks the subject in this template.  Unlike %noun,
+  ::  it retains its enclosing hints when +burp cleans up the scopes.
+  ::
+  +$  groups  (map type type)
+  ::
+  ++  group
+    |=  [typ=type active=(set type) hop=(unit $-(type type))]
+    ^-  groups
+    =|  memo=(map type groups)
+    =^  out  memo
+      |-  ^-  [groups (map type groups)]
+      =/  hit  (~(get by memo) typ)
+      ?^  hit  [u.hit memo]
+      =^  res  memo
+        =/  leaf  [(~(put by *groups) typ [%atom %$ ~]) memo]
+        ?+  typ  leaf
+          [%hold *]
+            ?~  hop  leaf
+            ?:  (~(has in active) typ)  leaf
+            $(typ (u.hop typ), active (~(put in active) typ))
+          [%hint [* %wilt *] *]
+            =^  sub  memo  $(typ q.typ)
+            :-  %-  ~(run by sub)
+                |=  tree=type
+                ^-  type
+                [%hint p.typ tree]
+            memo
+          [%fork *]
+            =/  kids  ~(tap in p.typ)
+            =|  acc=groups
+            |-  ^-  [groups (map type groups)]
+            ?~  kids  [acc memo]
+            =^  sub  memo  ^$(typ i.kids)
+            =.  acc
+              %^  merge  acc  sub
+              |=  [a=type b=type]
+              (fork a b ~)
+            $(kids t.kids)
+        ==
+      [res (~(put by memo) typ res)]
+    out
+  ::
+  ++  subjects
+    |=  [sut=type gil=(set type) name=(unit term) step=$-(type type)]
+    ^-  (list type)
+    ?>  ?=([%fork *] sut)
+    =/  kids  ~(tap in p.sut)
+    ?.  (lien kids |=(t=type ?=([%hint [* %wilt *] *] t)))  kids
+    ::  +fond would chase every transparent hold on these branches.
+    ::  Discard the intermediate cycle trail only if lookup stops at
+    ::  every leaf.  Otherwise leave the holds for normal +fond.
+    =/  branches
+      ?~  name  (group sut ~ ~)
+      =/  all  (group sut gil [~ step])
+      =/  direct
+        %-  ~(all in ~(key by all))
+        |=  t=type
+        &(?=([%core *] t) !=(~ (loot u.name q.r.q.t)))
+      ?:  direct  all
+      (group sut ~ ~)
+    %+  turn  ~(tap by branches)
+    |=  [sub=type tree=type]
+    ^-  type
+    ?:  ?=([%atom *] tree)  sub
+    ?:  ?=([%hint * [%atom *]] tree)  [%hint p.tree sub]
+    [%hint [tree %wilt ~] sub]
+  ::
+  ::  Restore alternatives only during collection, substituting the
+  ::  actual core after +fire or sample refinement.  Shared suffixes
+  ::  stay shared and only labels stacked on one path can conflict.
+  ::
+  ++  restore
+    |=  [tree=type sub=type]
+    ^-  type
+    =|  memo=(map type type)
+    =^  out  memo
+      |-  ^-  [type (map type type)]
+      =/  hit  (~(get by memo) tree)
+      ?^  hit  [u.hit memo]
+      =^  res  memo
+        ?+  tree  !!
+          [%atom *]  [sub memo]
+          [%hint *]
+            =^  inner  memo  $(tree q.tree)
+            [[%hint p.tree inner] memo]
+          [%fork *]
+            =/  kids  ~(tap in p.tree)
+            =|  acc=(list type)
+            |-  ^-  [type (map type type)]
+            ?~  kids  [(fork acc) memo]
+            =^  kid  memo  ^$(tree i.kids)
+            $(kids t.kids, acc [kid acc])
+        ==
+      [res (~(put by memo) tree res)]
+    out
+  ::
+  ::  Summarize a product once, independent of the labels enclosing it.
+  ::  Keep unlabelled alternatives separate.  A label applies to every
+  ::  concrete core below it, without multiplying other aliases.
+  ::
+  +$  names  (map knot (set type))
+  +$  choices  [height=@ud all=(set type) plain=(set type) named=names]
+  +$  products  (map type choices)
+  ::
+  ++  variants
+    |=  typ=type
+    ^-  (list type)
+    ~+
+    =/  res  (alternatives typ)
+    =/  out  ~(tap in plain.res)
+    =/  ls  ~(val by named.res)
+    |-  ^-  (list type)
+    ?~  ls  out
+    $(ls t.ls, out (weld ~(tap in i.ls) out))
+  ::
+  ++  alternatives
+    |=  typ=type
+    ^-  choices
+    =|  done=products
+    =|  active=(set type)
+    =/  dep=@ud  0
+    =^  res  done
+      |-  ^-  [choices products]
+      ?:  (~(has in active) typ)  ~>(%mean.'wild-cycle' !!)
+      =/  hit  (~(get by done) typ)
+      ?^  hit
+        ?:  (gth (add dep height.u.hit) 512)  ~>(%mean.'wild-depth' !!)
+        [u.hit done]
+      =^  sub  done
+        ?+  typ
+          =/  one  (~(put in *(set type)) typ)
+          [[0 one one ~] done]
+          [%face *]  $(typ q.typ)
+          [%hint *]
+            ?:  ?=([%wilt ~] q.p.typ)
+              $(typ (restore p.p.typ q.typ))
+            =^  inner  done  $(typ q.typ)
+            ?.  ?=(%wilt -.q.p.typ)  [inner done]
+            [(register p.typ inner) done]
+          [%fork *]
+            =/  kids  ~(tap in p.typ)
+            =|  acc=choices
+            |-  ^-  [choices products]
+            ?~  kids  [acc done]
+            =^  kid  done  ^$(typ i.kids)
+            %=  $
+              kids       t.kids
+              height.acc  (max height.acc height.kid)
+              all.acc     (~(uni in all.acc) all.kid)
+              plain.acc   (~(uni in plain.acc) plain.kid)
+              named.acc
+                %^  merge  named.acc  named.kid
+                |=  [x=(set type) y=(set type)]
+                (~(uni in x) y)
+            ==
+          [%hold *]
+            ?:  (gte dep 512)  ~>(%mean.'wild-depth' !!)
+            =^  kid  done
+              $(active (~(put in active) typ), typ ~(repo ut typ), dep +(dep))
+            [kid(height +(height.kid)) done]
+        ==
+      [sub (~(put by done) typ sub)]
+    res
+  ::
+  ::  Union for commutative, idempotent merges.  Skip identical
+  ::  subtrees shared by fork arms, both for labels and wet budgets.
+  ::
+  ++  merge
+    |*  [a=(map) b=(map) meg=$-([* *] *)]
+    =/  shape  a
+    |-  ^+  shape
+    ?:  =(a b)  a
+    ?~  b  a
+    ?~  a  b
+    ?:  =(p.n.b p.n.a)
+      :+  [p.n.a (meg q.n.a q.n.b)]
+        $(b l.b, a l.a)
+      $(b r.b, a r.a)
+    ::  The earlier root in priority order cannot occur in the other
+    ::  tree.  Split there to align the remaining shared branches.
+    ?:  (mor p.n.b p.n.a)  $(a b, b a)
+    =/  cut  (~(bif by `_shape`b) p.n.a)
+    [n.a $(a l.a, b l.cut) $(a r.a, b r.cut)]
+  ::
+  ::  Only stacked labels can conflict.  Forks union independent facts.
+  ::  Preserve selector scopes, canonicalizing the two literal roots.
+  ::
+  ++  register
+    |=  [tag=(pair type note) sub=choices]
+    ^-  choices
+    ?>  ?=([%wilt ^] q.tag)
+    =?  tag  ?=([%sand %ud %0] q.q.tag)  [%noun %wilt p.q.tag %bust %null]
+    =/  prior  (fall (~(get by named.sub) p.q.tag) *(set type))
+    =/  prev  ~(tap in prior)
+    =/  cores  ~(tap in all.sub)
+    |-  ^-  choices
+    ?^  prev
+      =/  old  i.prev
+      ?>  ?=([%hint [* %wilt ^] *] old)
+      ?:  =(p.old tag)  $(prev t.prev)
+      =/  a  (parent p.p.old q.q.p.old)
+      =/  b  (parent p.tag q.q.tag)
+      ?.  =(a b)
+        ~|  [p.q.tag a b]
+        ~>(%mean.'wild-conflict' !!)
+      $(prev t.prev)
+    ?~  cores  sub(plain ~, named (~(put by named.sub) p.q.tag prior))
+    ?.  ?=([%core *] i.cores)  ~>(%mean.'fast-core' !!)
+    $(cores t.cores, prior (~(put in prior) (hint tag i.cores)))
+  ::
+  ::  Resolve the selector against the registered product, as in ~%.
+  ::
+  ++  parent
+    |=  [typ=type par=hoon]
+    ^-  axis
+    =/  fol  q:(%*(mint ut +6 typ, vet |) %noun par)
+    |-  ^-  axis
+    ?+  fol  ~>(%mean.'fast-parent' !!)
+      [%11 *]  $(fol q.fol)
+      [%1 %0]  0
+      [%0 *]   ~|  %fast-parent
+               ?>  &((gth p.fol 1) =(3 (cap p.fol)))
+               p.fol
+    ==
+  ::
+  ++  unface
+    |=  a=type
+    ^-  type
+    ?:(?=([%face *] a) $(a q.a) a)
+  ::
+  ::  Peeling a cell is progress.  For a compound sample, at least one
+  ::  component must shrink and none may grow.  Ignore face changes.
+  ::  Memoize comparisons of shared subtrees, e.g. in [a a].
+  ::
+  ++  descent
+    |=  [old=type cur=type]
+    ^-  ?(%less %same %other)
+    ~+
+    =.  old  (unface old)
+    =.  cur  (unface cur)
+    ?:  =(old cur)  %same
+    ?.  ?=([%cell *] old)  %other
+    ?:  |(=(cur (unface p.old)) =(cur (unface q.old)))  %less
+    ?.  ?=([%cell *] cur)  %other
+    =/  hed  $(old p.old, cur p.cur)
+    ?:  =(%other hed)  %other
+    =/  tal  $(old q.old, cur q.cur)
+    ?:  =(%other tal)  %other
+    ?:(|(=(%less hed) =(%less tal)) %less %same)
+  ::
+  +$  arm-key  [(map term tome) hoon]
+  +$  history  (map arm-key [count=@ud sample=type])
+  ::  For each wet arm, index the first call on each path by its hold
+  ::  and sample.  Keep the longest run from there up to the next reset.
+  ::
+  ::  A null first call denotes a component bound.  It assumes no
+  ::  reset until we examine the actual first call on a tighter path.
+  ::
+  +$  runs  (map (unit [hold=type sample=type]) @ud)
+  +$  prefixes  (map arm-key runs)
+  +$  proof  [height=@ud loops=(set type) peak=@ud wet=prefixes]
+  +$  checked  (map type proof)
+  ::
+  ++  reset
+    |=  [old=type hold=type sam=type]
+    ^-  ?
+    |(=(old hold) =(%less (descent old sam)))
+  ::
+  ::  Validate a concrete path before +repo, both during discovery
+  ::  and when rechecking a shared suffix with less remaining budget.
+  ::
+  +$  budget  [dep=@ud high=@ud his=history]
+  ++  advance
+    |=  [typ=type path=budget]
+    ^-  [step=(unit [key=arm-key sam=type]) next=budget]
+    ?.  ?=([%hold *] typ)  [~ path]
+    ?:  (gte dep.path 512)
+      ~|  [%wild-depth dep.path]
+      ~>(%mean.'wild-depth' !!)
+    =/  sub  q:(unpack p.typ)
+    ?.  &(?=([%core *] sub) ?=(%wet q.p.q.sub))
+      [~ path(dep +(dep.path))]
+    =/  key  [q.r.q.sub q.typ]
+    =/  sam  ?:(?=([%cell *] p.sub) (unface p.p.sub) %void)
+    =/  old  (~(get by his.path) key)
+    =/  cnt=@ud
+      ?~  old  0
+      ?:  (reset sample.u.old typ sam)  0
+      count.u.old
+    ?:  (gte cnt 64)
+      ~|  [%wild-specialization cnt dep.path (mug q.typ)]
+      ~>(%mean.'wild-specialization' !!)
+    :-  [~ key sam]
+    :+  +(dep.path)  (max high.path +(cnt))
+    (~(put by his.path) key [+(cnt) sam])
+  ::
+  ::  Sibling paths contribute independent maxima, never a Cartesian
+  ::  product of the incoming histories of different arms.
+  ::
+  ++  combine
+    |=  [a=proof b=proof]
+    ^-  proof
+    ?:  =(a b)  a
+    :^  (max height.a height.b)
+        (~(uni in loops.a) loops.b)
+        (max peak.a peak.b)
+    %^  merge  wet.a  wet.b
+    |=  [l=runs r=runs]
+    (merge l r max)
+  ::
+  ::  A closed cycle relies only on the active hold it reached.  More
+  ::  active ancestors can only shorten the suffix.  If an upper bound
+  ::  does not fit, walk again to check the actual path before failing.
+  ::
+  ++  fits
+    |=  [res=proof active=(set type) dep=@ud his=history high=@ud]
+    ^-  ?
+    ?:  (gth (add dep height.res) 512)  |
+    =/  covered
+      %-  ~(all in loops.res)
+      |=  t=type
+      (~(has in active) t)
+    ?.  covered  |
+    ?:  (lte (add high peak.res) 64)  &
+    =/  keys  ~(tap by wet.res)
+    |-  ^-  ?
+    ?~  keys  &
+    =/  prev  (~(get by his) p.i.keys)
+    ?~  prev  $(keys t.keys)
+    =/  calls  ~(tap by q.i.keys)
+    |-  ^-  ?
+    ?~  calls  ^$(keys t.keys)
+    ?:  (lte (add count.u.prev q.i.calls) 64)  $(calls t.calls)
+    ?~  p.i.calls  |
+    ?.  (reset sample.u.prev u.p.i.calls)  |
+    $(calls t.calls)
+  ::
+  ::  A path visits each hold at most once before an exact repeat.
+  ::  Bound the cost of a strongly connected component by all its
+  ::  holds plus the maximum over its exits, independently per arm.
+  ::  The bound counts wet calls without resets.  If it cannot prove
+  ::  safety, recheck paths with their actual specialization histories.
+  ::
+  +$  cost  [depth=@ud wet=(map arm-key @ud)]
+  +$  graph
+    $:  next=@ud
+        stack=(list type)
+        open=(map type @ud)
+        done=(map type cost)
+    ==
+  +$  reach  [low=@ud bound=cost]
+  ::
+  ::  A depth of 513 marks an inconclusive bound.  Keep computing
+  ::  bounds for independent siblings even when one needs a closer look.
+  ::
+  ++  charge
+    |=  [typ=type acc=cost]
+    ^-  cost
+    ?.  ?=([%hold *] typ)  acc
+    ?:  (gte depth.acc 512)  [513 ~]
+    =.  depth.acc  +(depth.acc)
+    =/  sub  q:(unpack p.typ)
+    ?.  &(?=([%core *] sub) ?=(%wet q.p.q.sub))  acc
+    =/  key  [q.r.q.sub q.typ]
+    =/  n  (fall (~(get by wet.acc) key) 0)
+    ?:  (gte n 64)  [513 ~]
+    acc(wet (~(put by wet.acc) key +(n)))
+  ::
+  ::  Tarjan's stack holds exactly the vertices not yet assigned to a
+  ::  component.  Return the least open index and the cost of any exits.
+  ::
+  ++  bounds
+    |=  typ=type
+    ^-  (map type cost)
+    =|  g=graph
+    =|  path=budget
+    =^  answer  g
+      |-  ^-  [reach graph]
+      =/  hit  (~(get by done.g) typ)
+      ?^  hit  [[next.g u.hit] g]
+      =/  seen  (~(get by open.g) typ)
+      ?^  seen  [[u.seen *cost] g]
+      ::  Never force a fresh hold past either budget on this path.
+      =/  pay  (advance typ path)
+      =/  id  next.g
+      =.  next.g  +(id)
+      =.  open.g  (~(put by open.g) typ id)
+      =.  stack.g  [typ stack.g]
+      =/  kids=(list type)
+        ?+  typ  ~
+          [%cell *]  ~[p.typ q.typ]
+          [%core *]  ~[p.typ]
+          [%face *]  ~[q.typ]
+          [%hint *]  ~[q.typ]
+          [%fork *]  ~(tap in p.typ)
+          [%hold *]  ~[~(repo ut typ)]
+        ==
+      =/  low  id
+      =|  acc=cost
+      |-  ^-  [reach graph]
+      ?^  kids
+        =^  kid  g  ^$(typ i.kids, path next.pay)
+        %=  $
+          kids       t.kids
+          low        (min low low.kid)
+          depth.acc  (max depth.acc depth.bound.kid)
+          wet.acc    (merge wet.acc wet.bound.kid max)
+        ==
+      ?:  (lth low id)  [[low acc] g]
+      ::  At the component root, charge all members once and publish
+      ::  the same upper bound for every possible entry point.
+      =|  members=(list type)
+      |-  ^-  [reach graph]
+      =/  stk  stack.g
+      ?>  ?=(^ stk)
+      =/  node  i.stk
+      =/  more  (charge node acc)
+      =.  stack.g  t.stk
+      =.  open.g  (~(del by open.g) node)
+      =.  members  `(list type)`[node members]
+      ?.  =(typ node)  $(acc more)
+      |-  ^-  [reach graph]
+      ?~  members  [[id more] g]
+      $(members t.members, done.g (~(put by done.g) i.members more))
+    done.g
+  ::
+  ++  guard
+    |=  typ=type
+    ^-  ~
+    =/  costs  (bounds typ)
+    =/  top  (~(get by costs) typ)
+    ?:  &(?=(^ top) (lte depth.u.top 512))  ~
+    =|  done=checked
+    =|  active=(set type)
+    =|  path=budget
+    =^  end  done
+      |-  ^-  [proof checked]
+      ?:  (~(has in active) typ)
+        [[0 (~(put in *(set type)) typ) 0 ~] done]
+      ::  Start with a component bound when available.  Refine it
+      ::  only where the remaining budget demands exact path data.
+      =/  hit=(unit proof)
+        =/  prior  (~(get by done) typ)
+        ?^  prior  prior
+        =/  cap  (~(get by costs) typ)
+        ?~  cap  ~
+        ?:  (gth depth.u.cap 512)  ~
+        =/  wet
+          %-  ~(run by wet.u.cap)
+          |=  n=@ud
+          (~(put by *runs) ~ n)
+        [~ depth.u.cap ~ ?~(wet 0 64) wet]
+      ?:  &(?=(^ hit) (fits u.hit active dep.path his.path high.path))
+        [u.hit done]
+      =^  res  done
+        ?+  typ  [*proof done]
+          [%cell *]
+            =^  a  done  $(typ p.typ)
+            =^  b  done  $(typ q.typ)
+            [(combine a b) done]
+          [%fork *]
+            =/  kids  ~(tap in p.typ)
+            =|  acc=proof
+            |-  ^-  [proof checked]
+            ?~  kids  [acc done]
+            =^  a  done  ^$(typ i.kids)
+            $(kids t.kids, acc (combine acc a))
+          [%face *]  $(typ q.typ)
+          [%hint *]  $(typ q.typ)
+          [%core *]  $(typ p.typ)
+          [%hold *]
+            =/  pay  (advance typ path)
+            =.  active  (~(put in active) typ)
+            =^  kid  done
+              =^  nxt  done  $(typ ~(repo ut typ), path next.pay)
+              ?~  step.pay  [nxt done]
+              =/  key  key.u.step.pay
+              =/  sam  sam.u.step.pay
+              ::  Prepend this call to every continuing run of this arm.
+              ::  Only this first call can depend on the caller's sample.
+              =/  later  (fall (~(get by wet.nxt) key) *runs)
+              =/  calls  ~(tap by later)
+              =/  len=@ud  1
+              |-  ^-  [proof checked]
+              ?~  calls
+                =/  first  (~(put by *runs) [~ typ sam] len)
+                =.  wet.nxt  (~(put by wet.nxt) key first)
+                [nxt(peak (max peak.nxt len)) done]
+              =?  len  ?~(p.i.calls & !(reset sam u.p.i.calls))
+                (max len +(q.i.calls))
+              $(calls t.calls)
+            =.  loops.kid  (~(del in loops.kid) typ)
+            [kid(height +(height.kid)) done]
+        ==
+      [res (~(put by done) typ res)]
+    ~
+  ::
+  ::  Follow the actual products and payloads, never the gates used to
+  ::  compute the selector.  Resolve a labelled product as a unit.
+  ::
+  ++  select
+    |=  sut=type
+    ^-  (set type)
+    =+  (guard sut)
+    =|  seen=(set type)
+    =|  got=(set type)
+    =/  todo=(list type)  ~[sut]
+    |-  ^-  (set type)
+    ?~  todo  got
+    =/  typ  i.todo
+    =/  rem  t.todo
+    ?:  (~(has in seen) typ)  $(todo rem)
+    =.  seen  (~(put in seen) typ)
+    ?+  typ  $(todo rem)
+      [%cell *]  $(todo [p.typ q.typ rem])
+      [%fork *]  $(todo (weld ~(tap in p.typ) rem))
+      [%face *]  $(todo [q.typ rem])
+      [%hold *]  $(todo [~(repo ut typ) rem])
+      [%core *]  $(got (~(put in got) typ), todo [p.typ rem])
+      [%hint *]
+        ?.  ?=(%wilt -.q.p.typ)  $(todo [q.typ rem])
+        =/  kids  (variants typ)
+        |-  ^-  (set type)
+        ?~  kids  ^$(todo rem)
+        =/  kid  i.kids
+        ?:  ?=([%core *] kid)
+          $(kids t.kids, rem [kid rem])
+        ?>  ?=([%hint * [%core *]] kid)
+        $(kids t.kids, got (~(put in got) kid), rem [p.q.kid rem])
+    ==
+  ::
+  ++  collect
+    |=  sut=type
+    ^-  wilt
+    ~+
+    =|  seen=(set type)
+    =|  out=(set entry)
+    =|  memo=chains
+    =|  decls=(set type)
+    =/  selected  (select sut)
+    =/  todo=(list type)  ~(tap in selected)
+    |-  ^-  wilt
+    ?~  todo  (finish out seen ~(tap in decls) memo)
+    =/  typ  i.todo
+    ?:  (~(has in seen) typ)  $(todo t.todo)
+    =.  seen  (~(put in seen) typ)
+    =/  rem  t.todo
+    ?+  typ  $(todo rem)
+      [%cell *]  $(todo [p.typ q.typ rem])
+      [%fork *]  $(todo (weld ~(tap in p.typ) rem))
+      [%face *]  $(todo [q.typ rem])
+      [%hold *]
+        ::  A specialized wet call can refer back to itself through its
+        ::  sample.  Inspect the arm at its declared sample instead.
+        =/  parts  (unpack p.typ)
+        =/  sub  q.parts
+        ?.  ?=([%core *] sub)  $(todo [~(repo ut typ) rem])
+        ?.  ?=(%wet q.p.q.sub)  $(todo [~(repo ut typ) rem])
+        =.  sub  sub(p q.q.sub)
+        =/  ori  (retag p.parts sub)
+        $(todo [(~(play ut ori) q.typ) rem])
+      [%hint *]
+        ?.  ?=(%wilt -.q.p.typ)  $(todo [q.typ rem])
+        =/  kids  (variants typ)
+        ?.  =([typ ~] kids)  $(todo (weld kids rem))
+        =^  added  memo  (admit typ & out memo)
+        =/  got  (arms typ & !(~(has in selected) typ) rem decls)
+        $(out added, todo p.got, decls q.got)
+      [%core *]
+        =/  got  (arms typ & !(~(has in selected) typ) rem decls)
+        $(todo p.got, decls q.got)
+    ==
+  ::
+  ::  Scan each body under its declared gold subject, including unnamed
+  ::  arms.  +select has already traversed the actual payloads of the
+  ::  selected cores.  Follow payloads here only for arm products.
+  ::  A core local to an arm contributes declarations, never its context.
+  ::
+  ++  arms
+    |=  [sub=type follow=? payload=? todo=(list type) acc=(set type)]
+    ^-  (pair (list type) (set type))
+    =/  parts  (unpack sub)
+    =/  typ  q.parts
+    ?.  ?=([%core *] typ)  ~>(%mean.'fast-core' !!)
+    =?  todo  payload  [p.typ todo]
+    =/  cor  typ(p q.q.typ, r.p.q %gold)
+    =.  sub  (retag p.parts cor)
+    =/  chaps  ~(val by q.r.q.typ)
+    |-  ^-  (pair (list type) (set type))
+    ?~  chaps  [todo acc]
+    =/  code  ~(val by i.chaps)
+    |-  ^-  (pair (list type) (set type))
+    ?~  code  ^$(chaps t.chaps)
+    =/  arm  (scan sub i.code follow)
+    =?  todo  follow  [p.arm todo]
+    $(code t.code, acc (~(gas in acc) q.arm))
+  ::
+  ::  Wait for the full set of selected roots before admitting local
+  ::  declarations.  Match both path and sock.  An orphan (e.g. +zip:ja)
+  ::  has no registration, but its body may refer to a registered ancestor.
+  ::
+  ++  finish
+    |=  [out=(set entry) seen=(set type) todo=(list type) memo=chains]
+    ^-  wilt
+    |-  ^-  wilt
+    ?~  todo  ~(tap in out)
+    =/  typ  i.todo
+    ?:  (~(has in seen) typ)  $(todo t.todo)
+    =.  seen  (~(put in seen) typ)
+    =/  kids  (variants typ)
+    ?.  =([typ ~] kids)  $(todo (weld kids t.todo))
+    =/  more  q:(arms typ | | ~ ~)
+    =/  rem  (weld ~(tap in more) t.todo)
+    ?.  ?=([%hint [* %wilt *] *] typ)  $(todo rem)
+    =^  added  memo  (admit typ | out memo)
+    $(out added, todo rem)
+  ::
+  ::  A cheap negative test once per arm.  Only +index interprets the
+  ::  syntax, so a quoted tag alone never produces a declaration.
+  ::
+  ++  mentions
+    |=  a=*
+    ^-  ?
+    ?@  a  |(=(a %sgcn) =(a %sgfs))
+    |($(a -.a) $(a +.a))
+  ::
+  ::  A plan records core constructors and the subject transformations
+  ::  needed to reach them.  Build it on demand, independent of +ut and
+  ::  its memo keys.  In particular ^- can erase a core from the product
+  ::  type without erasing the declaration in the expression it casts.
+  ::
+  +$  plan  $~(~ $@(~ [i=step t=plan]))
+  +$  step
+    $%  [%declare gen=hoon]
+        [%under how=?(%play %busk %gain %lose) gen=hoon todo=plan]
+        [%choose rot=(list wing) yes=plan no=plan]
+    ==
+  ::
+  ++  index
+    |=  gen=hoon
+    ^-  plan
+    ~+
+    ?.  (mentions gen)  ~
+    ::  Inside ~%, the result core will be scanned with its label.
+    ::  Still visit the expressions that construct its subject.
+    =/  tagged=?  |
+    |-  ^-  plan
+    ?+  gen
+      =/  op  ~(open ap gen)
+      ?:(=(op gen) ~ $(gen op))
+      [^ *]  (weld $(gen p.gen, tagged |) $(gen q.gen, tagged |))
+      [%sgcn *]  [[%declare gen] $(gen s.gen, tagged &)]
+      [%brcn *]  ?:(tagged ~ [[%declare gen] ~])
+      [%brpt *]  ?:(tagged ~ [[%declare gen] ~])
+      [%ktls *]  $(gen q.gen)
+      [%ktcb *]  $(gen q.gen)
+      [%note *]  $(gen q.gen)
+      [%dbug *]  $(gen q.gen)
+      [%sgzp *]  $(gen q.gen)
+      ::  A nested ~. supplies its own registrations.
+      [%sgdt *]  ~
+      [%sggr *]
+        ?@  p.gen  $(gen q.gen)
+        (weld $(gen q.p.gen, tagged |) $(gen q.gen))
+      [%dtkt *]  $(gen q.gen, tagged |)
+      [%tsgr *]
+        (weld $(gen p.gen, tagged |) (under %play p.gen $(gen q.gen)))
+      [%tscm *]  (under %busk p.gen $(gen q.gen))
+      [%wtcl *]
+        ;:  weld
+          $(gen p.gen, tagged |)
+          (under %gain p.gen $(gen q.gen))
+          (under %lose p.gen $(gen r.gen))
+        ==
+      [%cnts *]
+        =/  rig  q.gen
+        |-  ^-  plan
+        ?~  rig  ~
+        (weld ^$(gen q.i.rig, tagged |) $(rig t.rig))
+      [%dtls *]  $(gen p.gen)
+      [%dtwt *]  $(gen p.gen)
+      [%dttr *]  (weld $(gen p.gen) $(gen q.gen))
+      [%dtts *]  (weld $(gen p.gen) $(gen q.gen))
+      [%ktbr *]  $(gen p.gen)
+      [%ktpm *]  $(gen p.gen)
+      [%ktwt *]  $(gen p.gen)
+      [%ktsg *]  $(gen p.gen)
+      [%zppt *]  [[%choose p.gen $(gen q.gen) $(gen r.gen)] ~]
+      [%zpmc *]  $(gen q.gen)
+      [%zpgl *]  $(gen q.gen)
+      [%hand *]  ~
+      [%rock *]  ~
+      [%sand *]  ~
+      [%zpts *]  ~
+      [%zpcm *]  ~
+    ==
+  ::
+  ++  under
+    |=  [how=?(%play %busk %gain %lose) gen=hoon todo=plan]
+    ^-  plan
+    ?~(todo ~ [[%under how gen todo] ~])
+  ::
+  ::  Cache an arm's product and declarations independently of the
+  ::  worklist.  A local core only needs the declarations.  Do not
+  ::  specialize its arms to discover products we will never visit.
+  ::
+  ++  scan
+    |=  [sub=type gen=hoon follow=?]
+    ^-  (pair type (list type))
+    ~+
+    :-  ?:(follow (~(play ut sub) gen) %void)
+    (resolve sub (index gen))
+  ::
+  ++  resolve
+    |=  [sub=type work=plan]
+    ^-  (list type)
+    ?:  =(%void sub)  ~
+    ?~  work  ~
+    =/  st  i.work
+    =/  more  $(work t.work)
+    ?-  -.st
+      %declare
+        =/  tag  (~(play ut sub) gen.st)
+        ?:  =(%void tag)  more
+        [tag more]
+      %choose
+        =/  ok  (%*(feel ut +6 sub, vet |) rot.st)
+        (weld $(work ?:(ok yes.st no.st)) more)
+      %under
+        =/  cur
+          ?-  how.st
+            %play  (~(play ut sub) gen.st)
+            %busk  (%*(busk ut +6 sub, vet |) gen.st)
+            %gain  (%*(gain ut +6 sub, vet |) gen.st)
+            %lose  (%*(lose ut +6 sub, vet |) gen.st)
+          ==
+        (weld $(sub cur, work todo.st) more)
+    ==
+  ::
+  ::  Preserve aliases, including every descendant path through an
+  ::  aliased parent.  Deduplicate equal entries.  A single name on
+  ::  the same core cannot designate two different parent axes.
+  ::
+  +$  link  [reg=entry root=entry]
+  +$  lineage  (list link)
+  +$  family  [height=@ud regs=(set link)]
+  +$  chains  (map [type ?] family)
+  ::
+  ++  admit
+    |=  [typ=type strict=? out=(set entry) memo=chains]
+    ^-  [(set entry) chains]
+    =^  got  memo  (ancestry typ strict memo)
+    =/  regs  ~(tap in regs.got)
+    |-  ^-  [(set entry) chains]
+    ?~  regs  [out memo]
+    =?  out  |(strict (~(has in out) root.i.regs))
+      (~(put in out) reg.i.regs)
+    $(regs t.regs)
+  ::
+  ++  chain
+    |=  [typ=type strict=?]
+    ^-  lineage
+    =/  got  -:(ancestry typ strict ~)
+    ~(tap in regs.got)
+  ::
+  ::  Share completed parent resolutions across siblings and admissions.
+  ::  Strict selection and orphan-tolerant declaration scans have different
+  ::  failure policies.  Only publish a result after every branch succeeds.
+  ::  Its height includes this node, independent of the caller's path.
+  ::
+  ++  ancestry
+    |=  [typ=type strict=? memo=chains]
+    ^-  [family chains]
+    =|  active=(set type)
+    =/  dep=@ud  0
+    |-  ^-  [family chains]
+    ?:  (~(has in active) typ)  ~>(%mean.'wild-cycle' !!)
+    ?:  (gte dep 512)  ~>(%mean.'wild-depth' !!)
+    =/  hit  (~(get by memo) [typ strict])
+    ?^  hit
+      ?:  (gth (add dep height.u.hit) 512)  ~>(%mean.'wild-depth' !!)
+      [u.hit memo]
+    =.  active  (~(put in active) typ)
+    =.  dep  +(dep)
+    =/  acc=family  [1 ~]
+    =^  got  memo
+      =/  kids  (variants typ)
+      ?.  =([typ ~] kids)
+        |-  ^-  [family chains]
+        ?~  kids  [acc memo]
+        =^  sub  memo  ^$(typ i.kids)
+        %=  $
+          kids        t.kids
+          height.acc  (max height.acc +(height.sub))
+          regs.acc    (~(uni in regs.acc) regs.sub)
+        ==
+      ?.  ?=([%hint [* %wilt ^] *] typ)
+        ?:(strict ~>(%mean.'wild-parent' !!) [acc memo])
+      =/  cor  q.typ
+      ?>  ?=([%core *] cor)
+      =/  tag  q.p.typ
+      =/  axe  (parent p.p.typ q.tag)
+      ?:  =(0 axe)
+        =/  pay  (complete:musk ~(bran ut p.cor))
+        ?.  ?=([%full ~] mask.pay)
+          ?:(strict ~>(%mean.'wild-root' !!) [acc memo])
+        =/  root=entry  [[p.tag ~] & (battery cor) data.pay]
+        [acc(regs (~(put in regs.acc) [root root])) memo]
+      ~|  [p.tag axe]
+      =^  par  memo  $(typ (~(peek ut cor) %free axe))
+      =.  height.acc  (max height.acc +(height.par))
+      =/  parents  ~(tap in regs.par)
+      |-  ^-  [family chains]
+      ?~  parents  [acc memo]
+      =/  dad  reg.i.parents
+      =/  kid=entry
+        :-  [p.tag l.dad]
+        (join [& (battery cor)] (place (mas axe) s.dad))
+      $(parents t.parents, regs.acc (~(put in regs.acc) [kid root.i.parents]))
+    [got (~(put by memo) [typ strict] got)]
+  ::
+  ::  +play leaves batteries empty.  Mint only the ones we need.
+  ::
+  ++  battery
+    |=  cor=type
+    ^-  *
+    ?>  ?=([%core *] cor)
+    ?:  ?=([[%full ~] *] p.r.q.cor)  data.p.r.q.cor
+    =/  fol
+      =<  q
+      (%*(mine ut +6 q.q.cor, vet |) %noun %gold p.p.q.cor q.p.q.cor q.r.q.cor)
+    ?>  ?=([%1 *] fol)
+    p.fol
+  ::
+  ++  place
+    |=  [axe=axis par=sock]
+    ^-  sock
+    ?:  =(1 axe)  par
+    =/  sub  $(axe (mas axe))
+    ?:  =(2 (cap axe))  (join sub *sock)
+    (join *sock sub)
+  ::
+  ++  join
+    |=  [a=sock b=sock]
+    ^-  sock
+    :_  [data.a data.b]
+    ?:(=([& &] [cape.a cape.b]) & [cape.a cape.b])
+  --
+::
 ++  us                                                  ::  prettyprinter
   =>  |%
       +$  cape  [p=(map @ud wine) q=wine]               ::
@@ -13224,6 +14218,7 @@
                   ['$' (rune buc %sgbc expf)]
                   ['_' (rune cab %sgcb expb)]
                   ['%' (rune cen %sgcn hind)]
+                  ['.' (rune dot %sgdt expb)]
                   ['/' (rune fas %sgfs hine)]
                   ['<' (rune gal %sggl hinb)]
                   ['>' (rune gar %sggr hinb)]

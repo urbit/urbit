@@ -2,6 +2,7 @@
 ::  http-client
 ::
 |=  our=ship
+~.  ..zuse
 =,  iris
 ::
 ::
@@ -339,12 +340,14 @@
 ::  a vane is activated with current date, entropy, and a namespace function
 ::
 |=  [now=@da eny=@uvJ rof=roof]
+~.  ..zuse
 ::  allow jets to be registered within this core
 ::
 ~%  %http-client  ..part  ~
 |%
 ++  call
   |=  [=duct dud=(unit goof) wrapped-task=(hobo task)]
+  ~.  ..zuse
   ~>  %spin.['call/iris']
   ^-  [(list move) _iris-gate]
   ::
@@ -408,6 +411,7 @@
 ++  take
   |=  [=wire =duct dud=(unit goof) sign=*]
   ^-  [(list move) _iris-gate]
+  ~.  ..zuse
   ~>  %spin.['take/iris']
   ?<  ?=(^ dud)
   !!
@@ -439,6 +443,7 @@
       --
   |=  old=axle-any
   ^+  iris-gate
+  ~.  ..zuse
   ~>  %spin.['load/iris']
   ?-    -.old
       %~2019.2.8
@@ -462,13 +467,16 @@
   ==
 ::  +stay: produce current state
 ::
-++  stay  `axle`ax
+++  stay
+  ~.  ..zuse
+  `axle`ax
 ::  +scry: request a path in the urbit namespace
 ::
 ++  scry
   ^-  roon
   |=  [lyc=gang pov=path car=term bem=beam]
   ^-  (unit (unit cage))
+  ~.  ..zuse
   ~>  %spin.['scry/iris']
   =*  ren  car
   =*  why=shop  &/p.bem

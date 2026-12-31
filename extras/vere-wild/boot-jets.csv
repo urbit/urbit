@@ -1,0 +1,6 @@
+scope,registrations,resolved,jet_luck,interpreted_luck,jet_slar,interpreted_slar,measured_us
+part,299,240,0,6,0,1,9294591
+part+slar,300,241,0,6,1,0,9187541
+part+luck,300,241,6,0,0,1,55911
+part+luck+slar,301,242,6,0,1,0,44238
+zuse,440,344,6,0,1,0,44532

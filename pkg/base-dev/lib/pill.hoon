@@ -235,13 +235,9 @@
     |=  [ovo=ovum ken=*]
     [~ (slum ken [now ovo])]
   ::
-  ::  kernel-formula
+  ::  The installed gate carries its own jet scopes.
   ::
-  ::    We evaluate :arvo-formula (for jet registration),
-  ::    then ignore the result and produce .installed
-  ::
-  =/  kernel-formula
-    [%7 arvo-formula %1 installed]
+  =/  kernel-formula  [%1 installed]
   ::
   ::  boot-two: startup formula
   ::
@@ -376,10 +372,9 @@
         =.  sub  (build-lib sub & %ethereum)
         =.  sub  (build-lib sub & %azimuth)
         (build-lib sub | %vere)
-      =/  nok  !.
-        =>  *[ver=(trap vase) ~]
-        !=  q:$:ver
-      ivory/[nok ver ~]
+      ::  Force the build here. The ivory +wish carries its own scope.
+      ::
+      ivory/[[%1 q:$:ver] ~]
   ::
   ++  build-sys
     |=  [sub=(trap vase) nam=term]  ^-  (trap vase)
